@@ -1,5 +1,3 @@
-'use client'
-
 import React from 'react'
 import type { DashboardBlock as DashboardBlockProps, Media } from '@/payload-types'
 import { SectionHeader } from '@/components/SectionHeader'
@@ -47,9 +45,10 @@ export const DashboardBlockComponent: React.FC<DashboardBlockProps> = (props) =>
     const colorClasses = {
       orange:
         'bg-orange text-graphite shadow-[0_8px_0_0_#b36500,0_16px_32px_-10px_rgba(255,144,0,0.35)]',
-      red: 'bg-red-500 text-white shadow-[0_8px_0_0_#991b1b,0_16px_32px_-10px_rgba(239,68,68,0.35)]',
+      red: 'bg-red text-white shadow-[0_8px_0_0_#9b2a2a,0_16px_32px_-10px_rgba(248,73,73,0.35)]',
+      // Brand indigo (#4b0082), not Tailwind's much brighter purple-600.
       purple:
-        'bg-purple-600 text-white shadow-[0_8px_0_0_#6b21a8,0_16px_32px_-10px_rgba(147,51,234,0.35)]',
+        'bg-indigo text-cream shadow-[0_8px_0_0_#2a0049,0_16px_32px_-10px_rgba(75,0,130,0.45)]',
       graphite:
         'bg-zinc-800 text-white shadow-[0_8px_0_0_#18181b,0_16px_32px_-10px_rgba(0,0,0,0.5)]',
     }[colorKey]

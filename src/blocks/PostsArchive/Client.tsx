@@ -1,6 +1,5 @@
-'use client'
-
 import React from 'react'
+import { cn } from '@/utilities/ui'
 import type { Post } from '@/payload-types'
 import { SectionHeader } from '@/components/SectionHeader'
 import { HighlightedText } from '@/components/HighlightedText'
@@ -33,16 +32,21 @@ export const PostsArchiveClient: React.FC<PostsArchiveClientProps> = (props) => 
         </Link>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div
+        className={cn(
+          'grid grid-cols-1 md:grid-cols-2 gap-4',
+          posts.length % 3 === 0 ? 'lg:grid-cols-3' : 'lg:grid-cols-4',
+        )}
+      >
         {posts.map((post) => (
-          <PostCard key={post.id} post={post} />
+          <PostCard key={post.id} post={post} columns={posts.length % 3 === 0 ? 3 : 4} />
         ))}
       </div>
     </div>
   )
 }
 
-const PostCard = ({ post }: { post: Post }) => {
+const PostCard = ({ post, columns }: { post: Post; columns: 3 | 4 }) => {
   const { slug, categories, title, publishedAt, heroImage, description } = post
   const displayTitle = title ?? slug ?? ''
   const excerpt = description || post.meta?.description || null
@@ -60,9 +64,13 @@ const PostCard = ({ post }: { post: Post }) => {
   const gradient = gradients[Math.abs(displayTitle.length % gradients.length)]
 
   return (
-    <article className="group bg-[#2D2D2A] border border-white/[0.1] rounded-[24px] overflow-hidden flex flex-col transition-all duration-300 hover:-translate-y-1 hover:border-orange/40">
+    <article className="group bg-[#2D2D2A] border border-white/[0.1] rounded-[24px] overflow-hidden flex flex-col transition-all duration-300 hover:-translate-y-0.5 hover:border-orange/40">
       <Link href={`/posts/${slug}`} className="block">
-        <PostHeroImage heroImage={heroImage} gradient={gradient} size="33vw">
+        <PostHeroImage
+          heroImage={heroImage}
+          gradient={gradient}
+          size={`(max-width: 767px) 100vw, (max-width: 1023px) 50vw, ${columns === 3 ? 420 : 320}px`}
+        >
           {category && (
             <CategoryBadge
               category={category}

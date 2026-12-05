@@ -1,5 +1,3 @@
-'use client'
-
 import React from 'react'
 import { cn } from '@/utilities/ui'
 import { Badge } from '@/components/ui/badge'
@@ -10,6 +8,7 @@ import { ActionButton } from '@/components/ActionButton'
 import RichText from '@/components/RichText'
 import { Media } from '@/components/Media'
 import { HighlightedText } from '@/components/HighlightedText'
+import { FuzzlerWordmark } from '@/components/FuzzlerWordmark'
 
 export const HomeHero: React.FC<Page['hero']> = (props) => {
   const { eyebrow, titleType, homeTitle, titleMedia, richText, meta, links, stats, homeArt } = props
@@ -39,11 +38,6 @@ export const HomeHero: React.FC<Page['hero']> = (props) => {
 
   return (
     <section className="relative overflow-hidden bg-graphite-dark border-b border-white/10 font-rajdhani text-cream selection:bg-orange/30">
-      {/* Premium Background Gradients */}
-      <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute top-0 left-[10%] w-[60%] h-[60%] bg-indigo/20 blur-[120px] rounded-full" />
-        <div className="absolute bottom-0 right-0 w-[50%] h-[50%] bg-red/10 blur-[100px] rounded-full" />
-      </div>
 
       <div className="container relative z-10 grid min-w-0 lg:grid-cols-[1.15fr_1fr] gap-12 items-center py-20 lg:pt-40 lg:pb-24">
         <div className="flex min-w-0 max-w-full flex-col animate-in fade-in slide-in-from-left duration-700">
@@ -53,9 +47,10 @@ export const HomeHero: React.FC<Page['hero']> = (props) => {
           </Badge>
 
           {/* Main Title with SVG-like Wing */}
-          <div className="relative mt-6 min-w-0 max-w-full group">
+          <div className="relative mt-6 min-w-0 max-w-full">
             {titleType === 'media' && titleMedia ? (
-              <div className="w-full max-w-[min(100%,15rem)] sm:max-w-[min(100%,18rem)] md:max-w-[min(100%,22rem)] lg:max-w-[400px]">
+              <h1 className="w-full max-w-[min(100%,18rem)] sm:max-w-[min(100%,22rem)] lg:max-w-[400px]">
+                <span className="sr-only">{displayTitle}</span>
                 <Media
                   resource={titleMedia}
                   mediaSize="medium"
@@ -65,18 +60,11 @@ export const HomeHero: React.FC<Page['hero']> = (props) => {
                   pictureClassName="block w-full max-w-full"
                   imgClassName="h-auto w-full max-w-full object-contain object-left"
                 />
-              </div>
+              </h1>
             ) : (
-              <h1 className="w-full min-w-0 max-w-full text-[clamp(1.6875rem,8.75vw,3.5rem)] font-bold leading-[0.85] tracking-tighter uppercase select-none sm:text-[clamp(1.875rem,10vw,4.25rem)] md:text-[clamp(2rem,8.5vw,5rem)] lg:text-[clamp(2.375rem,7vw,6.875rem)] lg:tracking-tight">
-                {displayTitle === 'FUZZLER' ? (
-                  <span className="relative inline-block">
-                    FUZZLER
-                    <span className="absolute -top-[6%] right-0 w-[22%] h-[62%] sm:-top-[5%] sm:right-[-6%] sm:w-[26%] sm:h-[68%] md:right-[-8%] md:w-[30%] md:h-[72%] lg:-right-[15%] lg:w-[40%] lg:h-[80%] pointer-events-none transition-transform duration-500 group-hover:scale-110 group-hover:rotate-3">
-                      <svg viewBox="0 0 100 100" className="w-full h-full fill-cream">
-                        <path d="M80,40 L60,35 C60,35 75,30 80,20 C85,10 85,0 85,0 L70,5 C70,5 75,0 72,-10 C70,-20 60,-30 60,-30 C60,-30 50,-15 45,-5 C40,5 35,10 35,10 L45,25 L48,40 C48,40 55,42 60,42 C65,42 80,40 80,40 Z" />
-                      </svg>
-                    </span>
-                  </span>
+              <h1 className="w-full min-w-0 max-w-full text-[clamp(3rem,15vw,6.875rem)] font-bold leading-[0.85] tracking-tight uppercase">
+                {displayTitle.trim().toUpperCase() === 'FUZZLER' ? (
+                  <FuzzlerWordmark className="w-full max-w-[min(100%,640px)] text-cream" />
                 ) : (
                   <HighlightedText>{displayTitle}</HighlightedText>
                 )}
@@ -163,7 +151,7 @@ export const HomeHero: React.FC<Page['hero']> = (props) => {
                   priority
                   size="(max-width: 1023px) 78vw, 550px"
                   htmlElement={null}
-                  imgClassName="relative z-10 h-auto w-full max-w-full object-contain drop-shadow-[0_30px_50_rgba(0,0,0,0.55)] transition-transform duration-700 hover:scale-[1.02] block"
+                  imgClassName="relative z-10 h-auto w-full max-w-full object-contain drop-shadow-[0_30px_50px_rgba(0,0,0,0.55)] transition-transform duration-700 hover:scale-[1.02] block"
                 />
               </div>
             )}

@@ -7,6 +7,7 @@ import type { EventBannerBlock as EventBannerBlockProps } from '@/payload-types'
 import { CMSLink } from '@/components/Link'
 import { HighlightedText } from '@/components/HighlightedText'
 import { cn } from '@/utilities/ui'
+import { stripSlashPrefix } from '@/utilities/stripSlashPrefix'
 import { getPublicApiUrl } from '@/utilities/publicApi'
 
 interface Capacity {
@@ -125,7 +126,7 @@ export const EventBannerBlockComponent: React.FC<EventBannerBlockProps> = ({
         <div className="relative z-10 flex flex-col gap-3 min-w-0">
           {metaLine && (
             <p className="font-mono text-xs sm:text-sm uppercase tracking-[0.2em] text-graphite/80">
-              // {metaLine}
+              // {stripSlashPrefix(metaLine)}
             </p>
           )}
 

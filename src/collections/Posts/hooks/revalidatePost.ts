@@ -16,7 +16,7 @@ export const revalidatePost: CollectionAfterChangeHook<Post> = async ({
 
       payload.logger.info(`Revalidating post at path: ${path}`)
 
-      await invalidatePublicCache({ paths: [path, '/', '/posts'] })
+      await invalidatePublicCache({ paths: [path, '/', '/posts'], revalidateLayout: true })
       revalidateTag('posts-sitemap', 'max')
     }
 
@@ -26,7 +26,7 @@ export const revalidatePost: CollectionAfterChangeHook<Post> = async ({
 
       payload.logger.info(`Revalidating old post at path: ${oldPath}`)
 
-      await invalidatePublicCache({ paths: [oldPath, '/', '/posts'] })
+      await invalidatePublicCache({ paths: [oldPath, '/', '/posts'], revalidateLayout: true })
       revalidateTag('posts-sitemap', 'max')
     }
   }
@@ -37,7 +37,7 @@ export const revalidateDelete: CollectionAfterDeleteHook<Post> = async ({ doc, r
   if (!context.disableRevalidate) {
     const path = `/posts/${doc?.slug}`
 
-    await invalidatePublicCache({ paths: [path, '/', '/posts'] })
+    await invalidatePublicCache({ paths: [path, '/', '/posts'], revalidateLayout: true })
     revalidateTag('posts-sitemap', 'max')
   }
 

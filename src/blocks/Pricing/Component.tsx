@@ -141,22 +141,21 @@ export const PricingBlockComponent: React.FC<PricingBlockProps> = (props) => {
         <div className="grid grid-cols-1 lg:grid-cols-[1.4fr_1fr] gap-8 items-stretch">
           {/* Hotel Card */}
           <div className="bg-[#222] border border-white/10 rounded-[32px] overflow-hidden flex flex-col md:flex-row relative group min-h-[340px]">
-            {/* Glow effect */}
-            <div className="absolute -inset-24 bg-purple-600/10 blur-[100px] rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none" />
-
-            <div className="w-full md:w-[42%] relative z-10 shrink-0 overflow-hidden">
-              {hotelCard?.image && (
+            {/* Photo column only when there is a photo — never an empty panel */}
+            {hotelCard?.image && (
+            <div className="w-full aspect-[16/10] md:aspect-auto md:w-[42%] relative z-10 shrink-0 overflow-hidden">
                 <Media
                   resource={hotelCard.image}
                   mediaSize="medium"
                   className="w-full h-full"
-                  imgClassName="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                  imgClassName="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+                  size="(max-width: 767px) 100vw, 360px"
                   fill
                 />
-              )}
               <div className="absolute inset-0 bg-gradient-to-r from-transparent to-[#222]/90 hidden md:block pointer-events-none" />
               <div className="absolute inset-0 bg-gradient-to-t from-[#222]/90 to-transparent md:hidden pointer-events-none" />
             </div>
+            )}
 
             <div className="flex flex-col justify-center p-8 md:p-10 relative z-10 flex-1">
               <h4 className="text-3xl font-bold uppercase tracking-tight font-rajdhani mb-1">
@@ -199,7 +198,7 @@ export const PricingBlockComponent: React.FC<PricingBlockProps> = (props) => {
                   resource={packageMedia}
                   mediaSize="medium"
                   className="w-full h-full"
-                  imgClassName="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                  imgClassName="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
                   fill
                 />
               </div>

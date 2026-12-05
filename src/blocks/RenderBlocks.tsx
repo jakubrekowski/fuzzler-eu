@@ -5,21 +5,25 @@ import type { Page } from '@/payload-types'
 import { ArchiveBlock } from '@/blocks/ArchiveBlock/Component'
 import { CallToActionBlock } from '@/blocks/CallToAction/Component'
 import { ContentBlock } from '@/blocks/Content/Component'
-import { FormBlock } from '@/blocks/Form/Component'
 import { MediaBlock } from '@/blocks/MediaBlock/Component'
 import { MarqueeBlockComponent } from '@/blocks/Marquee/Component'
 import { FeaturesBlockComponent } from '@/blocks/Features/Component'
 import { PricingBlockComponent } from '@/blocks/Pricing/Component'
-import { ScheduleBlockComponent } from '@/blocks/Schedule/Component'
-import { CountdownBlockComponent } from '@/blocks/Countdown/Component'
 import { DashboardBlockComponent } from '@/blocks/Dashboard/Component'
-import { FAQBlockComponent } from '@/blocks/FAQ/Component'
 import { SocialBlockComponent } from '@/blocks/Social/Component'
 import { PostsArchiveBlockComponent } from '@/blocks/PostsArchive/Component'
-import { EventBannerBlockComponent } from '@/blocks/EventBanner/Component'
 import { CrewListBlockComponent } from '@/blocks/CrewList/Component'
-import { RecommendedOrganizationsBlockComponent } from '@/blocks/RecommendedOrganizations/Component'
 import { GalleryBlock } from '@/blocks/Gallery/Component'
+// Interactive blocks are code-split (see lazyClientBlocks): a page only downloads
+// the client JS of the blocks it renders.
+import {
+  CountdownBlockComponent,
+  EventBannerBlockComponent,
+  FAQBlockComponent,
+  FormBlock,
+  RecommendedOrganizationsBlockComponent,
+  ScheduleBlockComponent,
+} from '@/blocks/lazyClientBlocks'
 
 const blockComponents = {
   archive: ArchiveBlock,

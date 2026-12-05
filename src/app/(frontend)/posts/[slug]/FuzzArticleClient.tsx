@@ -5,7 +5,6 @@ import Link from 'next/link'
 import { ActionButton } from '@/components/ActionButton'
 import type { Post, SiteSetting } from '@/payload-types'
 import { PostHeroImage } from '@/components/PostHeroImage'
-import RichText from '@/components/RichText'
 import { CategoryBadge } from '@/components/CategoryBadge'
 import { HighlightedText } from '@/components/HighlightedText'
 import { getPrimaryCategory } from '@/utilities/categoryBadge'
@@ -57,11 +56,13 @@ function authorInitial(name?: string | null) {
 
 interface Props {
   post: Post
+  /** Article body, rendered on the server (keeps the Lexical renderer out of the client bundle). */
+  body: React.ReactNode
   relatedPosts: Post[]
   postSidebarCta?: SiteSetting['postSidebarCta']
 }
 
-export const FuzzArticleClient: React.FC<Props> = ({ post, relatedPosts, postSidebarCta }) => {
+export const FuzzArticleClient: React.FC<Props> = ({ post, body, relatedPosts, postSidebarCta }) => {
   const { setHeaderTheme } = useHeaderTheme()
   useEffect(() => {
     setHeaderTheme('dark')
@@ -179,7 +180,7 @@ export const FuzzArticleClient: React.FC<Props> = ({ post, relatedPosts, postSid
         <TocSidebar post={post} />
 
         <article className="fuzz-article-body min-w-0">
-          <RichText data={post.content} enableGutter={false} enableProse={false} />
+          {body}
         </article>
 
         {/* Meta sidebar */}
@@ -437,7 +438,11 @@ const RelatedCard: React.FC<{ post: Post }> = ({ post }) => {
       href={`/posts/${slug}`}
       className="group flex w-full flex-col rounded-[20px] overflow-hidden border border-white/[0.08] bg-[#2D2D2A] transition-all duration-300 hover:-translate-y-1 hover:border-[#FF9A42]/40"
     >
-      <PostHeroImage heroImage={heroImage} gradient={gradient} size="33vw">
+      <PostHeroImage
+        heroImage={heroImage}
+        gradient={gradient}
+        size="(max-width: 767px) 100vw, (max-width: 1099px) 50vw, 400px"
+      >
         {category && (
           <CategoryBadge
             category={category}

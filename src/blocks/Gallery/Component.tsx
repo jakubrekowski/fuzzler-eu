@@ -1,6 +1,7 @@
 import type { GalleryBlock as GalleryBlockProps } from '@/payload-types'
 
-import { GalleryClient } from './Component.client'
+// Code-split client part (see blocks/lazyClientBlocks).
+import { GalleryClient } from '@/blocks/lazyClientBlocks'
 
 type Props = GalleryBlockProps & {
   className?: string

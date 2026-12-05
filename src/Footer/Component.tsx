@@ -43,7 +43,11 @@ export async function Footer() {
                   <span className="flex h-[38px] w-[38px] items-center justify-center overflow-hidden rounded-[10px] bg-orange flex-shrink-0">
                     <img
                       src="/assets/bun_color.svg"
-                      alt="Fuzzler Mark"
+                      alt=""
+                      width={34}
+                      height={34}
+                      loading="lazy"
+                      decoding="async"
                       className="h-[90%] w-[90%] object-contain"
                     />
                   </span>

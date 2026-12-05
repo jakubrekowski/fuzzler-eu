@@ -6,7 +6,7 @@ import Link from 'next/link'
 import { HighlightedText } from '@/components/HighlightedText'
 
 const featureCardVariants = cva(
-  "relative group p-8 rounded-3xl border transition-all duration-500 hover:-translate-y-2 flex flex-col overflow-hidden",
+  "relative group p-8 rounded-3xl border transition-all duration-500 hover:-translate-y-0.5 flex flex-col overflow-hidden",
   {
     variants: {
       color: {

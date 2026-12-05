@@ -1,4 +1,3 @@
-'use client'
 import React from 'react'
 import { cn } from '@/utilities/ui'
 import type { Page } from '@/payload-types'

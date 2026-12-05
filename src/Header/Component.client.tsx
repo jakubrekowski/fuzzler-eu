@@ -26,7 +26,8 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({ data }) => {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 10)
     }
-    window.addEventListener('scroll', handleScroll)
+    handleScroll()
+    window.addEventListener('scroll', handleScroll, { passive: true })
     return () => window.removeEventListener('scroll', handleScroll)
   }, [])
 
@@ -87,7 +88,10 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({ data }) => {
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-[9px] bg-orange sm:h-9 sm:w-9 sm:rounded-[10px]">
                   <img
                     src="/assets/bun_color.svg"
-                    alt="Fuzzler"
+                    alt=""
+                    width={32}
+                    height={32}
+                    fetchPriority="high"
                     className="h-[88%] w-[88%] object-contain"
                   />
                 </span>

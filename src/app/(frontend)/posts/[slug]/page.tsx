@@ -11,6 +11,7 @@ import { getCachedGlobal } from '@/utilities/getGlobals'
 import { LivePreviewListener } from '@/components/LivePreviewListener'
 import PageClient from './page.client'
 import { FuzzArticleClient } from './FuzzArticleClient'
+import RichText from '@/components/RichText'
 import { publishedPostsWhere } from '@/utilities/publishedPosts'
 
 export async function generateStaticParams() {
@@ -75,6 +76,7 @@ export default async function Page({ params: paramsPromise }: Args) {
       {draft && <LivePreviewListener />}
       <FuzzArticleClient
         post={post}
+        body={<RichText data={post.content} enableGutter={false} enableProse={false} />}
         relatedPosts={relatedPostObjects.length > 0 ? relatedPostObjects : recentPosts}
         postSidebarCta={siteSettings.postSidebarCta}
       />

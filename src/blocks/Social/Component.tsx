@@ -1,5 +1,3 @@
-'use client'
-
 import React from 'react'
 import type { SocialBlock as SocialBlockProps } from '@/payload-types'
 import { cn } from '@/utilities/ui'
@@ -61,7 +59,11 @@ export const SocialBlockComponent: React.FC<SocialBlockProps> = (props) => {
               <div className="w-8 h-8 md:w-9 md:h-9 rounded-xl bg-black/40 border border-white/5 flex items-center justify-center p-1.5 shrink-0">
                 <img
                   src={`https://cdn.simpleicons.org/${link.icon}/${iconColor}`}
-                  alt={link.label}
+                  alt=""
+                  width={24}
+                  height={24}
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-full object-contain"
                 />
               </div>

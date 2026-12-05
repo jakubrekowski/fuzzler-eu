@@ -38,11 +38,15 @@ export const FAQBlockComponent: React.FC<FAQBlockProps> = (props) => {
               )}
             >
               <button
+                type="button"
+                id={`faq-q-${index}`}
+                aria-expanded={isOpen}
+                aria-controls={`faq-a-${index}`}
                 onClick={() => setOpenIndex(isOpen ? null : index)}
-                className="w-full flex items-center justify-between p-7 sm:p-9 text-left outline-none"
+                className="w-full flex items-center justify-between p-6 sm:p-8 text-left rounded-[32px] focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-orange"
               >
                 <span className={cn(
-                  "font-mono text-sm sm:text-[15px] font-black uppercase tracking-widest transition-colors duration-300",
+                  "font-rajdhani text-lg sm:text-xl font-bold uppercase tracking-[0.04em] leading-tight transition-colors duration-300",
                   isOpen ? "text-white" : "text-zinc-400 group-hover:text-zinc-200"
                 )}>
                   <HighlightedText>{item.question}</HighlightedText>
@@ -58,13 +62,17 @@ export const FAQBlockComponent: React.FC<FAQBlockProps> = (props) => {
                 </div>
               </button>
 
-              <div className={cn(
+              <div
+                id={`faq-a-${index}`}
+                role="region"
+                aria-labelledby={`faq-q-${index}`}
+                className={cn(
                 "grid transition-all duration-500 ease-in-out",
                 isOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
               )}>
                 <div className="overflow-hidden">
-                  <div className="p-7 sm:p-9 pt-0">
-                    <p className="text-zinc-400 font-mono text-sm sm:text-base leading-relaxed uppercase tracking-wide max-w-3xl">
+                  <div className="px-6 pb-6 sm:px-8 sm:pb-8">
+                    <p className="text-cream-dim text-[17px] sm:text-lg leading-relaxed max-w-3xl">
                       <HighlightedText>{item.answer}</HighlightedText>
                     </p>
                   </div>

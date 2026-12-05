@@ -5,6 +5,7 @@ import type { CountdownBlock as CountdownBlockProps } from '@/payload-types'
 import { ActionButton } from '@/components/ActionButton'
 import { HighlightedText } from '@/components/HighlightedText'
 import { cn } from '@/utilities/ui'
+import { stripSlashPrefix } from '@/utilities/stripSlashPrefix'
 
 export const CountdownBlockComponent: React.FC<CountdownBlockProps> = (props) => {
   const {
@@ -112,7 +113,7 @@ export const CountdownBlockComponent: React.FC<CountdownBlockProps> = (props) =>
                 isBig ? 'text-sm sm:text-lg md:text-xl' : 'text-xs sm:text-sm',
               )}
             >
-              // <HighlightedText>{title}</HighlightedText>
+              // <HighlightedText>{stripSlashPrefix(title)}</HighlightedText>
             </p>
             <div
               className={cn(
@@ -146,7 +147,7 @@ export const CountdownBlockComponent: React.FC<CountdownBlockProps> = (props) =>
                     isBig ? 'text-sm sm:text-lg md:text-xl' : 'text-xs sm:text-sm',
                   )}
                 >
-                  // <HighlightedText>{limitText}</HighlightedText>
+                  // <HighlightedText>{stripSlashPrefix(limitText)}</HighlightedText>
                 </p>
               )}
               {showNotifyButton && notifyButton && (

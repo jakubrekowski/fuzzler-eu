@@ -21,16 +21,12 @@ export function FixedHeaderHeight({ children, className }: FixedHeaderHeightProp
 
     update()
 
+    // ResizeObserver also fires when the header shrinks on scroll (py-6 → py-3),
+    // so no scroll listener (and no forced layout per scroll event) is needed.
     const ro = new ResizeObserver(update)
     ro.observe(el)
 
-    // Header padding changes on scroll (py-6 → py-3)
-    window.addEventListener('scroll', update, { passive: true })
-
-    return () => {
-      ro.disconnect()
-      window.removeEventListener('scroll', update)
-    }
+    return () => ro.disconnect()
   }, [])
 
   return (
