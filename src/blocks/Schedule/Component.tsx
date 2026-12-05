@@ -305,7 +305,7 @@ export const ScheduleBlockComponent: React.FC<ScheduleBlockProps> = (props) => {
       <div
         key={activeDayId}
         className={cn(
-          'relative bg-graphite-dark/50 border border-white/10 shadow-2xl',
+          'relative bg-graphite-dark/50 border border-veil/10 shadow-2xl',
           'max-md:-mx-[1.75rem] max-md:w-[calc(100%+3.5rem)] max-md:rounded-none max-md:border-x-0',
           'md:rounded-2xl',
         )}
@@ -313,7 +313,7 @@ export const ScheduleBlockComponent: React.FC<ScheduleBlockProps> = (props) => {
         {/* Sticky: day picker + room headers — flush under fixed site header (--header-h) */}
         <div
           className={cn(
-            'sticky z-[35] bg-graphite-dark border-b border-white/10',
+            'sticky z-[35] bg-graphite-dark border-b border-veil/10',
             'top-[var(--header-h)]',
             'rounded-t-none md:rounded-t-[32px]',
           )}
@@ -336,8 +336,8 @@ export const ScheduleBlockComponent: React.FC<ScheduleBlockProps> = (props) => {
                       'snap-start shrink-0 flex flex-col items-center px-4 py-2.5 rounded-[18px] min-w-[5.5rem]',
                       'text-[11px] font-bold uppercase tracking-wider transition-colors duration-150',
                       activeDayId === day.id
-                        ? 'bg-orange text-graphite shadow-[0_6px_20px_-6px_rgba(255,144,0,0.55)]'
-                        : 'bg-white/[0.06] border border-white/10 text-cream-dim/80',
+                        ? 'bg-orange text-on-accent shadow-[0_6px_20px_-6px_var(--accent-glow)]'
+                        : 'bg-veil/[0.06] border border-veil/10 text-cream-dim/80',
                     )}
                   >
                     <span className={cn('font-mono text-[10px]', activeDayId === day.id ? 'opacity-80' : 'opacity-50')}>
@@ -353,7 +353,7 @@ export const ScheduleBlockComponent: React.FC<ScheduleBlockProps> = (props) => {
 
             {/* Desktop: pill tabs */}
             <div className="hidden md:flex justify-center">
-              <div className="flex flex-wrap justify-center gap-2 p-1.5 bg-white/[0.03] border border-white/10 rounded-full">
+              <div className="flex flex-wrap justify-center gap-2 p-1.5 bg-veil/[0.03] border border-veil/10 rounded-full">
                 {data.days.map((day) => (
                   <button
                     key={day.id}
@@ -362,8 +362,8 @@ export const ScheduleBlockComponent: React.FC<ScheduleBlockProps> = (props) => {
                     className={cn(
                       'px-6 py-2 rounded-full text-[13px] font-bold uppercase tracking-widest transition-colors duration-150',
                       activeDayId === day.id
-                        ? 'bg-orange text-graphite shadow-[0_8px_24px_-8px_rgba(255,144,0,0.5)]'
-                        : 'text-cream-dim/80 hover:text-cream hover:bg-white/5',
+                        ? 'bg-orange text-on-accent shadow-[0_8px_24px_-8px_var(--accent-glow)]'
+                        : 'text-cream-dim/80 hover:text-cream hover:bg-veil/5',
                     )}
                   >
                     <span className="opacity-60 mr-2">{day.date}</span>
@@ -374,9 +374,9 @@ export const ScheduleBlockComponent: React.FC<ScheduleBlockProps> = (props) => {
             </div>
           </div>
 
-          <div className="border-t border-white/10 bg-white/[0.02] relative">
+          <div className="border-t border-veil/10 bg-veil/[0.02] relative">
             <div className="grid" style={{ gridTemplateColumns: gridColumns }}>
-              <div className="py-3 px-1 md:p-4 text-[9px] md:text-[10px] font-mono text-cream-dim/60 uppercase tracking-widest flex items-center justify-center border-r border-white/10">
+              <div className="py-3 px-1 md:p-4 text-[9px] md:text-[10px] font-mono text-cream-dim/60 uppercase tracking-widest flex items-center justify-center border-r border-veil/10">
                 Godz.
               </div>
               <div
@@ -396,7 +396,7 @@ export const ScheduleBlockComponent: React.FC<ScheduleBlockProps> = (props) => {
                 </div>
                 {isMobile && (
                   <div
-                    className="pointer-events-none absolute right-0 top-0 bottom-0 w-8 bg-gradient-to-l from-[#1a1a1a] to-transparent"
+                    className="pointer-events-none absolute right-0 top-0 bottom-0 w-8 bg-gradient-to-l from-graphite-dark to-transparent"
                     aria-hidden
                   />
                 )}
@@ -416,11 +416,11 @@ export const ScheduleBlockComponent: React.FC<ScheduleBlockProps> = (props) => {
           >
             <div className="grid" style={{ gridTemplateColumns: `${timeColWidth}px 1fr` }}>
               {/* Time column */}
-              <div className="border-r border-white/10 shrink-0">
+              <div className="border-r border-veil/10 shrink-0">
                 {timeRange.hours.map((hourIdx) => (
                   <div
                     key={hourIdx}
-                    className="border-b border-white/5 flex items-start justify-center pt-3 md:pt-4 text-[11px] md:text-[13px] font-mono text-cream-dim/40"
+                    className="border-b border-veil/5 flex items-start justify-center pt-3 md:pt-4 text-[11px] md:text-[13px] font-mono text-cream-dim/40"
                     style={{ height: `${hourHeightPx}px` }}
                   >
                     {formatScheduleHour(hourIdx)}
@@ -443,14 +443,14 @@ export const ScheduleBlockComponent: React.FC<ScheduleBlockProps> = (props) => {
                     {timeRange.hours.map((hourIdx) => (
                       <div
                         key={hourIdx}
-                        className="grid border-b border-white/5"
+                        className="grid border-b border-veil/5"
                         style={{
                           gridTemplateColumns: `repeat(${rooms.length}, minmax(200px, 1fr))`,
                           height: `${hourHeightPx}px`,
                         }}
                       >
                         {rooms.map((room) => (
-                          <div key={room.id} className="border-r border-white/5 last:border-r-0" />
+                          <div key={room.id} className="border-r border-veil/5 last:border-r-0" />
                         ))}
                       </div>
                     ))}
@@ -482,7 +482,7 @@ export const ScheduleBlockComponent: React.FC<ScheduleBlockProps> = (props) => {
                 </div>
                 {isMobile && (
                   <div
-                    className="pointer-events-none absolute right-0 top-0 bottom-0 w-10 bg-gradient-to-l from-[#1a1a1a] via-[#1a1a1a]/80 to-transparent z-10"
+                    className="pointer-events-none absolute right-0 top-0 bottom-0 w-10 bg-gradient-to-l from-graphite-dark via-graphite-dark/80 to-transparent z-10"
                     aria-hidden
                   />
                 )}
@@ -494,22 +494,22 @@ export const ScheduleBlockComponent: React.FC<ScheduleBlockProps> = (props) => {
                 className="absolute inset-x-0 bottom-0 h-32 pointer-events-none"
                 style={{
                   background:
-                    'linear-gradient(to top, #1a1a1a 0%, #1a1a1ae6 35%, transparent 100%)',
+                    'linear-gradient(to top, var(--surface-0) 0%, color-mix(in oklab, var(--surface-0) 90%, transparent) 35%, transparent 100%)',
                 }}
               />
             )}
           </div>
 
           {showExpand && (
-            <div className="flex justify-center border-t border-white/5 bg-graphite-dark/80 py-3 px-3 md:py-4 md:px-0">
+            <div className="flex justify-center border-t border-veil/5 bg-graphite-dark/80 py-3 px-3 md:py-4 md:px-0">
               <button
                 type="button"
                 onClick={() => setExpanded((v) => !v)}
                 className={cn(
                   'inline-flex items-center justify-center gap-2 w-full max-w-sm md:w-auto md:max-w-none px-6 md:px-8 py-3 rounded-[24px] md:rounded-2xl',
                   'text-[11px] md:text-[12px] font-bold uppercase tracking-widest transition-colors duration-150',
-                  'border border-white/15 bg-white/[0.05] text-cream-dim',
-                  'hover:text-cream hover:bg-white/10 hover:border-orange/30 active:scale-[0.98]',
+                  'border border-veil/15 bg-veil/[0.05] text-cream-dim',
+                  'hover:text-cream hover:bg-veil/10 hover:border-orange/30 active:scale-[0.98]',
                 )}
               >
                 {expanded ? (
@@ -548,7 +548,7 @@ export const ScheduleBlockComponent: React.FC<ScheduleBlockProps> = (props) => {
 
           <div
             className={cn(
-              'relative bg-graphite-dark border border-white/10 w-full overflow-hidden shadow-2xl',
+              'relative bg-graphite-dark border border-veil/10 w-full overflow-hidden shadow-2xl',
               'rounded-t-[28px] rounded-b-none max-h-[min(92dvh,720px)] overflow-y-auto',
               'md:rounded-2xl md:max-w-2xl md:max-h-none',
             )}
@@ -561,7 +561,7 @@ export const ScheduleBlockComponent: React.FC<ScheduleBlockProps> = (props) => {
             <button
               type="button"
               onClick={() => setSelectedEvent(null)}
-              className="absolute top-4 right-4 md:top-8 md:right-8 p-2 rounded-full bg-white/5 hover:bg-white/10 text-cream-dim/80 hover:text-cream transition-all z-10"
+              className="absolute top-4 right-4 md:top-8 md:right-8 p-2 rounded-full bg-veil/5 hover:bg-veil/10 text-cream-dim/80 hover:text-cream transition-all z-10"
               aria-label="Zamknij"
             >
               <X size={20} />
@@ -591,7 +591,7 @@ export const ScheduleBlockComponent: React.FC<ScheduleBlockProps> = (props) => {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-10">
                 <div className="space-y-6">
                   <div className="flex items-center gap-4 text-cream-dim">
-                    <div className="w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center text-orange shrink-0">
+                    <div className="w-10 h-10 rounded-xl bg-veil/5 flex items-center justify-center text-orange shrink-0">
                       <Calendar size={18} />
                     </div>
                     <div>
@@ -605,7 +605,7 @@ export const ScheduleBlockComponent: React.FC<ScheduleBlockProps> = (props) => {
                   </div>
 
                   <div className="flex items-center gap-4 text-cream-dim">
-                    <div className="w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center text-orange shrink-0">
+                    <div className="w-10 h-10 rounded-xl bg-veil/5 flex items-center justify-center text-orange shrink-0">
                       <Clock size={18} />
                     </div>
                     <div>
@@ -621,7 +621,7 @@ export const ScheduleBlockComponent: React.FC<ScheduleBlockProps> = (props) => {
 
                 <div className="space-y-6">
                   <div className="flex items-center gap-4 text-cream-dim">
-                    <div className="w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center text-orange shrink-0">
+                    <div className="w-10 h-10 rounded-xl bg-veil/5 flex items-center justify-center text-orange shrink-0">
                       <MapPin size={18} />
                     </div>
                     <div>
@@ -643,7 +643,7 @@ export const ScheduleBlockComponent: React.FC<ScheduleBlockProps> = (props) => {
 
                   {selectedEvent.presenterIds && (
                     <div className="flex items-center gap-4 text-cream-dim">
-                      <div className="w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center text-orange shrink-0">
+                      <div className="w-10 h-10 rounded-xl bg-veil/5 flex items-center justify-center text-orange shrink-0">
                         <User size={18} />
                       </div>
                       <div>
@@ -662,7 +662,7 @@ export const ScheduleBlockComponent: React.FC<ScheduleBlockProps> = (props) => {
               </div>
 
               {selectedEvent.description && (
-                <div className="pt-10 border-t border-white/5">
+                <div className="pt-10 border-t border-veil/5">
                   <p className="text-cream-dim/80 text-lg leading-relaxed">
                     <HighlightedText>{selectedEvent.description}</HighlightedText>
                   </p>

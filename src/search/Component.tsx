@@ -31,7 +31,7 @@ export const Search: React.FC = () => {
             setValue(event.target.value)
           }}
           placeholder="Czego szukasz?"
-          className="h-14 rounded-full border-white/15 bg-graphite-dark px-6 text-lg text-cream placeholder:text-cream-dim/50 focus-visible:border-orange"
+          className="h-14 rounded-full border-veil/15 bg-graphite-dark px-6 text-lg text-cream placeholder:text-cream-dim/50 focus-visible:border-orange"
         />
         <button type="submit" className="sr-only">
           Szukaj

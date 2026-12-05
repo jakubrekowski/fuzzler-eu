@@ -16,7 +16,7 @@ type LowImpactHeroType =
 
 export const LowImpactHero: React.FC<LowImpactHeroType> = ({ children, richText }) => {
   return (
-    <div className="bg-graphite-dark font-rajdhani text-cream py-20 lg:py-32 border-b border-white/10">
+    <div className="bg-graphite-dark font-rajdhani text-cream py-20 lg:py-32 border-b border-veil/10">
       <div className="container">
         <div className="max-w-[48rem]">
           {children || (

@@ -2692,6 +2692,10 @@ export interface Footer {
  */
 export interface SiteSetting {
   id: number;
+  /**
+   * Motyw dla wszystkich odwiedzających. Jeśli motyw ma wariant jasny i ciemny, odwiedzający mogą go przełączyć (domyślnie zgodnie z ustawieniem systemu).
+   */
+  theme: 'fuzzler' | 'water';
   og?: {
     /**
      * Logo wyświetlane na generowanych grafikach udostępniania (np. PNG/SVG z przezroczystym tłem).
@@ -2833,6 +2837,7 @@ export interface FooterSelect<T extends boolean = true> {
  * via the `definition` "site-settings_select".
  */
 export interface SiteSettingsSelect<T extends boolean = true> {
+  theme?: T;
   og?:
     | T
     | {

@@ -30,27 +30,48 @@ import { getMetadataBase } from '@/utilities/getMetadataBase'
 import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
 import { getSiteOgImageUrl } from '@/utilities/og/url'
 import { draftMode } from 'next/headers'
+import { getCachedGlobal } from '@/utilities/getGlobals'
+import {
+  getColorModeInitScript,
+  resolveSiteTheme,
+  siteThemes,
+  themeHasModeSwitch,
+} from '@/themes/registry'
 
 import './globals.css'
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const { isEnabled } = await draftMode()
+  const siteSettings = await getCachedGlobal('site-settings', 0)()
+  const themeId = resolveSiteTheme(siteSettings?.theme)
+  const theme = siteThemes[themeId]
+  const modeSwitch = themeHasModeSwitch(themeId)
+  const baseMode = theme.modes[0]
 
   return (
     <html
       className={cn(rajdhani.variable, jetbrainsMono.variable)}
-      // The site has a single (dark) palette — set it on the server so the first paint is final.
-      data-theme="dark"
+      // Theme comes from Payload (Ustawienia witryny → Wygląd) and is rendered on the server.
+      // Single-mode themes get their mode here; two-mode themes get it from the head script
+      // below before first paint (stored choice, else the OS preference).
+      data-site-theme={themeId}
+      {...(modeSwitch ? { 'data-mode-switch': '1' } : { 'data-mode': baseMode })}
       lang="pl"
       suppressHydrationWarning
     >
       <head>
         <link href="/favicon.ico" rel="icon" sizes="32x32" />
         <link href="/favicon.svg" rel="icon" type="image/svg+xml" />
-        <meta name="theme-color" content="#1b1b19" />
+        {modeSwitch && (
+          <script
+            // Must stay a plain inline script in <head>: it has to run before the body paints.
+            dangerouslySetInnerHTML={{ __html: getColorModeInitScript() }}
+          />
+        )}
+        <meta name="theme-color" content={theme.themeColor[baseMode]} />
       </head>
       <body>
-        <Providers>
+        <Providers themeId={themeId}>
           <div className="fixed top-0 left-0 right-0 z-[100] w-full max-w-full overflow-x-hidden pointer-events-none">
             <FixedHeaderHeight className="pointer-events-auto flex min-w-0 w-full max-w-full flex-col overflow-x-hidden">
               <AdminBar

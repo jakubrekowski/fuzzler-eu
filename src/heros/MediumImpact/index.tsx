@@ -6,10 +6,12 @@ import type { Page } from '@/payload-types'
 import { CMSLink } from '@/components/Link'
 import { Media } from '@/components/Media'
 import RichText from '@/components/RichText'
+import { ThemeDecor } from '@/themes/decor'
 
 export const MediumImpactHero: React.FC<Page['hero']> = ({ links, media, richText }) => {
   return (
-    <div className="relative bg-brand-glow font-rajdhani overflow-hidden py-24 lg:py-32 border-b border-white/10 text-cream">
+    <div className="isolate relative bg-brand-glow font-rajdhani overflow-hidden py-24 lg:py-32 border-b border-veil/10 text-cream">
+        <ThemeDecor slot="hero" />
 
       <div className="container relative z-10 grid lg:grid-cols-[1.2fr_1fr] gap-16 items-center">
         <div>
@@ -31,8 +33,8 @@ export const MediumImpactHero: React.FC<Page['hero']> = ({ links, media, richTex
                       className={cn(
                         'h-12 px-8 rounded-full flex items-center justify-center font-bold uppercase tracking-wider text-sm transition-all duration-300',
                         i === 0
-                          ? 'bg-orange text-graphite-dark hover:scale-105 hover:shadow-[0_0_20px_rgba(255,154,66,0.4)]'
-                          : 'border border-white/10 hover:bg-white/5 hover:border-white/20',
+                          ? 'bg-orange text-on-accent hover:scale-105 hover:shadow-[0_0_20px_var(--accent-glow)]'
+                          : 'border border-veil/10 hover:bg-veil/5 hover:border-veil/20',
                       )}
                     />
                   </li>

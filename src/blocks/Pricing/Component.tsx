@@ -41,10 +41,7 @@ export const PricingBlockComponent: React.FC<PricingBlockProps> = (props) => {
   return (
     <section
       id={anchor || undefined}
-      style={{
-        background:
-          'radial-gradient(80% 60% at 25% 15%, rgba(75,0,130,.55) 0%, transparent 60%), radial-gradient(55% 50% at 90% 75%, rgba(42,0,73,.5) 0%, transparent 55%), linear-gradient(180deg, #1f0d35 0%, #1b1b19 85%)',
-      }}
+      style={{ background: 'var(--glow-strong-bg)' }}
     >
       <div className="container py-24">
       <SectionHeader tagline={tagline} title={title} description={description} />
@@ -52,7 +49,7 @@ export const PricingBlockComponent: React.FC<PricingBlockProps> = (props) => {
       {/* Comparison table — rows and columns, no card around it */}
       {numPlans > 0 && (
         <div role="table" aria-label={title} className="min-w-0">
-          <div role="row" className={cn(gridClass, 'border-b border-white/15 pb-6')} style={gridStyle}>
+          <div role="row" className={cn(gridClass, 'border-b border-veil/15 pb-6')} style={gridStyle}>
             <div role="columnheader" className="meta self-end pr-3">
               Co dostajesz
             </div>
@@ -79,7 +76,7 @@ export const PricingBlockComponent: React.FC<PricingBlockProps> = (props) => {
             })}
           </div>
 
-          <div className="divide-y divide-white/10">
+          <div className="divide-y divide-veil/10">
             {rows?.map((row, i) => (
               <div role="row" key={i} className={cn(gridClass, 'items-start py-4')} style={gridStyle}>
                 <div role="rowheader" className="min-w-0 pr-3">
@@ -122,7 +119,7 @@ export const PricingBlockComponent: React.FC<PricingBlockProps> = (props) => {
       )}
 
       {/* Accommodation + package — two plain columns under one hairline */}
-      <div className="mt-20 grid gap-12 border-t border-white/15 pt-12 lg:grid-cols-2 lg:gap-16">
+      <div className="mt-20 grid gap-12 border-t border-veil/15 pt-12 lg:grid-cols-2 lg:gap-16">
         {hasHotel && (
           <div>
             {hotelCard?.image && (
@@ -155,7 +152,7 @@ export const PricingBlockComponent: React.FC<PricingBlockProps> = (props) => {
               </p>
             )}
             {hotelCard?.details && hotelCard.details.length > 0 && (
-              <ul className="mt-6 divide-y divide-white/10 border-t border-white/10 text-cream-dim">
+              <ul className="mt-6 divide-y divide-veil/10 border-t border-veil/10 text-cream-dim">
                 {hotelCard.details.map((detail, i) => (
                   <li key={i} className="py-3 leading-snug">
                     <HighlightedText>{detail.text}</HighlightedText>

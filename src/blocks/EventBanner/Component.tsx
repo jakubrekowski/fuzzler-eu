@@ -111,27 +111,24 @@ export const EventBannerBlockComponent: React.FC<EventBannerBlockProps> = ({
 
   const capacityVisible = showCapacity && displayedCapacity
 
-  const capacityText = 'text-[15px] font-semibold uppercase tracking-[0.1em] text-graphite-dark/80'
+  const capacityText = 'text-[15px] font-semibold uppercase tracking-[0.1em] text-panel-ink/80'
 
   return (
-    // Full-bleed brand band: the orange gradient is the section's background, not a card.
+    // Full-bleed brand band: the theme's --panel-bg is the section's background, not a card.
     <section
       className="relative w-full overflow-hidden"
-      style={{
-        background:
-          'radial-gradient(45% 140% at 0% 100%, rgba(75,0,130,0.45), transparent 60%), radial-gradient(35% 120% at 100% 0%, rgba(248,73,73,0.4), transparent 70%), linear-gradient(180deg, #ff9a42, #e07a28)',
-      }}
+      style={{ background: 'var(--panel-bg)' }}
     >
       <div className="container flex flex-col gap-8 py-16 md:py-20 lg:flex-row lg:items-center lg:justify-between">
         <div className="relative flex min-w-0 flex-col gap-3">
           {metaLine && (
-            <p className="text-sm font-semibold uppercase tracking-[0.14em] text-graphite-dark/70">
+            <p className="text-sm font-semibold uppercase tracking-[0.14em] text-panel-ink/70">
               <HighlightedText>{metaLine}</HighlightedText>
             </p>
           )}
 
           {heading && (
-            <h2 className="font-rajdhani text-3xl font-bold uppercase leading-[1.05] tracking-tight text-graphite-dark sm:text-4xl md:text-[2.75rem]">
+            <h2 className="font-rajdhani text-3xl font-bold uppercase leading-[1.05] tracking-tight text-panel-ink sm:text-4xl md:text-[2.75rem]">
               <HighlightedText highlightClassName="text-indigo">{heading}</HighlightedText>
             </h2>
           )}

@@ -22,7 +22,7 @@ const CrewMemberCard: React.FC<{ member: CrewMember }> = ({ member }) => {
   const photoResource = photo && typeof photo === 'object' ? (photo as Media) : null
 
   return (
-    <article className="flex flex-col border-t border-white/15 pt-6">
+    <article className="flex flex-col border-t border-veil/15 pt-6">
       <div className="flex items-center gap-5">
         <div className="relative size-20 shrink-0 overflow-hidden rounded-2xl bg-graphite">
           {photoResource && (

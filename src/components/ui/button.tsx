@@ -8,13 +8,13 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: 'bg-orange text-graphite-dark hover:bg-[#ffad66]',
+        default: 'bg-orange text-on-accent hover:bg-accent-hover',
         destructive: 'bg-red text-cream hover:bg-red/90',
-        outline: 'border border-white/15 bg-transparent text-cream hover:border-cream/40 hover:bg-white/[0.04]',
+        outline: 'border border-veil/15 bg-transparent text-cream hover:border-cream/40 hover:bg-veil/[0.04]',
         secondary: 'bg-graphite-dark text-cream hover:bg-graphite',
-        ghost: 'text-cream hover:bg-white/[0.06]',
+        ghost: 'text-cream hover:bg-veil/[0.06]',
         link: 'text-orange underline-offset-4 hover:underline font-semibold uppercase tracking-[0.06em] active:translate-y-0',
-        disabled: 'bg-white/[0.06] text-cream-dim/50 cursor-not-allowed pointer-events-none',
+        disabled: 'bg-veil/[0.06] text-cream-dim/50 cursor-not-allowed pointer-events-none',
       },
       size: {
         clear: '',

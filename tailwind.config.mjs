@@ -6,27 +6,15 @@ const config = {
         rajdhani: ['var(--font-rajdhani)', 'Rajdhani', 'sans-serif'],
         jetbrains: ['var(--font-jetbrains-mono)', 'JetBrains Mono', 'monospace'],
       },
-      colors: {
-        orange: '#ff9a42',
-        'orange-dark': '#b5641f',
-        red: '#f84949',
-        green: '#79e69c',
-        indigo: '#4b0082',
-        'indigo-deep': '#2a0049',
-        graphite: '#2d2d2a',
-        'graphite-dark': '#1b1b19',
-        cream: '#fdf9f3',
-        'cream-dim': '#e8e2d6',
-        line: 'rgba(253,249,243,0.12)',
-      },
+      // Colours live in globals.css (@theme inline) and resolve to the active site theme.
       typography: {
         DEFAULT: {
           css: [
             {
-              '--tw-prose-body': '#e8e2d6',
-              '--tw-prose-headings': '#fdf9f3',
-              '--tw-prose-links': '#ff9a42',
-              '--tw-prose-bold': '#fdf9f3',
+              '--tw-prose-body': 'var(--ink-dim)',
+              '--tw-prose-headings': 'var(--ink)',
+              '--tw-prose-links': 'var(--accent)',
+              '--tw-prose-bold': 'var(--ink)',
               fontSize: '22px',
               lineHeight: '1.4',
               h1: {

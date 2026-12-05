@@ -2,6 +2,7 @@ import type { GlobalConfig } from 'payload'
 
 import { adminGroups } from '@/admin/groups'
 import { link } from '@/fields/link'
+import { defaultSiteTheme, siteThemeOptions } from '@/themes/registry'
 import { revalidateSiteSettings } from './hooks/revalidateSiteSettings'
 
 export const SiteSettings: GlobalConfig = {
@@ -17,6 +18,23 @@ export const SiteSettings: GlobalConfig = {
     {
       type: 'tabs',
       tabs: [
+        {
+          label: 'Wygląd',
+          fields: [
+            {
+              name: 'theme',
+              type: 'select',
+              label: 'Motyw strony',
+              required: true,
+              defaultValue: defaultSiteTheme,
+              options: siteThemeOptions,
+              admin: {
+                description:
+                  'Motyw dla wszystkich odwiedzających. Jeśli motyw ma wariant jasny i ciemny, odwiedzający mogą go przełączyć (domyślnie zgodnie z ustawieniem systemu).',
+              },
+            },
+          ],
+        },
         {
           label: 'Open Graph',
           fields: [

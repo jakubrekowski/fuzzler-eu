@@ -7,6 +7,7 @@ import { Media } from '@/components/Media'
 import { formatAuthors } from '@/utilities/formatAuthors'
 import { Badge } from '@/components/ui/badge'
 import { HighlightedText } from '@/components/HighlightedText'
+import { ThemeDecor } from '@/themes/decor'
 
 export const PostHero: React.FC<{
   post: Post
@@ -17,7 +18,8 @@ export const PostHero: React.FC<{
     populatedAuthors && populatedAuthors.length > 0 && formatAuthors(populatedAuthors) !== ''
 
   return (
-    <div className="relative bg-brand-glow font-rajdhani text-cream overflow-hidden py-24 lg:py-32 border-b border-white/10">
+    <div className="isolate relative bg-brand-glow font-rajdhani text-cream overflow-hidden py-24 lg:py-32 border-b border-veil/10">
+        <ThemeDecor slot="hero" />
 
       <div className="container z-10 relative lg:grid lg:grid-cols-[1.2fr_1fr] gap-16 items-center">
         <div>
@@ -38,7 +40,7 @@ export const PostHero: React.FC<{
             <HighlightedText>{title}</HighlightedText>
           </h1>
 
-          <div className="flex flex-wrap gap-8 text-cream-dim text-sm uppercase tracking-widest font-semibold border-t border-white/5 pt-8">
+          <div className="flex flex-wrap gap-8 text-cream-dim text-sm uppercase tracking-widest font-semibold border-t border-veil/5 pt-8">
             {hasAuthors && (
               <div className="flex flex-col gap-1.5">
                 <span className="text-[10px] text-orange opacity-80">Written by</span>

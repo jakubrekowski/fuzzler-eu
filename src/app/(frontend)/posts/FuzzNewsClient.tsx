@@ -9,6 +9,7 @@ import { useHeaderTheme } from '@/providers/HeaderTheme'
 import { HighlightedText } from '@/components/HighlightedText'
 import { PostTeaser } from '@/components/PostTeaser'
 import { cn } from '@/utilities/ui'
+import { ThemeDecor } from '@/themes/decor'
 
 /* ─────────────────────────────────────────── types ── */
 
@@ -77,8 +78,9 @@ export const FuzzNewsClient: React.FC<FuzzNewsClientProps> = ({
     <>
       {/* ── PAGE HERO — brand gradient ground, big two-tone title ── */}
       <section
-        className="bg-brand-glow relative overflow-hidden border-b border-white/10 pt-[calc(var(--header-h)+4rem)] pb-16"
+        className="isolate bg-brand-glow relative overflow-hidden border-b border-veil/10 pt-[calc(var(--header-h)+4rem)] pb-16"
       >
+        <ThemeDecor slot="hero" />
         <div className="container">
           <nav className="meta mb-6 flex items-center gap-2" aria-label="Okruszki">
             <Link href="/" className="transition-colors hover:text-orange">
@@ -100,7 +102,7 @@ export const FuzzNewsClient: React.FC<FuzzNewsClientProps> = ({
                 fotorelacje z poprzednich edycji.
               </p>
               <ul className="meta mt-5 flex flex-wrap gap-y-1">
-                <li className="mr-4 border-r border-white/15 pr-4">{totalDocs} wpisów</li>
+                <li className="mr-4 border-r border-veil/15 pr-4">{totalDocs} wpisów</li>
                 <li>Aktualizacja: {new Date().toLocaleDateString('pl-PL')}</li>
               </ul>
             </div>
@@ -109,7 +111,7 @@ export const FuzzNewsClient: React.FC<FuzzNewsClientProps> = ({
       </section>
 
       {/* ── FILTER BAR — solid, no frosted glass ── */}
-      <div className="sticky top-[var(--header-h,64px)] z-20 border-b border-white/10 bg-graphite-dark">
+      <div className="sticky top-[var(--header-h,64px)] z-20 border-b border-veil/10 bg-graphite-dark">
         <div className="container flex items-center justify-between gap-4 py-3 sm:py-4">
           <div className="-mx-7 flex min-w-0 gap-2 overflow-x-auto px-7 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden">
             <FilterChip
@@ -128,7 +130,7 @@ export const FuzzNewsClient: React.FC<FuzzNewsClientProps> = ({
             ))}
           </div>
 
-          <label className="hidden items-center gap-2 rounded-full border border-white/15 px-4 py-2.5 text-cream-dim transition-colors focus-within:border-orange sm:flex">
+          <label className="hidden items-center gap-2 rounded-full border border-veil/15 px-4 py-2.5 text-cream-dim transition-colors focus-within:border-orange sm:flex">
             <Search aria-hidden className="size-4 shrink-0" />
             <span className="sr-only">Szukaj we wpisach</span>
             <input
@@ -151,7 +153,7 @@ export const FuzzNewsClient: React.FC<FuzzNewsClientProps> = ({
           >
             {lead && <PostTeaser post={lead} variant="lead" />}
             {sidePosts.length > 0 && (
-              <div className="divide-y divide-white/10 border-y border-white/10 self-start">
+              <div className="divide-y divide-veil/10 border-y border-veil/10 self-start">
                 {sidePosts.map((p) => (
                   <PostTeaser key={p.id} post={p} variant="row" className="py-6" />
                 ))}
@@ -208,7 +210,7 @@ export const FuzzNewsClient: React.FC<FuzzNewsClientProps> = ({
             )}
           </div>
         ) : (
-          <div className="border-y border-white/10 py-20 text-center">
+          <div className="border-y border-veil/10 py-20 text-center">
             <p className="h-item">Nic nie znaleźliśmy</p>
             <p className="mt-3 text-cream-dim">Spróbuj innej frazy albo wyczyść filtr kategorii.</p>
           </div>
@@ -243,8 +245,8 @@ const FilterChip: React.FC<{
     className={cn(
       'shrink-0 whitespace-nowrap rounded-full border px-4 py-2 text-[13px] font-bold uppercase tracking-[0.12em] transition-colors duration-150 active:translate-y-px',
       active
-        ? 'border-orange bg-orange text-graphite-dark'
-        : 'border-white/15 text-cream-dim hover:border-cream/40 hover:text-cream',
+        ? 'border-orange bg-orange text-on-accent'
+        : 'border-veil/15 text-cream-dim hover:border-cream/40 hover:text-cream',
     )}
   >
     <HighlightedText>{label}</HighlightedText>
@@ -273,8 +275,8 @@ const FuzzPagination: React.FC<{
         className={[
           'h-10 px-4 rounded-full border font-bold text-[14px] uppercase tracking-[0.08em] transition-colors duration-150 active:translate-y-px',
           hasPrev
-            ? 'border-white/[0.1] text-cream hover:border-white/40'
-            : 'border-white/[0.04] text-cream/20 cursor-not-allowed',
+            ? 'border-veil/[0.1] text-cream hover:border-veil/40'
+            : 'border-veil/[0.04] text-cream/20 cursor-not-allowed',
         ].join(' ')}
       >
         Poprzednia
@@ -287,8 +289,8 @@ const FuzzPagination: React.FC<{
           className={[
             'w-10 h-10 rounded-full border font-bold text-[14px] uppercase tracking-[0.08em] transition-colors duration-150 active:translate-y-px',
             p === currentPage
-              ? 'bg-orange text-[#1b1b19] border-orange'
-              : 'border-white/[0.1] text-cream-dim/50 hover:text-cream hover:border-white/40',
+              ? 'bg-orange text-on-accent border-orange'
+              : 'border-veil/[0.1] text-cream-dim/50 hover:text-cream hover:border-veil/40',
           ].join(' ')}
         >
           {p}
@@ -301,8 +303,8 @@ const FuzzPagination: React.FC<{
         className={[
           'h-10 px-4 rounded-full border font-bold text-[14px] uppercase tracking-[0.08em] transition-colors duration-150 active:translate-y-px',
           hasNext
-            ? 'border-white/[0.1] text-cream hover:border-white/40'
-            : 'border-white/[0.04] text-cream/20 cursor-not-allowed',
+            ? 'border-veil/[0.1] text-cream hover:border-veil/40'
+            : 'border-veil/[0.04] text-cream/20 cursor-not-allowed',
         ].join(' ')}
       >
         Następna

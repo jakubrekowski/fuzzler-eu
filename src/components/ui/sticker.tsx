@@ -4,8 +4,8 @@ import { cn } from '@/utilities/ui'
 export type StickerColor = 'green' | 'orange' | 'white' | 'indigo' | 'graphite'
 
 const colors: Record<StickerColor, string> = {
-  green: 'bg-green text-graphite-dark',
-  orange: 'bg-orange text-graphite-dark',
+  green: 'bg-green text-on-signal',
+  orange: 'bg-orange text-on-accent',
   white: 'bg-cream text-graphite-dark',
   indigo: 'bg-indigo text-cream',
   graphite: 'bg-graphite-dark text-cream',

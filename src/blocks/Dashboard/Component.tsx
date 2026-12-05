@@ -95,7 +95,7 @@ export const DashboardBlockComponent: React.FC<DashboardBlockProps> = (props) =>
           {stats.length > 0 && (
             <dl className="grid grid-cols-2 gap-6">
               {stats.map((stat, i) => (
-                <div key={i} className="border-t border-white/15 pt-4">
+                <div key={i} className="border-t border-veil/15 pt-4">
                   <dt className="meta">
                     <HighlightedText>{stat.title}</HighlightedText>
                   </dt>
@@ -108,7 +108,7 @@ export const DashboardBlockComponent: React.FC<DashboardBlockProps> = (props) =>
           )}
 
           {infoCard?.title && (
-            <div className="border-t border-white/15 pt-4">
+            <div className="border-t border-veil/15 pt-4">
               <h3 className="h-item">
                 <HighlightedText>{infoCard.title}</HighlightedText>
               </h3>
@@ -132,7 +132,7 @@ export const DashboardBlockComponent: React.FC<DashboardBlockProps> = (props) =>
                 </h3>
               )}
               {features && features.length > 0 && (
-                <ul className="divide-y divide-white/10 border-y border-white/10">
+                <ul className="divide-y divide-veil/10 border-y border-veil/10">
                   {features.map((feature, i) => (
                     <li key={feature.id ?? i} className="flex gap-4 py-4">
                       <span className="mt-0.5 shrink-0 text-orange">{renderIcon(feature.icon, 20)}</span>

@@ -10,6 +10,7 @@ import PageClient from './page.client'
 import { notFound } from 'next/navigation'
 import type { Post } from '@/payload-types'
 import { publishedPostsWhere } from '@/utilities/publishedPosts'
+import { ThemeDecor } from '@/themes/decor'
 
 export const revalidate = 600
 
@@ -49,7 +50,8 @@ export default async function Page({ params: paramsPromise }: Args) {
   return (
     <div className="pb-24">
       <PageClient />
-      <section className="bg-brand-glow mb-14 border-b border-white/10">
+      <section className="relative isolate overflow-hidden bg-brand-glow mb-14 border-b border-veil/10">
+        <ThemeDecor slot="hero" />
         <div className="container pt-below-header pb-14">
           <h1 className="h-section">
             Fuzz<span className="text-orange">News</span>

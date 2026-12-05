@@ -3,10 +3,12 @@ import React from 'react'
 
 import { buttonVariants } from '@/components/ui/button'
 import { Sticker } from '@/components/ui/sticker'
+import { ThemeDecor } from '@/themes/decor'
 
 export default function NotFound() {
   return (
-    <section className="bg-brand-glow border-b border-white/10">
+    <section className="relative isolate overflow-hidden bg-brand-glow border-b border-veil/10">
+        <ThemeDecor slot="hero" />
       <div className="container pt-below-header pb-24">
         <Sticker color="orange" rotate={-4}>
           Błąd 404

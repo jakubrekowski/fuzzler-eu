@@ -7,6 +7,7 @@ import React from 'react'
 import { Search } from '@/search/Component'
 import PageClient from './page.client'
 import { CardPostData } from '@/components/Card'
+import { ThemeDecor } from '@/themes/decor'
 
 type Args = {
   searchParams: Promise<{
@@ -66,7 +67,8 @@ export default async function Page({ searchParams: searchParamsPromise }: Args) 
   return (
     <>
       <PageClient />
-      <section className="bg-brand-glow border-b border-white/10">
+      <section className="relative isolate overflow-hidden bg-brand-glow border-b border-veil/10">
+        <ThemeDecor slot="hero" />
         <div className="container pt-below-header pb-14">
           <h1 className="h-section">
             Szu<span className="text-orange">kaj</span>

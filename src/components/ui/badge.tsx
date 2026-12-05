@@ -9,10 +9,10 @@ export interface BadgeProps extends React.HTMLAttributes<HTMLDivElement> {
 
 export function Badge({ className, variant = 'default', dot: _dot, children, ...props }: BadgeProps) {
   const variants = {
-    default: 'bg-white/[0.06] text-cream-dim',
-    outline: 'border border-white/15 text-cream',
-    green: 'bg-green text-graphite-dark',
-    orange: 'bg-orange text-graphite-dark',
+    default: 'bg-veil/[0.06] text-cream-dim',
+    outline: 'border border-veil/15 text-cream',
+    green: 'bg-green text-on-signal',
+    orange: 'bg-orange text-on-accent',
     white: 'bg-cream text-graphite-dark',
   }
 

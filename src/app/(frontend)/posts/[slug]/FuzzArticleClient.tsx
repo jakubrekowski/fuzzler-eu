@@ -15,6 +15,7 @@ import {
   formatReadingTimeShortPl,
   getReadingTimeMinutes,
 } from '@/utilities/readingTime'
+import { ThemeDecor } from '@/themes/decor'
 
 /* ─── layout ─── */
 
@@ -27,12 +28,12 @@ const articleSidebarClass =
 /* ─── helpers ─── */
 
 const GRADIENTS = [
-  'from-[#4B0082] to-[#F84949]',
-  'from-orange to-[#F84949]',
-  'from-[#79E69C] to-[#4B0082]',
-  'from-[#2A0049] to-orange',
-  'from-[#F84949] to-[#2A0049]',
-  'from-orange to-[#79E69C]',
+  'from-indigo to-red',
+  'from-orange to-red',
+  'from-green to-indigo',
+  'from-indigo-deep to-orange',
+  'from-red to-indigo-deep',
+  'from-orange to-green',
 ]
 function pickGradient(seed: string | number) {
   const s = String(seed)
@@ -81,8 +82,9 @@ export const FuzzArticleClient: React.FC<Props> = ({ post, body, relatedPosts })
     <>
       {/* ── HERO ─────────────────────────────────────────────── */}
       <section
-        className="bg-brand-glow relative overflow-hidden border-b border-white/10 pt-[calc(var(--header-h)+3rem)]"
+        className="isolate bg-brand-glow relative overflow-hidden border-b border-veil/10 pt-[calc(var(--header-h)+3rem)]"
       >
+        <ThemeDecor slot="hero" />
         <div className="max-w-[980px] mx-auto px-7">
           {/* breadcrumbs */}
           <nav className="meta mb-6 flex items-center gap-2" aria-label="Okruszki">
@@ -127,10 +129,10 @@ export const FuzzArticleClient: React.FC<Props> = ({ post, body, relatedPosts })
           )}
 
           {/* byline */}
-          <div className="flex flex-wrap items-center gap-4 py-5 border-t border-b border-white/10 mb-10">
+          <div className="flex flex-wrap items-center gap-4 py-5 border-t border-b border-veil/10 mb-10">
             <div className="flex items-center gap-3.5">
               {/* avatar */}
-              <div className="w-11 h-11 rounded-full bg-gradient-to-br from-orange to-[#F84949] grid place-items-center font-bold text-graphite text-lg shrink-0">
+              <div className="w-11 h-11 rounded-full bg-gradient-to-br from-orange to-red grid place-items-center font-bold text-on-accent text-lg shrink-0">
                 {authorInitial(authorName)}
               </div>
               <div>
@@ -179,7 +181,7 @@ export const FuzzArticleClient: React.FC<Props> = ({ post, body, relatedPosts })
 
       {/* ── RELATED POSTS ────────────────────────────────────── */}
       {relatedPosts.length > 0 && (
-        <section className="border-t border-white/10 py-20">
+        <section className="border-t border-veil/10 py-20">
           <div className="container max-w-[1180px]">
             <div className="mb-10 flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
               <h2 className="h-section text-4xl md:text-5xl">
@@ -253,7 +255,7 @@ const TocSidebar: React.FC<{ post: Post }> = ({ post }) => {
       <TocList activeId={activeId} />
 
       {/* Back link */}
-      <div className="mt-8 pt-6 border-t border-white/[0.08]">
+      <div className="mt-8 pt-6 border-t border-veil/[0.08]">
         <Link
           href="/posts"
           className="meta flex items-center gap-2 transition-colors hover:text-orange"
@@ -301,7 +303,7 @@ const TocList: React.FC<{ activeId: string }> = ({ activeId }) => {
               'flex gap-2.5 items-start py-1.5 pl-3 border-l-2 text-[15px] leading-snug transition-colors duration-150',
               activeId === id
                 ? 'text-orange border-orange'
-                : 'text-cream-dim border-white/10 hover:text-cream hover:border-cream/30',
+                : 'text-cream-dim border-veil/10 hover:text-cream hover:border-cream/30',
             ].join(' ')}
           >
             <span className="text-orange font-bold shrink-0 tabular-nums">
@@ -340,14 +342,14 @@ const MetaSidebar: React.FC<{ post: Post }> = ({ post }) => {
       ].join(' ')}
     >
       {/* Facts card */}
-      <div className="w-full min-w-0 max-w-full border-t border-white/15">
+      <div className="w-full min-w-0 max-w-full border-t border-veil/15">
         <dl className="flex flex-col">
           {facts.map(({ label, value }, index) => (
             <div
               key={label}
               className={[
                 'grid grid-cols-[minmax(4.5rem,auto)_minmax(0,1fr)] gap-x-3 gap-y-0.5 py-2.5 text-sm',
-                index < facts.length - 1 ? 'border-b border-white/10' : '',
+                index < facts.length - 1 ? 'border-b border-veil/10' : '',
               ].join(' ')}
             >
               <dt className="meta shrink-0">

@@ -10,6 +10,7 @@ import RichText from '@/components/RichText'
 import { Media } from '@/components/Media'
 import { HighlightedText } from '@/components/HighlightedText'
 import { FuzzlerWordmark } from '@/components/FuzzlerWordmark'
+import { ThemeDecor } from '@/themes/decor'
 
 export const HomeHero: React.FC<Page['hero']> = (props) => {
   const { eyebrow, titleType, homeTitle, titleMedia, richText, meta, links, stats, homeArt } = props
@@ -37,7 +38,8 @@ export const HomeHero: React.FC<Page['hero']> = (props) => {
   ]
 
   return (
-    <section className="relative overflow-hidden bg-graphite-dark border-b border-white/10 font-rajdhani text-cream selection:bg-orange/30">
+    <section className="isolate relative overflow-hidden bg-graphite-dark border-b border-veil/10 font-rajdhani text-cream selection:bg-orange/30">
+        <ThemeDecor slot="hero" ground />
       <div className="container relative grid min-w-0 lg:grid-cols-[1.15fr_1fr] gap-12 items-center pt-[calc(var(--header-h)+2.5rem)] pb-16 lg:pt-40 lg:pb-24">
         <div className="flex min-w-0 max-w-full flex-col">
           <div className="min-w-0 max-w-full">
@@ -83,7 +85,7 @@ export const HomeHero: React.FC<Page['hero']> = (props) => {
             {displayMeta.map((item, i) => (
               <li
                 key={i}
-                className="sm:pr-5 sm:mr-5 sm:border-r sm:border-white/15 sm:last:border-r-0 sm:last:mr-0 sm:last:pr-0"
+                className="sm:pr-5 sm:mr-5 sm:border-r sm:border-veil/15 sm:last:border-r-0 sm:last:mr-0 sm:last:pr-0"
               >
                 <HighlightedText>{item.label}</HighlightedText>
               </li>
@@ -105,7 +107,7 @@ export const HomeHero: React.FC<Page['hero']> = (props) => {
             )}
           </div>
 
-          <dl className="mt-14 flex flex-wrap gap-x-10 gap-y-6 border-t border-white/10 pt-8">
+          <dl className="mt-14 flex flex-wrap gap-x-10 gap-y-6 border-t border-veil/10 pt-8">
             {displayStats.map((stat, i) => (
               <StatItem
                 key={i}
@@ -123,10 +125,9 @@ export const HomeHero: React.FC<Page['hero']> = (props) => {
             <div
               className="absolute inset-[6%] rounded-[32px] overflow-hidden"
               style={{
-                background:
-                  'conic-gradient(from 220deg at 50% 50%, var(--color-indigo) 0deg, var(--color-red) 120deg, var(--color-orange) 240deg, var(--color-indigo) 360deg)',
+                background: 'var(--hero-art-bg)',
                 boxShadow:
-                  'inset 0 0 0 1px rgba(255,255,255,0.08), 0 40px 80px -30px rgba(75,0,130,0.6)',
+                  'inset 0 0 0 1px rgba(255,255,255,0.08), 0 40px 80px -30px var(--hero-art-shadow)',
               }}
             >
               <div

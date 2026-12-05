@@ -10,12 +10,12 @@ import { formatReadingTimeShortPl, getReadingTimeMinutes } from '@/utilities/rea
 
 /** Brand gradients behind post pictures (and the fallback when a post has none). */
 const GRADIENTS = [
-  'from-[#4B0082] to-[#F84949]',
-  'from-orange to-[#F84949]',
-  'from-[#79E69C] to-[#4B0082]',
-  'from-[#2A0049] to-orange',
-  'from-[#F84949] to-[#2A0049]',
-  'from-orange to-[#79E69C]',
+  'from-indigo to-red',
+  'from-orange to-red',
+  'from-green to-indigo',
+  'from-indigo-deep to-orange',
+  'from-red to-indigo-deep',
+  'from-orange to-green',
 ]
 
 export const pickPostGradient = (seed: string | number): string => {

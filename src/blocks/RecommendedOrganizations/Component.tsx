@@ -21,7 +21,7 @@ export const RecommendedOrganizationsBlockComponent: React.FC<
     <section className="container py-24" id={anchor || undefined}>
       <SectionHeader tagline={tagline} title={title} description={description} />
 
-      <ul className="divide-y divide-white/10 border-y border-white/10">
+      <ul className="divide-y divide-veil/10 border-y border-veil/10">
         {items.map((organization, index) => {
           const image =
             typeof organization.image === 'object' ? (organization.image as Media) : null

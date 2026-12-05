@@ -1,0 +1,55 @@
+/*
+ * Fuzzler — the default theme. Dark only.
+ * `:root` keeps it as the fallback when no data-site-theme is present.
+ */
+:root,
+[data-site-theme='fuzzler'] {
+  color-scheme: dark;
+
+  --surface-0: #1b1b19;
+  --surface-1: #2d2d2a;
+  --ink: #fdf9f3;
+  --ink-dim: #e8e2d6;
+  --line: rgba(253, 249, 243, 0.12);
+  --veil: #ffffff;
+
+  --accent: #ff9a42;
+  --accent-strong: #b5641f;
+  --accent-hover: #ffad66;
+  --accent-glow: rgba(255, 154, 66, 0.4);
+  --on-accent: #1b1b19;
+
+  --signal-red: #f84949;
+  --signal-green: #79e69c;
+  --signal-indigo: #4b0082;
+  --signal-indigo-deep: #2a0049;
+  --on-signal: #1b1b19;
+
+  /* Full-bleed brand band (CTA, event banner) */
+  --panel-bg:
+    radial-gradient(45% 140% at 0% 100%, rgba(75, 0, 130, 0.45), transparent 60%),
+    radial-gradient(35% 120% at 100% 0%, rgba(248, 73, 73, 0.4), transparent 70%),
+    linear-gradient(180deg, #ff9a42, #e07a28);
+  --panel-ink: #1b1b19;
+
+  /* Page hero ground */
+  --glow-bg:
+    radial-gradient(80% 60% at 30% 20%, rgba(75, 0, 130, 0.55) 0%, transparent 60%),
+    radial-gradient(60% 50% at 90% 80%, rgba(248, 73, 73, 0.25) 0%, transparent 60%),
+    #1b1b19;
+  /* Stronger ground (pricing) */
+  --glow-strong-bg:
+    radial-gradient(80% 60% at 25% 15%, rgba(75, 0, 130, 0.55) 0%, transparent 60%),
+    radial-gradient(55% 50% at 90% 75%, rgba(42, 0, 73, 0.5) 0%, transparent 55%),
+    linear-gradient(180deg, #1f0d35 0%, #1b1b19 85%);
+
+  /* Home hero art frame */
+  --hero-art-bg: conic-gradient(
+    from 220deg at 50% 50%,
+    #4b0082 0deg,
+    #f84949 120deg,
+    #ff9a42 240deg,
+    #4b0082 360deg
+  );
+  --hero-art-shadow: rgba(75, 0, 130, 0.6);
+}
