@@ -28,12 +28,6 @@ export const EventBannerBlockComponent = dynamic(() =>
   import('./EventBanner/Component').then((m) => m.EventBannerBlockComponent),
 )
 
-export const RecommendedOrganizationsBlockComponent = dynamic(() =>
-  import('./RecommendedOrganizations/Component').then(
-    (m) => m.RecommendedOrganizationsBlockComponent,
-  ),
-)
-
 export const GalleryClient = dynamic(() =>
   import('./Gallery/Component.client').then((m) => m.GalleryClient),
 )

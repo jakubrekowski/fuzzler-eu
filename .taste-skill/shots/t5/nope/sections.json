@@ -1,0 +1,50 @@
+{
+ "url": "http://localhost:3100/nope",
+ "views": {
+  "desktop": {
+   "width": 1440,
+   "height": 900,
+   "navH": 0,
+   "scrollHeight": 965,
+   "screens": 1.07,
+   "sections": [
+    {
+     "n": 1,
+     "tag": "section",
+     "id": "",
+     "cls": "bg-brand-glow border-b border-white/10",
+     "top": 0,
+     "h": 574,
+     "hScreens": 0.64,
+     "offGrid": 574,
+     "tiles": [
+      {
+       "file": "desktop-sec-01-a.jpg",
+       "scrollY": 0
+      }
+     ]
+    },
+    {
+     "n": 2,
+     "tag": "footer",
+     "id": "",
+     "cls": "bg-graphite-dark pt-12 pb-8 px-5 border-t border-white/[0.05",
+     "top": 574,
+     "h": 391,
+     "hScreens": 0.43,
+     "offGrid": 391,
+     "tiles": [
+      {
+       "file": "desktop-sec-02-a.jpg",
+       "scrollY": 65,
+       "cutTop": 509,
+       "height": 391
+      }
+     ]
+    }
+   ],
+   "consoleErrors": []
+  }
+ },
+ "at": "2026-12-05T22:29:10.046Z"
+}

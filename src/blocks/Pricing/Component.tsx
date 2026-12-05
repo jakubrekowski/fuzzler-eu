@@ -3,9 +3,15 @@ import type { PricingBlock as PricingBlockProps } from '@/payload-types'
 import { SectionHeader } from '@/components/SectionHeader'
 import { HighlightedText } from '@/components/HighlightedText'
 import { cn } from '@/utilities/ui'
-import { Check, Minus } from 'lucide-react'
+import { Check, ChevronDown, Minus } from 'lucide-react'
 import { Media } from '@/components/Media'
 import { ActionButton } from '@/components/ActionButton'
+import { Sticker } from '@/components/ui/sticker'
+
+const splitPrice = (price: string) => {
+  const [amount, ...rest] = price.trim().split(' ')
+  return { amount, unit: rest.join(' ') }
+}
 
 export const PricingBlockComponent: React.FC<PricingBlockProps> = (props) => {
   const {
@@ -23,111 +29,88 @@ export const PricingBlockComponent: React.FC<PricingBlockProps> = (props) => {
   } = props
 
   const numPlans = plans?.length || 0
-  const gridTemplateColumns = `minmax(7.5rem, 1.35fr) repeat(${numPlans}, minmax(0, 1fr))`
-  const mdGridTemplateColumns = `1.5fr repeat(${numPlans}, minmax(0, 1fr))`
+  const gridStyle = {
+    '--pricing-cols': `minmax(7.5rem, 1.35fr) repeat(${numPlans}, minmax(0, 1fr))`,
+    '--pricing-md-cols': `1.5fr repeat(${numPlans}, minmax(0, 1fr))`,
+  } as React.CSSProperties
+  const gridClass =
+    'grid [grid-template-columns:var(--pricing-cols)] md:[grid-template-columns:var(--pricing-md-cols)]'
+
+  const hasHotel = Boolean(hotelCard?.title || hotelCard?.price)
 
   return (
     <section
       id={anchor || undefined}
-      className="relative"
       style={{
         background:
           'radial-gradient(80% 60% at 25% 15%, rgba(75,0,130,.55) 0%, transparent 60%), radial-gradient(55% 50% at 90% 75%, rgba(42,0,73,.5) 0%, transparent 55%), linear-gradient(180deg, #1f0d35 0%, #1b1b19 85%)',
       }}
     >
-      <div className="container relative py-24">
-        <SectionHeader tagline={tagline} title={title} description={description} />
+      <div className="container py-24">
+      <SectionHeader tagline={tagline} title={title} description={description} />
 
-        {/* Pricing Table */}
-        <div className="bg-[#1a1a1a]/50 border border-white/10 rounded-[32px] overflow-hidden mb-12 shadow-2xl backdrop-blur-sm min-w-0">
-          {/* Table Header */}
-          <div
-            className="grid border-b border-white/10 bg-white/[0.02] [grid-template-columns:var(--pricing-cols)] md:[grid-template-columns:var(--pricing-md-cols)]"
-            style={
-              {
-                '--pricing-cols': gridTemplateColumns,
-                '--pricing-md-cols': mdGridTemplateColumns,
-              } as React.CSSProperties
-            }
-          >
-            <div className="min-w-0 px-3 py-4 md:px-10 md:py-6 flex flex-col justify-center">
-              <p className="mt-1 md:mt-3 text-zinc-400 text-[10px] md:text-xs font-mono uppercase tracking-[0.12em] md:tracking-[0.2em] leading-snug">
-                CO DOSTAJESZ W PAKIECIE
-              </p>
+      {/* Comparison table — rows and columns, no card around it */}
+      {numPlans > 0 && (
+        <div role="table" aria-label={title} className="min-w-0">
+          <div role="row" className={cn(gridClass, 'border-b border-white/15 pb-6')} style={gridStyle}>
+            <div role="columnheader" className="meta self-end pr-3">
+              Co dostajesz
             </div>
-            {plans?.map((plan, i) => (
-              <div
-                key={i}
-                className="min-w-0 px-2 py-4 md:px-10 md:py-6 border-l border-white/10 text-center flex flex-col items-center justify-center relative"
-              >
-                {plan.badge && (
-                  <div className="absolute top-4 flex items-center gap-1.5 bg-zinc-800 text-white text-[9px] px-2 py-1 rounded uppercase font-bold tracking-widest border border-white/10">
-                    <span className="text-orange-400">★</span>{' '}
-                    <HighlightedText>{plan.badge}</HighlightedText>
-                  </div>
-                )}
-                <div
-                  className={cn(
-                    'text-[10px] md:text-xs font-mono uppercase tracking-[0.12em] md:tracking-[0.2em]',
-                    plan.badge ? 'mt-6' : 'mt-0',
-                    i === 0 ? 'text-zinc-400' : 'text-orange-400',
+            {plans?.map((plan, i) => {
+              const { amount, unit } = splitPrice(plan.price)
+              return (
+                <div role="columnheader" key={i} className="min-w-0 px-2 text-center">
+                  <p className={cn('eyebrow', !plan.badge && 'text-cream-dim')}>
+                    <HighlightedText>{plan.name}</HighlightedText>
+                  </p>
+                  <p className="mt-2 font-rajdhani text-3xl font-bold leading-none text-cream md:text-5xl">
+                    {amount}
+                    {unit && (
+                      <span className="ml-1 text-base font-semibold text-cream-dim md:text-2xl">{unit}</span>
+                    )}
+                  </p>
+                  {plan.badge && (
+                    <Sticker color="green" rotate={-4} className="mt-3">
+                      <HighlightedText>{plan.badge}</HighlightedText>
+                    </Sticker>
                   )}
-                >
-                  <HighlightedText>{plan.name}</HighlightedText>
                 </div>
-                <div className="text-2xl md:text-5xl font-bold font-rajdhani mt-1 md:mt-2 leading-none">
-                  {plan.price.split(' ')[0]}{' '}
-                  <span className="text-sm md:text-2xl text-zinc-500 font-normal">
-                    {plan.price.split(' ')[1]}
-                  </span>
-                </div>
-              </div>
-            ))}
+              )
+            })}
           </div>
 
-          {/* Table Rows */}
-          <div className="divide-y divide-white/5">
+          <div className="divide-y divide-white/10">
             {rows?.map((row, i) => (
-              <div
-                key={i}
-                className="grid items-center hover:bg-white/[0.01] transition-colors [grid-template-columns:var(--pricing-cols)] md:[grid-template-columns:var(--pricing-md-cols)]"
-                style={
-                  {
-                    '--pricing-cols': gridTemplateColumns,
-                    '--pricing-md-cols': mdGridTemplateColumns,
-                  } as React.CSSProperties
-                }
-              >
-                <div className="min-w-0 px-3 py-3 md:px-12 md:py-3 text-zinc-300">
-                  <div className="text-xs md:text-sm font-bold uppercase tracking-wide md:tracking-widest font-rajdhani leading-snug">
-                    <HighlightedText>{row.name}</HighlightedText>
-                  </div>
-                  {row.description && (
-                    <p className="mt-1.5 text-zinc-500 text-xs leading-relaxed max-w-sm">
-                      <HighlightedText>{row.description}</HighlightedText>
+              <div role="row" key={i} className={cn(gridClass, 'items-start py-4')} style={gridStyle}>
+                <div role="rowheader" className="min-w-0 pr-3">
+                  {row.description ? (
+                    // Description as a native disclosure: no JS, keyboard accessible.
+                    <details className="group/desc">
+                      <summary className="flex cursor-pointer list-none items-center gap-2 font-rajdhani text-base font-bold uppercase tracking-wide text-cream transition-colors hover:text-orange md:text-lg [&::-webkit-details-marker]:hidden">
+                        <HighlightedText>{row.name}</HighlightedText>
+                        <ChevronDown
+                          aria-hidden
+                          className="size-4 shrink-0 text-orange transition-transform duration-200 group-open/desc:rotate-180"
+                        />
+                      </summary>
+                      <p className="mt-2 max-w-sm text-[15px] leading-relaxed text-cream-dim">
+                        <HighlightedText>{row.description}</HighlightedText>
+                      </p>
+                    </details>
+                  ) : (
+                    <p className="font-rajdhani text-base font-bold uppercase tracking-wide text-cream md:text-lg">
+                      <HighlightedText>{row.name}</HighlightedText>
                     </p>
                   )}
                 </div>
                 {plans?.map((_, planIndex) => {
                   const isChecked = row.checks?.[planIndex]?.checked
                   return (
-                    <div
-                      key={planIndex}
-                      className="min-w-0 px-2 py-3 md:px-6 md:py-3 border-l border-white/5 flex items-center justify-center"
-                    >
+                    <div role="cell" key={planIndex} className="flex justify-center px-2 pt-0.5 md:pt-1">
                       {isChecked ? (
-                        <div
-                          className={cn(
-                            'w-7 h-7 md:w-8 md:h-8 rounded-full flex items-center justify-center transition-transform hover:scale-110 shrink-0',
-                            planIndex === 0
-                              ? 'bg-orange-500/20 text-orange-400'
-                              : 'bg-green-500/20 text-green-400',
-                          )}
-                        >
-                          <Check className="size-4 md:size-[18px]" strokeWidth={3} />
-                        </div>
+                        <Check aria-label="W pakiecie" className="size-5 text-orange" strokeWidth={2.5} />
                       ) : (
-                        <Minus className="size-4 md:size-[18px] text-zinc-600" />
+                        <Minus aria-label="Brak" className="size-5 text-cream-dim/30" />
                       )}
                     </div>
                   )
@@ -136,94 +119,86 @@ export const PricingBlockComponent: React.FC<PricingBlockProps> = (props) => {
             ))}
           </div>
         </div>
+      )}
 
-        {/* Bottom Cards */}
-        <div className="grid grid-cols-1 lg:grid-cols-[1.4fr_1fr] gap-8 items-stretch">
-          {/* Hotel Card */}
-          <div className="bg-[#222] border border-white/10 rounded-[32px] overflow-hidden flex flex-col md:flex-row relative group min-h-[340px]">
-            {/* Photo column only when there is a photo — never an empty panel */}
+      {/* Accommodation + package — two plain columns under one hairline */}
+      <div className="mt-20 grid gap-12 border-t border-white/15 pt-12 lg:grid-cols-2 lg:gap-16">
+        {hasHotel && (
+          <div>
             {hotelCard?.image && (
-            <div className="w-full aspect-[16/10] md:aspect-auto md:w-[42%] relative z-10 shrink-0 overflow-hidden">
+              <div className="relative mb-8 aspect-[16/10] overflow-hidden rounded-2xl bg-graphite">
                 <Media
                   resource={hotelCard.image}
                   mediaSize="medium"
-                  className="w-full h-full"
-                  imgClassName="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
-                  size="(max-width: 767px) 100vw, 360px"
+                  size="(max-width: 1023px) 100vw, 600px"
                   fill
+                  imgClassName="object-cover"
                 />
-              <div className="absolute inset-0 bg-gradient-to-r from-transparent to-[#222]/90 hidden md:block pointer-events-none" />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#222]/90 to-transparent md:hidden pointer-events-none" />
-            </div>
+              </div>
             )}
-
-            <div className="flex flex-col justify-center p-8 md:p-10 relative z-10 flex-1">
-              <h4 className="text-3xl font-bold uppercase tracking-tight font-rajdhani mb-1">
-                <HighlightedText>{hotelCard?.title}</HighlightedText>
-              </h4>
-              <p className="text-zinc-500 text-xs font-mono uppercase tracking-widest mb-6">
-                <HighlightedText>{hotelCard?.address}</HighlightedText>
+            <h3 className="h-item text-3xl">
+              <HighlightedText>{hotelCard?.title}</HighlightedText>
+            </h3>
+            {hotelCard?.address && (
+              <p className="meta mt-2">
+                <HighlightedText>{hotelCard.address}</HighlightedText>
               </p>
-
-              {hotelCard?.price && (
-                <div className="flex items-baseline gap-2 mb-6">
-                  <span className="text-4xl font-bold text-[#ff9000] font-rajdhani">
-                    {hotelCard.price.split(' ')[0]} {hotelCard.price.split(' ')[1]}
+            )}
+            {hotelCard?.price && (
+              <p className="mt-6 font-rajdhani text-4xl font-bold text-orange">
+                {hotelCard.price}
+                {hotelCard.priceSuffix && (
+                  <span className="ml-2 text-base font-semibold text-cream-dim">
+                    <HighlightedText>{hotelCard.priceSuffix}</HighlightedText>
                   </span>
-                  <span className="text-zinc-500 text-sm">
-                    <HighlightedText>{hotelCard?.priceSuffix}</HighlightedText>
-                  </span>
-                </div>
-              )}
-
-              <ul className="space-y-2">
-                {hotelCard?.details?.map((detail, i) => (
-                  <li
-                    key={i}
-                    className="flex items-start gap-3 text-zinc-200 text-[13px] leading-snug"
-                  >
-                    <span className="text-orange-500 mt-1">✦</span>
+                )}
+              </p>
+            )}
+            {hotelCard?.details && hotelCard.details.length > 0 && (
+              <ul className="mt-6 divide-y divide-white/10 border-t border-white/10 text-cream-dim">
+                {hotelCard.details.map((detail, i) => (
+                  <li key={i} className="py-3 leading-snug">
                     <HighlightedText>{detail.text}</HighlightedText>
                   </li>
                 ))}
               </ul>
+            )}
+          </div>
+        )}
+
+        <div className="flex flex-col">
+          {packageType === 'media' && packageMedia ? (
+            <div className="relative aspect-[16/10] overflow-hidden rounded-2xl bg-graphite">
+              <Media
+                resource={packageMedia}
+                mediaSize="medium"
+                size="(max-width: 1023px) 100vw, 600px"
+                fill
+                imgClassName="object-cover"
+              />
             </div>
-          </div>
-
-          {/* Package & CTA Card */}
-          <div className="flex flex-col gap-6">
-            {packageType === 'media' && packageMedia ? (
-              <div className="flex-1 bg-[#1a0b2e] border border-purple-500/20 rounded-[32px] overflow-hidden relative group">
-                <Media
-                  resource={packageMedia}
-                  mediaSize="medium"
-                  className="w-full h-full"
-                  imgClassName="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
-                  fill
-                />
-              </div>
-            ) : (
-              <div className="flex-1 bg-[#1a0b2e] border border-purple-500/20 rounded-[32px] p-10 relative overflow-hidden flex flex-col justify-center">
-                <div className="absolute top-0 right-0 w-32 h-32 bg-purple-600/5 blur-3xl rounded-full" />
-                <p className="font-mono text-[10px] text-purple-400 uppercase tracking-[0.3em] mb-4">
-                  <HighlightedText>{packageCard?.tagline}</HighlightedText>
-                </p>
-                <h4 className="text-3xl font-bold uppercase tracking-tight font-rajdhani mb-4">
+          ) : (
+            (packageCard?.title || packageCard?.description) && (
+              <div>
+                <h3 className="h-item text-3xl">
                   <HighlightedText>{packageCard?.title}</HighlightedText>
-                </h4>
-                <p className="text-zinc-400 text-sm leading-relaxed">
-                  <HighlightedText>{packageCard?.description}</HighlightedText>
-                </p>
+                </h3>
+                {packageCard?.description && (
+                  <p className="mt-4 max-w-md text-lg leading-relaxed text-cream-dim">
+                    <HighlightedText>{packageCard.description}</HighlightedText>
+                  </p>
+                )}
               </div>
-            )}
+            )
+          )}
 
-            {link && (
-              <div className="">
-                <ActionButton link={link} />
-              </div>
-            )}
-          </div>
+          {link && (
+            <div className="mt-8">
+              <ActionButton link={link} size="lg" />
+            </div>
+          )}
         </div>
+      </div>
       </div>
     </section>
   )

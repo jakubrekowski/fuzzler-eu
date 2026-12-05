@@ -7,7 +7,6 @@ import { draftMode } from 'next/headers'
 import React, { cache } from 'react'
 import type { Post } from '@/payload-types'
 import { generateMeta } from '@/utilities/generateMeta'
-import { getCachedGlobal } from '@/utilities/getGlobals'
 import { LivePreviewListener } from '@/components/LivePreviewListener'
 import PageClient from './page.client'
 import { FuzzArticleClient } from './FuzzArticleClient'
@@ -67,8 +66,6 @@ export default async function Page({ params: paramsPromise }: Args) {
     }
   }
 
-  const siteSettings = await getCachedGlobal('site-settings', 1)()
-
   return (
     <>
       <PageClient />
@@ -78,7 +75,6 @@ export default async function Page({ params: paramsPromise }: Args) {
         post={post}
         body={<RichText data={post.content} enableGutter={false} enableProse={false} />}
         relatedPosts={relatedPostObjects.length > 0 ? relatedPostObjects : recentPosts}
-        postSidebarCta={siteSettings.postSidebarCta}
       />
     </>
   )

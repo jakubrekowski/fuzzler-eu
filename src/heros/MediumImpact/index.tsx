@@ -9,11 +9,7 @@ import RichText from '@/components/RichText'
 
 export const MediumImpactHero: React.FC<Page['hero']> = ({ links, media, richText }) => {
   return (
-    <div className="relative bg-graphite-dark font-rajdhani overflow-hidden py-24 lg:py-32 border-b border-white/10 text-cream">
-      {/* Subtle Background Gradients */}
-      <div className="absolute inset-0 pointer-events-none opacity-40">
-        <div className="absolute top-0 right-0 w-[40%] h-[40%] bg-indigo/10 blur-[100px] rounded-full" />
-      </div>
+    <div className="relative bg-brand-glow font-rajdhani overflow-hidden py-24 lg:py-32 border-b border-white/10 text-cream">
 
       <div className="container relative z-10 grid lg:grid-cols-[1.2fr_1fr] gap-16 items-center">
         <div>
@@ -48,7 +44,7 @@ export const MediumImpactHero: React.FC<Page['hero']> = ({ links, media, richTex
 
         {media && typeof media === 'object' && (
           <div className="relative">
-            <div className="relative z-10 rounded-[28px] overflow-hidden border border-white/10 shadow-2xl">
+            <div className="relative z-10 rounded-2xl overflow-hidden">
               <Media
                 className="aspect-[4/3]"
                 imgClassName="object-cover h-full w-full"
@@ -59,7 +55,6 @@ export const MediumImpactHero: React.FC<Page['hero']> = ({ links, media, richTex
               <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent pointer-events-none" />
             </div>
             {/* Glass decoration */}
-            <div className="absolute -inset-4 bg-white/5 blur-2xl rounded-full -z-10" />
             
             {media?.caption && (
               <div className="mt-4 text-sm text-cream-dim italic font-medium px-2">

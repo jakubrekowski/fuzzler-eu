@@ -96,7 +96,7 @@ export async function Footer() {
           </span>
 
           {/* Socials */}
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1">
             {socialLinks
               ?.filter((social) => social.icon)
               .map((social, i) => {
@@ -108,15 +108,19 @@ export async function Footer() {
                     href={social.link.url || '#'}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group relative h-[38px] w-[38px] flex items-center justify-center rounded-[10px] bg-graphite border border-white/[0.1] text-cream hover:bg-orange hover:text-graphite-dark hover:border-orange transition-all duration-300"
+                    aria-label={social.label}
+                    className="flex size-11 items-center justify-center opacity-70 transition-opacity duration-150 hover:opacity-100"
                   >
-                    <span className="relative z-10">
-                      <img
-                        src={`https://cdn.simpleicons.org/${iconName}/white`}
-                        alt={social.label}
-                        className="h-4 w-4 object-contain transition-all duration-300 group-hover:brightness-0"
-                      />
-                    </span>
+                    {/* Inline brand mark — no rounded icon box */}
+                    <img
+                      src={`https://cdn.simpleicons.org/${iconName}/fdf9f3`}
+                      alt=""
+                      width={20}
+                      height={20}
+                      loading="lazy"
+                      decoding="async"
+                      className="size-5 object-contain"
+                    />
                   </Link>
                 )
               })}

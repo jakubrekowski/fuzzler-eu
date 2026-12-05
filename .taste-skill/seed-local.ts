@@ -188,7 +188,7 @@ async function main() {
           rows: [
             { name: 'Identyfikator', checks: [{ checked: true }, { checked: true }] },
             { name: 'Smycz', checks: [{ checked: true }, { checked: true }] },
-            { name: 'Naszywka', checks: [{ checked: false }, { checked: true }] },
+            { name: 'Naszywka', description: 'Haftowana naszywka z maskotką edycji 2026, do przyszycia albo na rzep.', checks: [{ checked: false }, { checked: true }] },
             { name: 'Mała niespodzianka', checks: [{ checked: false }, { checked: true }] },
           ],
           hotelCard: {

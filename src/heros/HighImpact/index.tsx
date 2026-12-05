@@ -18,12 +18,7 @@ export const HighImpactHero: React.FC<Page['hero']> = ({ links, media, richText 
   })
 
   return (
-    <div className="relative flex items-center justify-center text-cream bg-graphite-dark font-rajdhani overflow-hidden py-32 lg:py-48">
-      {/* Background Gradients */}
-      <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute top-0 left-[-10%] w-[50%] h-[50%] bg-indigo/10 blur-[120px] rounded-full" />
-        <div className="absolute bottom-[-10%] right-[-10%] w-[50%] h-[50%] bg-orange/10 blur-[120px] rounded-full" />
-      </div>
+    <div className="relative bg-brand-glow flex items-center justify-center text-cream font-rajdhani overflow-hidden py-32 lg:py-48">
 
       <div className="container z-10 relative flex flex-col items-center justify-center text-center">
         <div className="max-w-[48rem]">

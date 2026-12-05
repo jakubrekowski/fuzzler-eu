@@ -1,25 +1,15 @@
 import React from 'react'
+import { HighlightedText } from '@/components/HighlightedText'
 import { cn } from '@/utilities/ui'
 import type { Page } from '@/payload-types'
 import { CMSLink } from '@/components/Link'
 import RichText from '@/components/RichText'
-import { Badge } from '@/components/ui/badge'
 
 export const SubPageHero: React.FC<Page['hero']> = ({ links, richText, eyebrow }) => {
   return (
-    <section className="relative bg-graphite-dark font-rajdhani text-cream overflow-hidden border-b border-white/10 pt-below-header pb-[clamp(2.5rem,4vw+1.25rem,4.5rem)]">
-      {/* Background Gradients */}
-      <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute top-0 left-[-10%] w-[50%] h-[50%] bg-indigo/10 blur-[120px] rounded-full" />
-        <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-orange/5 blur-[100px] rounded-full" />
-      </div>
+    <section className="relative bg-brand-glow font-rajdhani text-cream overflow-hidden border-b border-white/10 pt-below-header pb-[clamp(2.5rem,4vw+1.25rem,4.5rem)]">
 
       <div className="container relative z-10 flex flex-col items-center text-center">
-        {eyebrow && (
-          <Badge dot variant="default" className="mb-6 animate-in fade-in slide-in-from-bottom-4 duration-700">
-            {eyebrow}
-          </Badge>
-        )}
 
         <div className="max-w-[56rem]">
           {richText && (
@@ -30,8 +20,14 @@ export const SubPageHero: React.FC<Page['hero']> = ({ links, richText, eyebrow }
             />
           )}
 
+          {eyebrow && (
+            <p className="meta mb-8">
+              <HighlightedText>{eyebrow}</HighlightedText>
+            </p>
+          )}
+
           {Array.isArray(links) && links.length > 0 && (
-            <ul className="flex justify-center gap-4 flex-wrap animate-in fade-in slide-in-from-bottom-6 duration-1000">
+            <ul className="flex justify-center gap-3 flex-wrap">
               {links.map(({ link }, i) => {
                 return (
                   <li key={i}>

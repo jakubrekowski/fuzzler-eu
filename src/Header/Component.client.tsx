@@ -60,11 +60,11 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({ data }) => {
   return (
     <header
       className={cn(
-        'relative z-50 transition-all duration-500 w-full max-w-full overflow-x-hidden border-b',
+        'relative z-50 transition-[padding,background-color,border-color] duration-200 w-full max-w-full overflow-x-hidden border-b',
         isScrolled
-          ? 'py-3 bg-graphite-dark/80 backdrop-blur-xl border-white/10'
-          : 'py-4 md:py-6 bg-transparent border-transparent backdrop-blur-none',
-        mobileMenuOpen && 'bg-graphite-dark/95 backdrop-blur-xl border-white/10',
+          ? 'py-3 bg-graphite-dark border-white/10'
+          : 'py-4 md:py-6 bg-transparent border-transparent',
+        mobileMenuOpen && 'bg-graphite-dark border-white/10',
       )}
       {...(theme ? { 'data-theme': theme } : {})}
     >

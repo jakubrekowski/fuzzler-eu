@@ -1,11 +1,9 @@
 import React from 'react'
 import { CMSLink } from '@/components/Link'
-import { ButtonArrow } from '@/components/ui/button'
 
 interface ActionButtonProps {
   link: any // CMS Link data
   className?: string
-  showArrow?: boolean
   size?: 'default' | 'lg' | 'sm'
   onClick?: React.MouseEventHandler<HTMLAnchorElement>
 }
@@ -13,7 +11,6 @@ interface ActionButtonProps {
 export const ActionButton: React.FC<ActionButtonProps> = ({
   link,
   className,
-  showArrow = true,
   size = 'default',
   onClick,
 }) => {
@@ -26,8 +23,6 @@ export const ActionButton: React.FC<ActionButtonProps> = ({
         ? 'outline'
         : 'default'
 
-  const isDisabled = appearance === 'disabled'
-
   return (
     <CMSLink
       {...link}
@@ -35,8 +30,6 @@ export const ActionButton: React.FC<ActionButtonProps> = ({
       size={size === 'lg' ? 'lg' : size === 'sm' ? 'sm' : 'default'}
       className={className}
       onClick={onClick}
-    >
-      {showArrow && !isDisabled && <ButtonArrow />}
-    </CMSLink>
+    />
   )
 }

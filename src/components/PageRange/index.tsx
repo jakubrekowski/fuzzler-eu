@@ -1,14 +1,14 @@
 import React from 'react'
 
 const defaultLabels = {
-  plural: 'Docs',
-  singular: 'Doc',
+  plural: 'wyników',
+  singular: 'wynik',
 }
 
 const defaultCollectionLabels = {
   posts: {
-    plural: 'FuzzNews',
-    singular: 'FuzzNews',
+    plural: 'wpisów',
+    singular: 'wpis',
   },
 }
 
@@ -45,11 +45,11 @@ export const PageRange: React.FC<{
     {}
 
   return (
-    <div className={[className, 'font-semibold'].filter(Boolean).join(' ')}>
-      {(typeof totalDocs === 'undefined' || totalDocs === 0) && 'Search produced no results.'}
+    <div className={['meta', className].filter(Boolean).join(' ')}>
+      {(typeof totalDocs === 'undefined' || totalDocs === 0) && 'Brak wyników'}
       {typeof totalDocs !== 'undefined' &&
         totalDocs > 0 &&
-        `Showing ${indexStart}${indexStart > 0 ? ` - ${indexEnd}` : ''} of ${totalDocs} ${
+        `${indexStart}${indexStart > 0 ? `–${indexEnd}` : ''} z ${totalDocs} ${
           totalDocs > 1 ? plural : singular
         }`}
     </div>

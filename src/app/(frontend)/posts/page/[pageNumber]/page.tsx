@@ -47,15 +47,17 @@ export default async function Page({ params: paramsPromise }: Args) {
   }
 
   return (
-    <div className="pt-24 pb-24">
+    <div className="pb-24">
       <PageClient />
-      <div className="container mb-16">
-        <div className="prose dark:prose-invert max-w-none">
-          <h1>FuzzNews</h1>
+      <section className="bg-brand-glow mb-14 border-b border-white/10">
+        <div className="container pt-below-header pb-14">
+          <h1 className="h-section">
+            Fuzz<span className="text-orange">News</span>
+          </h1>
         </div>
-      </div>
+      </section>
 
-      <div className="container mb-8">
+      <div className="container mb-10">
         <PageRange
           collection="posts"
           currentPage={posts.page}

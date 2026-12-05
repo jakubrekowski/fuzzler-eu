@@ -17,12 +17,7 @@ export const PostHero: React.FC<{
     populatedAuthors && populatedAuthors.length > 0 && formatAuthors(populatedAuthors) !== ''
 
   return (
-    <div className="relative bg-graphite-dark font-rajdhani text-cream overflow-hidden py-24 lg:py-32 border-b border-white/10">
-      {/* Background Gradients */}
-      <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute top-0 left-[-10%] w-[50%] h-[50%] bg-indigo/10 blur-[120px] rounded-full" />
-        <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-orange/5 blur-[100px] rounded-full" />
-      </div>
+    <div className="relative bg-brand-glow font-rajdhani text-cream overflow-hidden py-24 lg:py-32 border-b border-white/10">
 
       <div className="container z-10 relative lg:grid lg:grid-cols-[1.2fr_1fr] gap-16 items-center">
         <div>
@@ -63,7 +58,7 @@ export const PostHero: React.FC<{
 
         {heroImage && typeof heroImage !== 'string' && (
           <div className="relative">
-            <div className="relative z-10 rounded-[28px] overflow-hidden border border-white/10 shadow-2xl aspect-[4/3]">
+            <div className="relative z-10 rounded-2xl overflow-hidden aspect-[4/3]">
               <Media
                 fill
                 imgClassName="object-cover"
@@ -74,7 +69,6 @@ export const PostHero: React.FC<{
               <div className="absolute inset-0 bg-gradient-to-t from-graphite-dark/60 via-transparent to-transparent pointer-events-none" />
             </div>
             {/* Glass decoration */}
-            <div className="absolute -inset-4 bg-white/5 blur-2xl rounded-full -z-10" />
           </div>
         )}
       </div>

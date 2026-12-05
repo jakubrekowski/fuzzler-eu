@@ -2,10 +2,11 @@
 
 import React, { useState, useEffect, useRef } from 'react'
 import Link from 'next/link'
-import { ActionButton } from '@/components/ActionButton'
-import type { Post, SiteSetting } from '@/payload-types'
+import type { Post } from '@/payload-types'
 import { PostHeroImage } from '@/components/PostHeroImage'
-import { CategoryBadge } from '@/components/CategoryBadge'
+import { Sticker } from '@/components/ui/sticker'
+import { PostTeaser } from '@/components/PostTeaser'
+import { buttonVariants } from '@/components/ui/button'
 import { HighlightedText } from '@/components/HighlightedText'
 import { getPrimaryCategory } from '@/utilities/categoryBadge'
 import { useHeaderTheme } from '@/providers/HeaderTheme'
@@ -27,11 +28,11 @@ const articleSidebarClass =
 
 const GRADIENTS = [
   'from-[#4B0082] to-[#F84949]',
-  'from-[#FF9A42] to-[#F84949]',
+  'from-orange to-[#F84949]',
   'from-[#79E69C] to-[#4B0082]',
-  'from-[#2A0049] to-[#FF9A42]',
+  'from-[#2A0049] to-orange',
   'from-[#F84949] to-[#2A0049]',
-  'from-[#FF9A42] to-[#79E69C]',
+  'from-orange to-[#79E69C]',
 ]
 function pickGradient(seed: string | number) {
   const s = String(seed)
@@ -59,10 +60,9 @@ interface Props {
   /** Article body, rendered on the server (keeps the Lexical renderer out of the client bundle). */
   body: React.ReactNode
   relatedPosts: Post[]
-  postSidebarCta?: SiteSetting['postSidebarCta']
 }
 
-export const FuzzArticleClient: React.FC<Props> = ({ post, body, relatedPosts, postSidebarCta }) => {
+export const FuzzArticleClient: React.FC<Props> = ({ post, body, relatedPosts }) => {
   const { setHeaderTheme } = useHeaderTheme()
   useEffect(() => {
     setHeaderTheme('dark')
@@ -81,47 +81,39 @@ export const FuzzArticleClient: React.FC<Props> = ({ post, body, relatedPosts, p
     <>
       {/* ── HERO ─────────────────────────────────────────────── */}
       <section
-        className="relative overflow-hidden border-b border-white/[0.08]"
-        style={{
-          background:
-            'radial-gradient(80% 60% at 30% 20%,rgba(75,0,130,.55) 0%,transparent 60%),radial-gradient(60% 50% at 90% 80%,rgba(248,73,73,.25) 0%,transparent 60%),#1B1B19',
-          padding: '48px 0 0',
-          paddingTop: 'calc(96px + 48px)',
-        }}
+        className="bg-brand-glow relative overflow-hidden border-b border-white/10 pt-[calc(var(--header-h)+3rem)]"
       >
-        <div className="max-w-[980px] mx-auto px-6 md:px-8">
+        <div className="max-w-[980px] mx-auto px-7">
           {/* breadcrumbs */}
-          <nav className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.18em] text-[#E8E2D6]/50 mb-6">
-            <Link href="/" className="hover:text-[#FF9A42] transition-colors">
+          <nav className="meta mb-6 flex items-center gap-2" aria-label="Okruszki">
+            <Link href="/" className="transition-colors hover:text-orange">
               Fuzzler
             </Link>
-            <span className="text-[#FF9A42]">/</span>
-            <Link href="/posts" className="hover:text-[#FF9A42] transition-colors">
-              FuzzNews
+            <span aria-hidden>/</span>
+            <Link href="/posts" className="transition-colors hover:text-orange">
+              Wieści
             </Link>
-            <span className="text-[#FF9A42]">/</span>
-            <span className="text-[#E8E2D6]/70 truncate max-w-[20ch]">
+            <span aria-hidden>/</span>
+            <span className="max-w-[20ch] truncate text-cream">
               <HighlightedText>{title}</HighlightedText>
             </span>
           </nav>
 
           {/* category badge */}
-          <span className="inline-flex items-center gap-2 mb-5 flex-wrap">
-            {category ? (
-              <CategoryBadge category={category} variant="pill" />
-            ) : (
-              <span className="inline-flex items-center px-4 py-1.5 rounded-full bg-[#FF9A42]/15 text-[#FF9A42] font-mono text-[12px] tracking-[0.2em] uppercase">
-                // newsy
-              </span>
+          <div className="mb-6 flex flex-wrap items-center gap-4">
+            {cat && (
+              <Sticker color="orange" rotate={-3}>
+                {cat}
+              </Sticker>
             )}
-            <span className="font-mono text-[12px] tracking-[0.2em] text-[#E8E2D6]/50 uppercase">
-              · {fmtDate(publishedAt)} · {formatReadingTimePl(readingMinutes)}
+            <span className="meta">
+              {fmtDate(publishedAt)} · {formatReadingTimePl(readingMinutes)}
             </span>
-          </span>
+          </div>
 
           {/* title */}
           <h1
-            className="font-rajdhani font-bold uppercase leading-[1] tracking-tight text-white mb-5"
+            className="font-rajdhani font-bold uppercase leading-[1] tracking-tight text-cream mb-5"
             style={{ fontSize: 'clamp(36px,5.6vw,72px)' }}
           >
             <HighlightedText>{title}</HighlightedText>
@@ -129,23 +121,21 @@ export const FuzzArticleClient: React.FC<Props> = ({ post, body, relatedPosts, p
 
           {/* lede */}
           {displayLead && (
-            <p className="text-[#E8E2D6]/70 text-xl leading-relaxed max-w-[62ch] mb-7">
+            <p className="text-cream-dim text-xl leading-relaxed max-w-[62ch] mb-7">
               <HighlightedText>{displayLead}</HighlightedText>
             </p>
           )}
 
           {/* byline */}
-          <div className="flex flex-wrap items-center gap-4 py-5 border-t border-b border-white/[0.08] mb-8">
+          <div className="flex flex-wrap items-center gap-4 py-5 border-t border-b border-white/10 mb-10">
             <div className="flex items-center gap-3.5">
               {/* avatar */}
-              <div className="w-11 h-11 rounded-full bg-gradient-to-br from-[#FF9A42] to-[#F84949] grid place-items-center font-bold text-[#2D2D2A] text-lg shrink-0">
+              <div className="w-11 h-11 rounded-full bg-gradient-to-br from-orange to-[#F84949] grid place-items-center font-bold text-graphite text-lg shrink-0">
                 {authorInitial(authorName)}
               </div>
               <div>
-                <div className="font-bold uppercase tracking-[0.04em] text-white">{authorName}</div>
-                <div className="font-mono text-[11px] tracking-[0.16em] text-[#E8E2D6]/50 uppercase">
-                  Redakcja · {fmtDate(publishedAt)}
-                </div>
+                <div className="font-bold uppercase tracking-[0.04em] text-cream">{authorName}</div>
+                <div className="meta">Redakcja · {fmtDate(publishedAt)}</div>
               </div>
             </div>
           </div>
@@ -155,11 +145,11 @@ export const FuzzArticleClient: React.FC<Props> = ({ post, body, relatedPosts, p
             gradient={gradient}
             priority
             size="100vw"
-            className="rounded-t-3xl"
+            className="rounded-t-2xl"
           >
             {creditNote?.trim() && (
-              <span className="absolute bottom-4 left-4 z-10 font-mono text-[11px] tracking-[0.16em] text-white/70 uppercase max-w-[min(90%,48ch)]">
-                // <HighlightedText>{creditNote.trim()}</HighlightedText>
+              <span className="meta absolute bottom-4 left-4 z-10 max-w-[min(90%,48ch)] text-cream/80">
+                <HighlightedText>{creditNote.trim()}</HighlightedText>
               </span>
             )}
           </PostHeroImage>
@@ -168,7 +158,7 @@ export const FuzzArticleClient: React.FC<Props> = ({ post, body, relatedPosts, p
 
       {/* ── 3-COLUMN LAYOUT ──────────────────────────────────── */}
       <div
-        className="fuzz-layout-grid max-w-[1180px] mx-auto px-6 md:px-8 py-12 min-w-0 items-start"
+        className="fuzz-layout-grid max-w-[1180px] mx-auto px-7 py-12 min-w-0 items-start"
         style={{
           display: 'grid',
           gridTemplateColumns: 'minmax(0, 240px) minmax(0, 1fr) minmax(0, 240px)',
@@ -184,33 +174,32 @@ export const FuzzArticleClient: React.FC<Props> = ({ post, body, relatedPosts, p
         </article>
 
         {/* Meta sidebar */}
-        <MetaSidebar post={post} postSidebarCta={postSidebarCta} />
+        <MetaSidebar post={post} />
       </div>
 
       {/* ── RELATED POSTS ────────────────────────────────────── */}
       {relatedPosts.length > 0 && (
-        <section className="border-t border-white/[0.08] bg-[#1B1B19] py-20 px-6 md:px-8">
-          <div className="max-w-[1180px] mx-auto">
-            <div className="flex items-end justify-between gap-4 mb-7">
-              <h2 className="font-rajdhani font-bold text-4xl uppercase leading-none">
-                Powiązane z tym postem
+        <section className="border-t border-white/10 py-20">
+          <div className="container max-w-[1180px]">
+            <div className="mb-10 flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
+              <h2 className="h-section text-4xl md:text-5xl">
+                Czytaj <span className="text-orange">dalej</span>
               </h2>
               <Link
                 href="/posts"
-                className="font-mono text-[12px] tracking-[0.18em] uppercase text-[#FF9A42] hover:underline shrink-0"
+                className={buttonVariants({ variant: 'outline', className: 'shrink-0 self-start sm:self-end' })}
               >
-                Wszystkie FuzzNews ↗
+                Wszystkie wieści
               </Link>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
               {relatedPosts.map((p) => (
-                <RelatedCard key={p.id} post={p} />
+                <PostTeaser key={p.id} post={p} />
               ))}
             </div>
           </div>
         </section>
       )}
-
     </>
   )
 }
@@ -259,23 +248,17 @@ const TocSidebar: React.FC<{ post: Post }> = ({ post }) => {
       className={['hidden lg:block', articleSidebarClass, 'top-[var(--article-sticky-top)]'].join(
         ' ',
       )}
-      style={{
-        fontFamily: "'JetBrains Mono',monospace",
-        fontSize: '12px',
-      }}
     >
-      <div className="text-[11px] tracking-[0.2em] text-[#E8E2D6]/50 uppercase mb-3">
-        // w tym wpisie
-      </div>
+      <p className="meta mb-4">W tym wpisie</p>
       <TocList activeId={activeId} />
 
       {/* Back link */}
       <div className="mt-8 pt-6 border-t border-white/[0.08]">
         <Link
           href="/posts"
-          className="font-mono text-[11px] tracking-[0.16em] uppercase text-[#E8E2D6]/40 hover:text-[#FF9A42] transition-colors flex items-center gap-2"
+          className="meta flex items-center gap-2 transition-colors hover:text-orange"
         >
-          ← Wszystkie FuzzNews
+          Wszystkie wieści
         </Link>
       </div>
     </aside>
@@ -315,13 +298,13 @@ const TocList: React.FC<{ activeId: string }> = ({ activeId }) => {
               document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
             }}
             className={[
-              'flex gap-2.5 items-start py-1.5 pl-3 border-l-2 leading-snug transition-all duration-200',
+              'flex gap-2.5 items-start py-1.5 pl-3 border-l-2 text-[15px] leading-snug transition-colors duration-150',
               activeId === id
-                ? 'text-[#FF9A42] border-[#FF9A42]'
-                : 'text-[#E8E2D6]/50 border-transparent hover:text-white hover:border-[#E8E2D6]/30',
+                ? 'text-orange border-orange'
+                : 'text-cream-dim border-white/10 hover:text-cream hover:border-cream/30',
             ].join(' ')}
           >
-            <span className="text-[#FF9A42] font-bold shrink-0 tabular-nums">
+            <span className="text-orange font-bold shrink-0 tabular-nums">
               {String(i + 1).padStart(2, '0')}
             </span>
             <span className="line-clamp-2">{text}</span>
@@ -332,46 +315,9 @@ const TocList: React.FC<{ activeId: string }> = ({ activeId }) => {
   )
 }
 
-/* ═══════════════════════════════════ POST SIDEBAR CTA ═══════════════════════ */
-
-const defaultPostSidebarCtaLink = {
-  type: 'custom' as const,
-  url: '/#zapis',
-  label: 'Zapisz się',
-}
-
-const PostSidebarCtaCard: React.FC<{
-  cta?: SiteSetting['postSidebarCta']
-}> = ({ cta }) => {
-  const eyebrow = cta?.eyebrow?.trim() || '// chcesz przyjechać?'
-  const description = cta?.description?.trim() || 'Nie zwlekaj! Rejestracja trwa.'
-  const link = cta?.link ?? defaultPostSidebarCtaLink
-
-  return (
-    <div
-      className="w-full min-w-0 max-w-full rounded-2xl p-5 border"
-      style={{
-        background: 'linear-gradient(180deg,rgba(255,154,66,.18),rgba(255,154,66,.04))',
-        borderColor: 'rgba(255,154,66,.4)',
-      }}
-    >
-      <div className="font-mono text-[11px] tracking-[0.2em] uppercase text-[#FF9A42] mb-2">
-        {eyebrow}
-      </div>
-      {description && (
-        <p className="text-[14px] text-[#E8E2D6]/60 mb-4 leading-snug">{description}</p>
-      )}
-      <ActionButton link={link} size="sm" className="w-full justify-center" />
-    </div>
-  )
-}
-
 /* ═══════════════════════════════════ META SIDEBAR ═══════════════════════════ */
 
-const MetaSidebar: React.FC<{
-  post: Post
-  postSidebarCta?: SiteSetting['postSidebarCta']
-}> = ({ post, postSidebarCta }) => {
+const MetaSidebar: React.FC<{ post: Post }> = ({ post }) => {
   const { publishedAt, populatedAuthors } = post
   const category = getPrimaryCategory(post)
   const cat = category?.title ?? ''
@@ -394,83 +340,26 @@ const MetaSidebar: React.FC<{
       ].join(' ')}
     >
       {/* Facts card */}
-      <div className="w-full min-w-0 max-w-full bg-[#2D2D2A] border border-white/[0.1] rounded-2xl p-5">
-        <div className="font-mono text-[11px] tracking-[0.2em] uppercase text-[#E8E2D6]/50 mb-3">
-          // fakty
-        </div>
+      <div className="w-full min-w-0 max-w-full border-t border-white/15">
         <dl className="flex flex-col">
           {facts.map(({ label, value }, index) => (
             <div
               key={label}
               className={[
                 'grid grid-cols-[minmax(4.5rem,auto)_minmax(0,1fr)] gap-x-3 gap-y-0.5 py-2.5 text-sm',
-                index < facts.length - 1 ? 'border-b border-dashed border-white/[0.08]' : '',
+                index < facts.length - 1 ? 'border-b border-white/10' : '',
               ].join(' ')}
             >
-              <dt className="font-mono text-[12px] tracking-[0.14em] uppercase text-[#E8E2D6]/50 shrink-0">
+              <dt className="meta shrink-0">
                 {label}
               </dt>
-              <dd className="min-w-0 font-bold uppercase tracking-[0.04em] text-white text-right leading-snug break-words">
+              <dd className="min-w-0 font-bold uppercase tracking-[0.04em] text-cream text-right leading-snug break-words">
                 {value}
               </dd>
             </div>
           ))}
         </dl>
       </div>
-
-      {postSidebarCta?.enabled !== false && (
-        <PostSidebarCtaCard cta={postSidebarCta} />
-      )}
     </aside>
-  )
-}
-
-/* ═══════════════════════════════════ RELATED CARD ═══════════════════════════ */
-
-const RelatedCard: React.FC<{ post: Post }> = ({ post }) => {
-  const { slug, title, publishedAt, heroImage } = post
-  const category = getPrimaryCategory(post)
-  const gradient = pickGradient(post.id)
-  const excerpt = post.description || post.meta?.description || null
-
-  return (
-    <Link
-      href={`/posts/${slug}`}
-      className="group flex w-full flex-col rounded-[20px] overflow-hidden border border-white/[0.08] bg-[#2D2D2A] transition-all duration-300 hover:-translate-y-1 hover:border-[#FF9A42]/40"
-    >
-      <PostHeroImage
-        heroImage={heroImage}
-        gradient={gradient}
-        size="(max-width: 767px) 100vw, (max-width: 1099px) 50vw, 400px"
-      >
-        {category && (
-          <CategoryBadge
-            category={category}
-            className="absolute top-3 left-3 text-[10px] px-2.5 py-1 rounded-md"
-          />
-        )}
-      </PostHeroImage>
-
-      <div className="flex w-full min-w-0 flex-col flex-1 p-5">
-        <span className="font-mono text-[11px] tracking-[0.18em] text-[#FF9A42] uppercase mb-2">
-          {'// '}
-          {category?.title || 'newsy'}
-        </span>
-        <h3 className="font-rajdhani font-bold text-[20px] leading-[1.15] uppercase tracking-tight mb-2 group-hover:text-[#FF9A42] transition-colors w-full">
-          <HighlightedText>{title}</HighlightedText>
-        </h3>
-        {excerpt && (
-          <p className="w-full min-w-0 text-[#E8E2D6]/60 text-[14px] line-clamp-2 flex-1">
-            <HighlightedText as="span" className="block w-full">
-              {excerpt}
-            </HighlightedText>
-          </p>
-        )}
-        <div className="mt-4 flex justify-between font-mono text-[11px] tracking-widest uppercase text-[#E8E2D6]/40">
-          <span>{fmtDate(publishedAt)}</span>
-          <span className="text-[#FF9A42]">↗</span>
-        </div>
-      </div>
-    </Link>
   )
 }

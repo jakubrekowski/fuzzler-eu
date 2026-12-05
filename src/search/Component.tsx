@@ -23,17 +23,18 @@ export const Search: React.FC = () => {
         }}
       >
         <Label htmlFor="search" className="sr-only">
-          Search
+          Szukaj
         </Label>
         <Input
           id="search"
           onChange={(event) => {
             setValue(event.target.value)
           }}
-          placeholder="Search"
+          placeholder="Czego szukasz?"
+          className="h-14 rounded-full border-white/15 bg-graphite-dark px-6 text-lg text-cream placeholder:text-cream-dim/50 focus-visible:border-orange"
         />
         <button type="submit" className="sr-only">
-          submit
+          Szukaj
         </button>
       </form>
     </div>

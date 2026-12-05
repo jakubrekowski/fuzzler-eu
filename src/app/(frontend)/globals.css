@@ -508,8 +508,35 @@
 /* FUZZLER UI COMPONENTS                                              */
 /* ------------------------------------------------------------------ */
 @layer components {
+  /*
+   * Design system primitives — use these instead of one-off label styles.
+   *   .eyebrow  small orange kicker above a heading
+   *   .meta     secondary metadata (dates, counts, captions)
+   *   .h-section / .h-item  the two heading sizes below the hero
+   */
+  .eyebrow {
+    @apply font-rajdhani text-sm font-semibold uppercase tracking-[0.14em] text-orange;
+  }
+  .meta {
+    @apply font-rajdhani text-sm font-semibold uppercase tracking-[0.1em] text-cream-dim/70;
+  }
+  .h-section {
+    @apply font-rajdhani text-5xl font-bold uppercase leading-[0.9] tracking-tight text-cream md:text-7xl;
+  }
+  .h-item {
+    @apply font-rajdhani text-2xl font-bold uppercase leading-none tracking-tight text-cream;
+  }
+
+  /* The brand ground for page heroes: indigo + red light over graphite. No blur blobs. */
+  .bg-brand-glow {
+    background:
+      radial-gradient(80% 60% at 30% 20%, rgba(75, 0, 130, 0.55) 0%, transparent 60%),
+      radial-gradient(60% 50% at 90% 80%, rgba(248, 73, 73, 0.25) 0%, transparent 60%),
+      #1b1b19;
+  }
+
   .btn-ghost {
-    @apply inline-flex items-center gap-[10px] px-5 py-[11px] rounded-full border border-white/10 text-cream font-semibold uppercase tracking-[0.1em] text-sm transition-all duration-200 hover:bg-white/[0.06] hover:border-cream-dim;
+    @apply inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-white/15 text-cream font-bold uppercase tracking-[0.08em] text-sm transition-colors duration-150 hover:bg-white/[0.04] hover:border-cream/40;
   }
   
   .mono {

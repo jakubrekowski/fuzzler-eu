@@ -55,7 +55,7 @@ export const GalleryClient = ({
   const containerClass = cn('container max-w-[1120px]', className)
   const imageClass = 'h-full w-full rounded-[0.8rem] border border-border object-cover'
   const activeImageAnimation = autoplay
-    ? 'animate-in fade-in slide-in-from-bottom-3 duration-700'
+    ? 'animate-in fade-in duration-200'
     : undefined
 
   if (layout === 'masonry') {
@@ -142,8 +142,8 @@ export const GalleryClient = ({
     }
     const thumbnailAnimation =
       thumbnailDirection === 'down'
-        ? 'animate-in fade-in slide-in-from-bottom-2 duration-300'
-        : 'animate-in fade-in slide-in-from-top-2 duration-300'
+        ? 'animate-in fade-in duration-200'
+        : 'animate-in fade-in duration-200'
 
     return (
       <section className={containerClass} aria-label="Galeria zdjęć">

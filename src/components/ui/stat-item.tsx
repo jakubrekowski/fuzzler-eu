@@ -9,20 +9,21 @@ export interface StatItemProps {
   className?: string
 }
 
+/** One key figure. Render inside a `<dl>`. */
 export function StatItem({ label, value, suffix, className }: StatItemProps) {
   return (
     <div className={cn('flex flex-col', className)}>
-      <div className="font-jetbrains text-[12px] uppercase tracking-[0.2em] text-cream-dim">
+      <dt className="meta mb-2">
         <HighlightedText>{label}</HighlightedText>
-      </div>
-      <div className="text-[38px] font-bold leading-none mt-1 text-cream">
+      </dt>
+      <dd className="text-[38px] font-bold leading-none text-cream">
         <HighlightedText>{value}</HighlightedText>
         {suffix && (
-          <span className="text-orange text-lg ml-1 font-semibold">
+          <span className="text-cream-dim/70 text-lg ml-1 font-semibold">
             <HighlightedText>{suffix}</HighlightedText>
           </span>
         )}
-      </div>
+      </dd>
     </div>
   )
 }

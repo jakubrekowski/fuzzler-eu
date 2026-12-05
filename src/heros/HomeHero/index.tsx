@@ -1,8 +1,9 @@
 import React from 'react'
 import { cn } from '@/utilities/ui'
-import { Badge } from '@/components/ui/badge'
+import Link from 'next/link'
+import { Sticker } from '@/components/ui/sticker'
+import { buttonVariants } from '@/components/ui/button'
 import { StatItem } from '@/components/ui/stat-item'
-import { ArrowRight } from 'lucide-react'
 import type { Page } from '@/payload-types'
 import { ActionButton } from '@/components/ActionButton'
 import RichText from '@/components/RichText'
@@ -24,30 +25,22 @@ export const HomeHero: React.FC<Page['hero']> = (props) => {
   ]
 
   const displayStats = stats || [
-    { label: 'Dni', value: '3', suffix: '/full' },
-    { label: 'Paneli', value: '12', suffix: '+' },
-    { label: 'Uczestników', value: '120', suffix: 'cap' },
-    { label: 'Ognisk', value: '∞' },
+    { label: 'Dni', value: '3' },
+    { label: 'Paneli', value: '12' },
+    { label: 'Uczestników', value: '120' },
   ]
 
   const displayTags = homeArt?.tags || [
-    { label: '★ Edycja 2026', color: 'green', rotation: -6 },
+    { label: 'Edycja 2026', color: 'green', rotation: -6 },
     { label: 'Hotel Ameliówka', color: 'orange', rotation: 5 },
     { label: '3 dni / 2 noce', color: 'white', rotation: -3 },
   ]
 
   return (
     <section className="relative overflow-hidden bg-graphite-dark border-b border-white/10 font-rajdhani text-cream selection:bg-orange/30">
-
-      <div className="container relative z-10 grid min-w-0 lg:grid-cols-[1.15fr_1fr] gap-12 items-center py-20 lg:pt-40 lg:pb-24">
-        <div className="flex min-w-0 max-w-full flex-col animate-in fade-in slide-in-from-left duration-700">
-          {/* Eyebrow Badge */}
-          <Badge dot variant="default" className="w-fit">
-            <HighlightedText>{displayEyebrow}</HighlightedText>
-          </Badge>
-
-          {/* Main Title with SVG-like Wing */}
-          <div className="relative mt-6 min-w-0 max-w-full">
+      <div className="container relative grid min-w-0 lg:grid-cols-[1.15fr_1fr] gap-12 items-center pt-[calc(var(--header-h)+2.5rem)] pb-16 lg:pt-40 lg:pb-24">
+        <div className="flex min-w-0 max-w-full flex-col">
+          <div className="min-w-0 max-w-full">
             {titleType === 'media' && titleMedia ? (
               <h1 className="w-full max-w-[min(100%,18rem)] sm:max-w-[min(100%,22rem)] lg:max-w-[400px]">
                 <span className="sr-only">{displayTitle}</span>
@@ -72,6 +65,11 @@ export const HomeHero: React.FC<Page['hero']> = (props) => {
             )}
           </div>
 
+          {/* What it is — sits under the wordmark as its subtitle */}
+          <p className="mt-5 font-rajdhani text-lg font-bold uppercase tracking-[0.14em] text-orange sm:text-xl">
+            <HighlightedText>{displayEyebrow}</HighlightedText>
+          </p>
+
           <div className="mt-6 text-[22px] text-cream-dim max-w-[520px] leading-relaxed">
             {richText ? (
               <RichText data={richText} enableGutter={false} className="prose-invert" />
@@ -80,34 +78,34 @@ export const HomeHero: React.FC<Page['hero']> = (props) => {
             )}
           </div>
 
-          {/* Meta Info */}
-          <div className="mt-8 flex flex-wrap gap-x-6 gap-y-3.5 text-[15px] text-cream-dim uppercase tracking-[0.1em] font-semibold">
+          {/* Date / place — separated by hairlines, no bullet decorations */}
+          <ul className="mt-8 flex flex-col gap-1.5 text-[15px] text-cream uppercase tracking-[0.1em] font-semibold sm:flex-row sm:flex-wrap sm:gap-y-2">
             {displayMeta.map((item, i) => (
-              <span key={i} className="flex items-center gap-2">
-                <span className="w-1.5 h-1.5 bg-orange rotate-45" />
+              <li
+                key={i}
+                className="sm:pr-5 sm:mr-5 sm:border-r sm:border-white/15 sm:last:border-r-0 sm:last:mr-0 sm:last:pr-0"
+              >
                 <HighlightedText>{item.label}</HighlightedText>
-              </span>
+              </li>
             ))}
-          </div>
+          </ul>
 
-          {/* Actions */}
-          <div className="mt-10 flex flex-wrap gap-4">
+          <div className="mt-10 flex flex-wrap gap-3">
             {Array.isArray(links) && links.length > 0 ? (
-              links.map(({ link }, i) => <ActionButton key={i} link={link} />)
+              links.map(({ link }, i) => <ActionButton key={i} link={link} size="lg" />)
             ) : (
               <>
-                <Badge variant="orange" className="h-12 px-6 rounded-full cursor-pointer">
-                  Zapisz się <ArrowRight className="ml-2 w-4 h-4 -rotate-45" />
-                </Badge>
-                <Badge variant="outline" className="h-12 px-6 rounded-full cursor-pointer">
+                <Link href="/#cennik" className={buttonVariants({ size: 'lg' })}>
+                  Zapisz się
+                </Link>
+                <Link href="/#program" className={buttonVariants({ variant: 'outline', size: 'lg' })}>
                   Zobacz program
-                </Badge>
+                </Link>
               </>
             )}
           </div>
 
-          {/* Stats */}
-          <div className="mt-16 flex flex-wrap gap-x-10 gap-y-6">
+          <dl className="mt-14 flex flex-wrap gap-x-10 gap-y-6 border-t border-white/10 pt-8">
             {displayStats.map((stat, i) => (
               <StatItem
                 key={i}
@@ -116,13 +114,12 @@ export const HomeHero: React.FC<Page['hero']> = (props) => {
                 suffix={stat.suffix || undefined}
               />
             ))}
-          </div>
+          </dl>
         </div>
 
-        {/* Hero Art */}
-        <div className="relative mx-auto aspect-square w-full min-w-0 max-w-[min(100%,600px)] lg:ml-auto animate-in fade-in zoom-in duration-1000 max-lg:overflow-x-clip">
+        {/* Hero art — brand gradient frame, mascot and the tilted sticker labels */}
+        <div className="relative mx-auto aspect-square w-full min-w-0 max-w-[min(100%,600px)] lg:ml-auto max-lg:overflow-x-clip">
           <div className="absolute inset-0 grid place-items-center">
-            {/* Background Shape */}
             <div
               className="absolute inset-[6%] rounded-[32px] overflow-hidden"
               style={{
@@ -132,7 +129,6 @@ export const HomeHero: React.FC<Page['hero']> = (props) => {
                   'inset 0 0 0 1px rgba(255,255,255,0.08), 0 40px 80px -30px rgba(75,0,130,0.6)',
               }}
             >
-              {/* Pattern Overlay */}
               <div
                 className="absolute inset-0 opacity-20 mix-blend-multiply"
                 style={{
@@ -142,7 +138,6 @@ export const HomeHero: React.FC<Page['hero']> = (props) => {
               />
             </div>
 
-            {/* Mascot Image */}
             {homeArt?.image && (
               <div className="relative z-10 mx-auto w-[78%] min-w-0 max-w-full">
                 <Media
@@ -151,12 +146,12 @@ export const HomeHero: React.FC<Page['hero']> = (props) => {
                   priority
                   size="(max-width: 1023px) 78vw, 550px"
                   htmlElement={null}
-                  imgClassName="relative z-10 h-auto w-full max-w-full object-contain drop-shadow-[0_30px_50px_rgba(0,0,0,0.55)] transition-transform duration-700 hover:scale-[1.02] block"
+                  imgClassName="relative z-10 h-auto w-full max-w-full object-contain drop-shadow-[0_30px_50px_rgba(0,0,0,0.55)] transition-transform duration-300 hover:scale-[1.02] block"
                 />
               </div>
             )}
 
-            {/* Tags */}
+            {/* Sticker labels — deliberately tilted, the playful accent of the page */}
             {displayTags.map((tag, i) => {
               const cornerPosition =
                 i === 0
@@ -165,17 +160,17 @@ export const HomeHero: React.FC<Page['hero']> = (props) => {
                     ? 'bottom-[12%] right-2 lg:bottom-[14%] lg:right-[-4%]'
                     : 'bottom-2 left-[10%] lg:bottom-[-2%] lg:left-[18%]'
               return (
-                <Badge
+                <Sticker
                   key={i}
-                  variant={(tag.color as any) || 'white'}
+                  color={(tag.color as 'green' | 'orange' | 'white') || 'white'}
+                  rotate={tag.rotation ?? 0}
                   className={cn(
-                    'absolute z-20 max-w-[min(100vw-3rem,20rem)] justify-center rounded-lg px-3.5 py-2 text-center leading-snug shadow-[0_6px_0_0_rgba(0,0,0,0.25)] sm:max-w-none sm:px-4 sm:py-2.5',
+                    'absolute z-20 max-w-[min(100vw-3rem,20rem)] px-4 py-2.5 text-center text-sm shadow-[0_6px_0_0_rgba(0,0,0,0.25)] sm:max-w-none',
                     cornerPosition,
                   )}
-                  style={{ transform: `rotate(${tag.rotation}deg)` }}
                 >
                   <HighlightedText>{tag.label}</HighlightedText>
-                </Badge>
+                </Sticker>
               )
             })}
           </div>

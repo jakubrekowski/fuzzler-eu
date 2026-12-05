@@ -64,29 +64,35 @@ export default async function Page({ searchParams: searchParamsPromise }: Args) 
   }
 
   return (
-    <div className="pt-24 pb-24">
+    <>
       <PageClient />
-      <div className="container mb-16">
-        <div className="prose dark:prose-invert max-w-none text-center">
-          <h1 className="mb-8 lg:mb-16">Search</h1>
-
-          <div className="max-w-[50rem] mx-auto">
+      <section className="bg-brand-glow border-b border-white/10">
+        <div className="container pt-below-header pb-14">
+          <h1 className="h-section">
+            Szu<span className="text-orange">kaj</span>
+          </h1>
+          <div className="mt-8 max-w-[40rem]">
             <Search />
           </div>
         </div>
-      </div>
+      </section>
 
-      {posts.totalDocs > 0 ? (
-        <CollectionArchive posts={posts.docs as CardPostData[]} />
-      ) : (
-        <div className="container">No results found.</div>
-      )}
-    </div>
+      <div className="py-16 pb-24">
+        {posts.totalDocs > 0 ? (
+          <CollectionArchive posts={posts.docs as CardPostData[]} />
+        ) : (
+          <div className="container">
+            <p className="h-item">Brak wyników</p>
+            <p className="mt-3 text-cream-dim">Spróbuj innej frazy.</p>
+          </div>
+        )}
+      </div>
+    </>
   )
 }
 
 export function generateMetadata(): Metadata {
   return {
-    title: `Fuzzler Search`,
+    title: `Szukaj · Fuzzler`,
   }
 }

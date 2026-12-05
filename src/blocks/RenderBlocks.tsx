@@ -6,7 +6,6 @@ import { ArchiveBlock } from '@/blocks/ArchiveBlock/Component'
 import { CallToActionBlock } from '@/blocks/CallToAction/Component'
 import { ContentBlock } from '@/blocks/Content/Component'
 import { MediaBlock } from '@/blocks/MediaBlock/Component'
-import { MarqueeBlockComponent } from '@/blocks/Marquee/Component'
 import { FeaturesBlockComponent } from '@/blocks/Features/Component'
 import { PricingBlockComponent } from '@/blocks/Pricing/Component'
 import { DashboardBlockComponent } from '@/blocks/Dashboard/Component'
@@ -14,6 +13,7 @@ import { SocialBlockComponent } from '@/blocks/Social/Component'
 import { PostsArchiveBlockComponent } from '@/blocks/PostsArchive/Component'
 import { CrewListBlockComponent } from '@/blocks/CrewList/Component'
 import { GalleryBlock } from '@/blocks/Gallery/Component'
+import { RecommendedOrganizationsBlockComponent } from '@/blocks/RecommendedOrganizations/Component'
 // Interactive blocks are code-split (see lazyClientBlocks): a page only downloads
 // the client JS of the blocks it renders.
 import {
@@ -21,7 +21,6 @@ import {
   EventBannerBlockComponent,
   FAQBlockComponent,
   FormBlock,
-  RecommendedOrganizationsBlockComponent,
   ScheduleBlockComponent,
 } from '@/blocks/lazyClientBlocks'
 
@@ -35,7 +34,6 @@ const blockComponents = {
   gallery: GalleryBlock,
   formBlock: FormBlock,
   mediaBlock: MediaBlock,
-  marquee: MarqueeBlockComponent,
   features: FeaturesBlockComponent,
   pricing: PricingBlockComponent,
   schedule: ScheduleBlockComponent,
@@ -47,7 +45,9 @@ const blockComponents = {
 }
 
 /** Block types that should render full-bleed (no vertical margin wrapper). */
-const FULL_BLEED_BLOCKS = new Set(['marquee', 'pricing'])
+// The scrolling marquee block is intentionally not rendered (still in the CMS schema so
+// existing pages keep validating; remove it from page layouts in the admin).
+const FULL_BLEED_BLOCKS = new Set(['pricing', 'eventBanner', 'cta'])
 
 export const RenderBlocks: React.FC<{
   blocks: Page['layout'][0][]
@@ -63,7 +63,7 @@ export const RenderBlocks: React.FC<{
           const { blockType } = block
 
           if (blockType && blockType in blockComponents) {
-            const Block = blockComponents[blockType]
+            const Block = blockComponents[blockType as keyof typeof blockComponents]
 
             if (Block) {
               const fullBleed = FULL_BLEED_BLOCKS.has(blockType)

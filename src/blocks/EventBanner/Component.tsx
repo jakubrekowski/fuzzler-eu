@@ -6,8 +6,8 @@ import type { EventBannerBlock as EventBannerBlockProps } from '@/payload-types'
 
 import { CMSLink } from '@/components/Link'
 import { HighlightedText } from '@/components/HighlightedText'
+import { Sticker } from '@/components/ui/sticker'
 import { cn } from '@/utilities/ui'
-import { stripSlashPrefix } from '@/utilities/stripSlashPrefix'
 import { getPublicApiUrl } from '@/utilities/publicApi'
 
 interface Capacity {
@@ -111,77 +111,61 @@ export const EventBannerBlockComponent: React.FC<EventBannerBlockProps> = ({
 
   const capacityVisible = showCapacity && displayedCapacity
 
-  return (
-    <div className="container py-8">
-      <div
-        className="relative overflow-hidden rounded-[28px] border-2 border-graphite px-6 py-8 sm:px-10 sm:py-10 flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between"
-        style={{
-          background:
-            'radial-gradient(60% 100% at 0% 100%, rgba(75,0,130,0.5), transparent 60%), linear-gradient(180deg, #ff9a42, #e07a28)',
-          boxShadow: '0 30px 60px -10px rgba(255,154,66,0.4)',
-        }}
-      >
-        <div className="absolute -top-8 -right-8 w-48 h-48 rounded-full bg-red/50 blur-[40px] pointer-events-none" />
+  const capacityText = 'text-[15px] font-semibold uppercase tracking-[0.1em] text-graphite-dark/80'
 
-        <div className="relative z-10 flex flex-col gap-3 min-w-0">
+  return (
+    // Full-bleed brand band: the orange gradient is the section's background, not a card.
+    <section
+      className="relative w-full overflow-hidden"
+      style={{
+        background:
+          'radial-gradient(45% 140% at 0% 100%, rgba(75,0,130,0.45), transparent 60%), radial-gradient(35% 120% at 100% 0%, rgba(248,73,73,0.4), transparent 70%), linear-gradient(180deg, #ff9a42, #e07a28)',
+      }}
+    >
+      <div className="container flex flex-col gap-8 py-16 md:py-20 lg:flex-row lg:items-center lg:justify-between">
+        <div className="relative flex min-w-0 flex-col gap-3">
           {metaLine && (
-            <p className="font-mono text-xs sm:text-sm uppercase tracking-[0.2em] text-graphite/80">
-              // {stripSlashPrefix(metaLine)}
+            <p className="text-sm font-semibold uppercase tracking-[0.14em] text-graphite-dark/70">
+              <HighlightedText>{metaLine}</HighlightedText>
             </p>
           )}
 
           {heading && (
-            <h2 className="font-rajdhani font-bold text-3xl sm:text-4xl md:text-[2.75rem] leading-[1.05] uppercase tracking-tight text-graphite">
-              <HighlightedText highlightClassName="text-indigo">
-                {heading}
-              </HighlightedText>
+            <h2 className="font-rajdhani text-3xl font-bold uppercase leading-[1.05] tracking-tight text-graphite-dark sm:text-4xl md:text-[2.75rem]">
+              <HighlightedText highlightClassName="text-indigo">{heading}</HighlightedText>
             </h2>
           )}
 
           {capacityVisible && (
-            <p className="font-mono text-xs sm:text-sm uppercase tracking-[0.2em] text-graphite">
-              LIMIT MIEJSC: {displayedCapacity.limit} · ZOSTAŁO: {displayedCapacity.remaining}
+            <p className={cn(capacityText, 'mt-1 flex flex-wrap items-center gap-3')}>
+              <span>Limit miejsc: {displayedCapacity.limit}</span>
+              <Sticker color="graphite" rotate={-3}>
+                Zostało: {displayedCapacity.remaining}
+              </Sticker>
             </p>
           )}
           {showCapacity && usesApiCapacity && !displayedCapacity && !capacityError && (
-            <p className="font-mono text-xs sm:text-sm uppercase tracking-[0.2em] text-graphite">
-              ŁADOWANIE DOSTĘPNOŚCI…
-            </p>
+            <p className={capacityText}>Ładowanie dostępności…</p>
           )}
-          {showCapacity && capacityError && (
-            <p className="font-mono text-xs sm:text-sm uppercase tracking-[0.12em] text-graphite">
-              {capacityError}
-            </p>
-          )}
+          {showCapacity && capacityError && <p className={capacityText}>{capacityError}</p>}
         </div>
 
         {button?.label && (
-          <div className="relative z-10 flex-shrink-0">
+          <div className="relative flex-shrink-0">
             {(() => {
               const { label, appearance, ...linkProps } = button
-              const resolvedAppearance =
-                appearance === 'disabled'
-                  ? 'disabled'
-                  : appearance === 'outline'
-                    ? 'outline'
-                    : 'default'
-
               return (
                 <CMSLink
                   {...linkProps}
-                  appearance={resolvedAppearance}
+                  appearance={appearance === 'disabled' ? 'disabled' : 'secondary'}
                   size="lg"
                   label={label}
-                  className={cn(
-                    'inline-flex items-center bg-graphite text-cream px-8 py-[18px] rounded-full font-bold uppercase tracking-[0.14em] text-base shadow-none hover:translate-y-0 hover:shadow-none',
-                    resolvedAppearance === 'disabled' && 'pointer-events-none opacity-50',
-                  )}
                 />
               )
             })()}
           </div>
         )}
       </div>
-    </div>
+    </section>
   )
 }
