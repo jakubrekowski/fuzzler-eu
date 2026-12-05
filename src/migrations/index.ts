@@ -15,6 +15,7 @@ import * as migration_20260718_recommended_organizations_link_label from './2026
 import * as migration_20260718_gallery_block from './20260718_gallery_block'
 import * as migration_20260809_public_api_sources from './20260809_public_api_sources'
 import * as migration_20261205_site_settings_theme from './20261205_site_settings_theme'
+import * as migration_20261206_remove_post_sidebar_cta from './20261206_remove_post_sidebar_cta'
 
 export const migrations = [
   {
@@ -101,5 +102,10 @@ export const migrations = [
     up: migration_20261205_site_settings_theme.up,
     down: migration_20261205_site_settings_theme.down,
     name: '20261205_site_settings_theme',
+  },
+  {
+    up: migration_20261206_remove_post_sidebar_cta.up,
+    down: migration_20261206_remove_post_sidebar_cta.down,
+    name: '20261206_remove_post_sidebar_cta',
   },
 ]

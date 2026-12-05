@@ -5,6 +5,7 @@ import React from 'react'
 import { CMSLink } from '@/components/Link'
 import { Media } from '@/components/Media'
 import { HighlightedText } from '@/components/HighlightedText'
+import { FuzzlerWordmark } from '@/components/FuzzlerWordmark'
 
 export async function Footer() {
   const footerData = await getCachedGlobal('footer', 1)()
@@ -21,6 +22,7 @@ export async function Footer() {
     creditNote,
   } = footerData
   const displayLogoText = logoText || 'Fuzzler'
+  const useWideLogo = displayLogoText.trim().toLowerCase() === 'fuzzler'
 
   return (
     <footer className="bg-graphite-dark pt-12 pb-8 px-5 border-t border-veil/[0.05] sm:px-7 md:pt-16 md:pb-10 lg:pt-20">
@@ -38,6 +40,8 @@ export async function Footer() {
                   htmlElement={null}
                   imgClassName="h-10 w-auto object-contain"
                 />
+              ) : useWideLogo ? (
+                <FuzzlerWordmark className="h-11 w-auto text-cream" />
               ) : (
                 <>
                   <span className="flex h-[38px] w-[38px] items-center justify-center overflow-hidden rounded-[10px] bg-orange flex-shrink-0">

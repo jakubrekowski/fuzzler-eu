@@ -1,7 +1,6 @@
 import type { GlobalConfig } from 'payload'
 
 import { adminGroups } from '@/admin/groups'
-import { link } from '@/fields/link'
 import { defaultSiteTheme, siteThemeOptions } from '@/themes/registry'
 import { revalidateSiteSettings } from './hooks/revalidateSiteSettings'
 
@@ -61,47 +60,6 @@ export const SiteSettings: GlobalConfig = {
                       'Ikona maskotki w lewym górnym rogu — bez tła, najlepiej PNG/SVG z przezroczystością.',
                   },
                 },
-              ],
-            },
-          ],
-        },
-        {
-          label: 'Posts',
-          fields: [
-            {
-              name: 'postSidebarCta',
-              type: 'group',
-              label: 'Karta CTA w poście',
-              admin: {
-                description:
-                  'Pomarańczowa karta w prawym panelu artykułu (np. „Zapisz się” na FuzzNews).',
-              },
-              fields: [
-                {
-                  name: 'enabled',
-                  type: 'checkbox',
-                  label: 'Pokaż kartę',
-                  defaultValue: true,
-                },
-                {
-                  name: 'eyebrow',
-                  type: 'text',
-                  label: 'Nagłówek (mono)',
-                  defaultValue: '// chcesz przyjechać?',
-                },
-                {
-                  name: 'description',
-                  type: 'textarea',
-                  label: 'Opis',
-                  defaultValue: 'Nie zwlekaj! Rejestracja trwa.',
-                },
-                link({
-                  overrides: {
-                    admin: {
-                      description: 'Docelowy adres przycisku (np. sekcja zapisu na stronie głównej).',
-                    },
-                  },
-                }),
               ],
             },
           ],

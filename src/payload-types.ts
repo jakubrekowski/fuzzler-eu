@@ -2706,36 +2706,6 @@ export interface SiteSetting {
      */
     icon?: (number | null) | Media;
   };
-  /**
-   * Pomarańczowa karta w prawym panelu artykułu (np. „Zapisz się” na FuzzNews).
-   */
-  postSidebarCta: {
-    enabled?: boolean | null;
-    eyebrow?: string | null;
-    description?: string | null;
-    /**
-     * Docelowy adres przycisku (np. sekcja zapisu na stronie głównej).
-     */
-    link: {
-      type?: ('reference' | 'custom') | null;
-      newTab?: boolean | null;
-      reference?:
-        | ({
-            relationTo: 'pages';
-            value: number | Page;
-          } | null)
-        | ({
-            relationTo: 'posts';
-            value: number | Post;
-          } | null);
-      url?: string | null;
-      label: string;
-      /**
-       * Choose how the link should be rendered.
-       */
-      appearance?: ('default' | 'outline' | 'disabled') | null;
-    };
-  };
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -2843,23 +2813,6 @@ export interface SiteSettingsSelect<T extends boolean = true> {
     | {
         logo?: T;
         icon?: T;
-      };
-  postSidebarCta?:
-    | T
-    | {
-        enabled?: T;
-        eyebrow?: T;
-        description?: T;
-        link?:
-          | T
-          | {
-              type?: T;
-              newTab?: T;
-              reference?: T;
-              url?: T;
-              label?: T;
-              appearance?: T;
-            };
       };
   updatedAt?: T;
   createdAt?: T;

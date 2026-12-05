@@ -10,6 +10,7 @@ import type { Header } from '@/payload-types'
 import { HeaderNav } from './Nav'
 import { HeaderMobileMenu } from './Nav/MobileMenu'
 import { Media } from '@/components/Media'
+import { FuzzlerWordmark } from '@/components/FuzzlerWordmark'
 
 interface HeaderClientProps {
   data: Header
@@ -56,6 +57,8 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({ data }) => {
 
   const { logoType, logoText, logoMedia } = data
   const displayLogoText = logoText || 'Fuzzler'
+  // Default brand: the wide FUZZLER logo. A custom logo text keeps the icon + text lockup.
+  const useWideLogo = displayLogoText.trim().toLowerCase() === 'fuzzler'
 
   return (
     <header
@@ -83,6 +86,8 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({ data }) => {
                   imgClassName="h-7 max-h-8 w-auto max-w-full object-contain object-left sm:h-8 sm:max-h-9 md:h-9 md:max-h-10"
                 />
               </span>
+            ) : useWideLogo ? (
+              <FuzzlerWordmark className="h-7 w-auto text-cream sm:h-8 md:h-9" />
             ) : (
               <>
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-[9px] bg-orange sm:h-9 sm:w-9 sm:rounded-[10px]">
