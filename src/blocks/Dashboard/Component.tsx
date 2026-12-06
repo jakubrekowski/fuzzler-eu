@@ -6,7 +6,78 @@ import * as LucideIcons from 'lucide-react'
 import { MapPin } from 'lucide-react'
 import Image from 'next/image'
 
+import { InteractiveMap } from '@/blocks/lazyClientBlocks'
+import {
+  googleDirectionsUrl,
+  isValidLatLng,
+  jakdojadeRouteUrl,
+  normalizeGoogleEmbedUrl,
+  type MapPoint,
+  type PlaceKind,
+} from './mapShared'
+
 type StatCard = DashboardBlockProps['stat1']
+type MapData = NonNullable<DashboardBlockProps['map']>
+
+/** Flattens the CMS map data into plain points with pre-built links for the client map. */
+const buildMapPoints = (map: MapData | null | undefined): MapPoint[] => {
+  if (!map) return []
+  const city = map.jakdojadeCity?.trim()
+  const points: MapPoint[] = []
+
+  const venueLoc = map.venue?.location
+  const venue = isValidLatLng(venueLoc)
+    ? { lat: venueLoc.lat, lng: venueLoc.lng, name: map.venue?.name || 'Hotel' }
+    : null
+
+  if (venue) {
+    points.push({
+      id: 'venue',
+      kind: 'venue',
+      name: venue.name,
+      address: map.venue?.address,
+      lat: venue.lat,
+      lng: venue.lng,
+      // From wherever the visitor is: Jakdojade asks for the start point.
+      jakdojadeUrl: city ? jakdojadeRouteUrl(city, null, venue) : null,
+      jakdojadeLabel: 'Dojazd w Jakdojade',
+      directionsUrl: googleDirectionsUrl(venue),
+    })
+  }
+
+  map.places?.forEach((place, i) => {
+    const loc = place.location
+    if (!isValidLatLng(loc) || !place.name) return
+    const here = { lat: loc.lat, lng: loc.lng, name: place.name }
+    const direction = place.jakdojade
+    const jakdojadeUrl =
+      city && venue && direction && direction !== 'none'
+        ? direction === 'toVenue'
+          ? jakdojadeRouteUrl(city, here, venue)
+          : jakdojadeRouteUrl(city, venue, here)
+        : null
+
+    points.push({
+      id: place.id || `place-${i}`,
+      kind: (place.kind || 'other') as PlaceKind,
+      name: place.name,
+      description: place.description,
+      distance: place.distance,
+      lat: loc.lat,
+      lng: loc.lng,
+      lines: (place.lines || [])
+        .filter((line) => line.number)
+        .map((line) => ({ number: line.number, type: line.type, direction: line.direction })),
+      jakdojadeUrl,
+      jakdojadeLabel: direction === 'toVenue' ? `Rozkład: stąd do ${venue?.name}` : `Rozkład: z ${venue?.name} tutaj`,
+      link: place.link,
+      linkLabel: place.linkLabel,
+      directionsUrl: googleDirectionsUrl(loc),
+    })
+  })
+
+  return points
+}
 
 export const DashboardBlockComponent: React.FC<DashboardBlockProps> = (props) => {
   const {
@@ -20,7 +91,11 @@ export const DashboardBlockComponent: React.FC<DashboardBlockProps> = (props) =>
     features,
     featuresTagline,
     anchor,
+    map,
   } = props
+
+  const mapPoints = mainMedia?.type === 'interactive' ? buildMapPoints(map) : []
+  const googleEmbedUrl = mainMedia?.type === 'map' ? normalizeGoogleEmbedUrl(mainMedia.mapUrl) : null
 
   const renderIcon = (iconName: string | null | undefined, size: number = 24) => {
     if (!iconName) return null
@@ -57,38 +132,44 @@ export const DashboardBlockComponent: React.FC<DashboardBlockProps> = (props) =>
 
       <div className="flex flex-col lg:flex-row gap-10 lg:gap-12">
         {/* Map — left column */}
-        <div className="lg:flex-[3] relative rounded-2xl overflow-hidden bg-graphite min-h-[360px] lg:min-h-[480px]">
-          {mainMedia?.type === 'map' && mainMedia.mapUrl ? (
-            <iframe
-              src={mainMedia.mapUrl}
-              title={mainMedia.title || 'Mapa dojazdu'}
-              className="absolute inset-0 w-full h-full border-0 grayscale invert contrast-[1.2] brightness-[0.8]"
-              allowFullScreen
-              loading="lazy"
-              referrerPolicy="no-referrer-when-downgrade"
-            />
-          ) : mainMedia?.image ? (
-            <Image
-              src={(mainMedia.image as Media).url || ''}
-              alt={mainMedia.title || ''}
-              fill
-              sizes="(max-width: 1023px) 100vw, 60vw"
-              className="object-cover"
-            />
-          ) : (
-            <div className="absolute inset-0 flex items-center justify-center bg-graphite">
-              <MapPin className="text-cream/10" size={96} />
-            </div>
-          )}
+        {mapPoints.length > 0 ? (
+          <div className="lg:flex-[3] min-w-0">
+            <InteractiveMap points={mapPoints} maxZoom={map?.zoom || 16} title={mainMedia?.title?.replace(/\[\[|\]\]/g, '')} />
+          </div>
+        ) : (
+          <div className="lg:flex-[3] relative rounded-2xl overflow-hidden bg-graphite min-h-[360px] lg:min-h-[480px]">
+            {googleEmbedUrl ? (
+              <iframe
+                src={googleEmbedUrl}
+                title={mainMedia?.title || 'Mapa dojazdu'}
+                className="absolute inset-0 w-full h-full border-0 dark:invert dark:hue-rotate-180 dark:brightness-90"
+                allowFullScreen
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+              />
+            ) : mainMedia?.type === 'media' && mainMedia.image && typeof mainMedia.image === 'object' ? (
+              <Image
+                src={(mainMedia.image as Media).url || ''}
+                alt={mainMedia.title || ''}
+                fill
+                sizes="(max-width: 1023px) 100vw, 60vw"
+                className="object-cover"
+              />
+            ) : (
+              <div className="absolute inset-0 flex items-center justify-center bg-graphite">
+                <MapPin className="text-cream/10" size={96} />
+              </div>
+            )}
 
-          {mainMedia?.title && (
-            <div className="absolute top-4 left-4 rounded-full bg-graphite-dark px-3 py-1">
-              <span className="text-[13px] font-bold uppercase tracking-[0.12em] text-cream">
-                <HighlightedText>{mainMedia.title}</HighlightedText>
-              </span>
-            </div>
-          )}
-        </div>
+            {mainMedia?.title && (
+              <div className="absolute top-4 left-4 rounded-full bg-graphite-dark px-3 py-1">
+                <span className="text-[13px] font-bold uppercase tracking-[0.12em] text-cream">
+                  <HighlightedText>{mainMedia.title}</HighlightedText>
+                </span>
+              </div>
+            )}
+          </div>
+        )}
 
         {/* Sidebar — plain typography, separated by hairlines (no stat cards / icon boxes) */}
         <div className="lg:flex-[2] flex flex-col gap-10 min-w-0">

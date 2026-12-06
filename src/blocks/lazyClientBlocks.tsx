@@ -33,3 +33,7 @@ export const GalleryClient = dynamic(() =>
 )
 
 export const Code = dynamic(() => import('./Code/Component.client').then((m) => m.Code))
+
+export const InteractiveMap = dynamic(() =>
+  import('./Dashboard/InteractiveMap.client').then((m) => m.InteractiveMap),
+)

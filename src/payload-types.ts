@@ -1432,10 +1432,77 @@ export interface DashboardBlock {
   title?: string | null;
   description?: string | null;
   mainMedia?: {
-    type?: ('media' | 'map') | null;
+    type?: ('media' | 'interactive' | 'map') | null;
     image?: (number | null) | Media;
+    /**
+     * Adres z „Udostępnij → Umieść mapę” (https://www.google.com/maps/embed?pb=…). Można wkleić cały kod <iframe>.
+     */
     mapUrl?: string | null;
     title?: string | null;
+  };
+  map?: {
+    /**
+     * Główny punkt mapy. Kliknij na mapie albo przeciągnij znacznik, żeby zmienić lokalizację.
+     */
+    venue?: {
+      name?: string | null;
+      address?: string | null;
+      location?: {
+        lat?: number | null;
+        lng?: number | null;
+      };
+    };
+    /**
+     * Mapa dopasowuje widok do wszystkich znaczników, ale nie przybliża bardziej.
+     */
+    zoom?: number | null;
+    /**
+     * Fragment adresu jakdojade.pl/<miasto>/… Bez tego linki do Jakdojade są ukryte.
+     */
+    jakdojadeCity?: string | null;
+    places?:
+      | {
+          kind:
+            | 'hotel'
+            | 'parking'
+            | 'bus'
+            | 'tram'
+            | 'train'
+            | 'metro'
+            | 'taxi'
+            | 'airport'
+            | 'food'
+            | 'shop'
+            | 'entrance'
+            | 'info'
+            | 'other';
+          name: string;
+          distance?: string | null;
+          description?: string | null;
+          location?: {
+            lat?: number | null;
+            lng?: number | null;
+          };
+          /**
+           * Pokazywane po najechaniu na przystanek.
+           */
+          lines?:
+            | {
+                number: string;
+                type?: ('day' | 'night' | 'express' | 'regional') | null;
+                direction?: string | null;
+                id?: string | null;
+              }[]
+            | null;
+          jakdojade?: ('none' | 'toVenue' | 'fromVenue') | null;
+          /**
+           * Np. rezerwacja parkingu albo rozkład przystanku w Jakdojade.
+           */
+          link?: string | null;
+          linkLabel?: string | null;
+          id?: string | null;
+        }[]
+      | null;
   };
   stat1?: {
     title?: string | null;
@@ -2441,6 +2508,50 @@ export interface DashboardBlockSelect<T extends boolean = true> {
         image?: T;
         mapUrl?: T;
         title?: T;
+      };
+  map?:
+    | T
+    | {
+        venue?:
+          | T
+          | {
+              name?: T;
+              address?: T;
+              location?:
+                | T
+                | {
+                    lat?: T;
+                    lng?: T;
+                  };
+            };
+        zoom?: T;
+        jakdojadeCity?: T;
+        places?:
+          | T
+          | {
+              kind?: T;
+              name?: T;
+              distance?: T;
+              description?: T;
+              location?:
+                | T
+                | {
+                    lat?: T;
+                    lng?: T;
+                  };
+              lines?:
+                | T
+                | {
+                    number?: T;
+                    type?: T;
+                    direction?: T;
+                    id?: T;
+                  };
+              jakdojade?: T;
+              link?: T;
+              linkLabel?: T;
+              id?: T;
+            };
       };
   stat1?:
     | T

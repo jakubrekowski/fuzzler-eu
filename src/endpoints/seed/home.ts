@@ -4,11 +4,13 @@ import type { Media } from '@/payload-types'
 type HomeArgs = {
   heroImage: Media
   metaImage: Media
+  scheduleFile: Media
 }
 
 export const home: (args: HomeArgs) => RequiredDataFromCollectionSlug<'pages'> = ({
   heroImage,
   metaImage,
+  scheduleFile,
 }) => {
   return {
     slug: 'home',
@@ -512,6 +514,17 @@ export const home: (args: HomeArgs) => RequiredDataFromCollectionSlug<'pages'> =
         blockName: 'Media Block',
         blockType: 'mediaBlock',
         media: metaImage.id,
+      },
+      {
+        blockName: 'Program',
+        blockType: 'schedule',
+        anchor: 'program',
+        tagline: 'Program',
+        title: 'Co się będzie działo',
+        description:
+          'Przykładowy program na trzy dni. Kliknij punkt programu, żeby zobaczyć szczegóły i prowadzących.',
+        dataSource: 'file',
+        scheduleFile: scheduleFile.id,
       },
       {
         blockName: 'Archive Block',

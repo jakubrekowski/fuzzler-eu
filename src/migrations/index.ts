@@ -18,6 +18,7 @@ import * as migration_20261205_site_settings_theme from './20261205_site_setting
 import * as migration_20261206_remove_post_sidebar_cta from './20261206_remove_post_sidebar_cta'
 import * as migration_20261207_post_seasons from './20261207_post_seasons'
 import * as migration_20261208_telegram_stickers from './20261208_telegram_stickers'
+import * as migration_20261209_dashboard_interactive_map from './20261209_dashboard_interactive_map'
 
 export const migrations = [
   {
@@ -119,5 +120,10 @@ export const migrations = [
     up: migration_20261208_telegram_stickers.up,
     down: migration_20261208_telegram_stickers.down,
     name: '20261208_telegram_stickers',
+  },
+  {
+    up: migration_20261209_dashboard_interactive_map.up,
+    down: migration_20261209_dashboard_interactive_map.down,
+    name: '20261209_dashboard_interactive_map',
   },
 ]

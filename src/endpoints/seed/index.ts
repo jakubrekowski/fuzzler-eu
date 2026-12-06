@@ -9,6 +9,7 @@ import { imageHero1 } from './image-hero-1'
 import { post1 } from './post-1'
 import { post2 } from './post-2'
 import { post3 } from './post-3'
+import { exampleScheduleFile } from './schedule'
 
 const collections: CollectionSlug[] = [
   'categories',
@@ -144,6 +145,12 @@ export const seed = async ({
     ),
   ])
 
+  const scheduleDoc = await payload.create({
+    collection: 'media',
+    data: { alt: 'Przykładowy program Fuzzlera (JSON)' },
+    file: exampleScheduleFile(),
+  })
+
   payload.logger.info(`— Seeding posts...`)
 
   // Do not create posts with `Promise.all` because we want the posts to be created in order
@@ -212,7 +219,7 @@ export const seed = async ({
     payload.create({
       collection: 'pages',
       depth: 0,
-      data: home({ heroImage: imageHomeDoc, metaImage: image2Doc }),
+      data: home({ heroImage: imageHomeDoc, metaImage: image2Doc, scheduleFile: scheduleDoc }),
     }),
     payload.create({
       collection: 'pages',

@@ -1,5 +1,7 @@
 import type { Block, Field } from 'payload'
 
+import { interactiveMapField } from './mapFields'
+
 const statFields: Field[] = [
   { name: 'title', type: 'text', label: 'Title' },
   { name: 'value', type: 'text', label: 'Value' },
@@ -54,7 +56,8 @@ export const Dashboard: Block = {
               defaultValue: 'media',
               options: [
                 { label: 'Image / Video', value: 'media' },
-                { label: 'Google Maps', value: 'map' },
+                { label: 'Interaktywna mapa (znaczniki, przystanki, Jakdojade)', value: 'interactive' },
+                { label: 'Google Maps (embed)', value: 'map' },
               ],
             },
             {
@@ -72,6 +75,8 @@ export const Dashboard: Block = {
               label: 'Google Maps Embed URL',
               admin: {
                 condition: (_, siblingData) => siblingData?.type === 'map',
+                description:
+                  'Adres z „Udostępnij → Umieść mapę” (https://www.google.com/maps/embed?pb=…). Można wkleić cały kod <iframe>.',
               },
             },
             { name: 'title', type: 'text', label: 'Overlay Title' },
@@ -79,6 +84,7 @@ export const Dashboard: Block = {
         },
       ],
     },
+    interactiveMapField,
     {
       type: 'row',
       fields: [
