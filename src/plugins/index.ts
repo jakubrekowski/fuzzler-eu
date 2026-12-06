@@ -110,6 +110,9 @@ export const plugins: Plugin[] = [
       media: {
         disableLocalStorage: true,
       },
+      stickers: {
+        disableLocalStorage: true,
+      },
     },
     bucket: process.env.GCS_BUCKET || '',
     options: {

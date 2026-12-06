@@ -522,3 +522,43 @@ html[data-mode-pref='light'] .color-mode-toggle [data-pref='light'],
 html[data-mode-pref='dark'] .color-mode-toggle [data-pref='dark'] {
   display: inline-flex;
 }
+
+/* ------------------------------------------------------------------ */
+/* TELEGRAM STICKERS (see components/TelegramSticker)                 */
+/* ------------------------------------------------------------------ */
+/*
+ * Die-cut look built from stacked drop-shadows: each one shadows the previous result, so
+ * four hard white offsets grow into a solid outline that follows the art's alpha. The last
+ * shadow lifts the sticker off the page. Works on <img> and on alpha <video>.
+ */
+.tg-sticker {
+  --tg-cut: 3px;
+  --tg-lift: 0 8px 14px rgba(0, 0, 0, 0.32);
+  filter: drop-shadow(var(--tg-lift));
+  transition:
+    rotate 220ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    translate 220ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    scale 220ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    filter 220ms ease-out;
+}
+.tg-sticker[data-outline='true'] {
+  filter: drop-shadow(var(--tg-cut) 0 0 #fff) drop-shadow(calc(var(--tg-cut) * -1) 0 0 #fff)
+    drop-shadow(0 var(--tg-cut) 0 #fff) drop-shadow(0 calc(var(--tg-cut) * -1) 0 #fff)
+    drop-shadow(var(--tg-lift));
+}
+.tg-sticker[data-size='sm'] {
+  --tg-cut: 2px;
+}
+@media (hover: hover) {
+  .tg-sticker:hover {
+    --tg-lift: 0 16px 22px rgba(0, 0, 0, 0.38);
+    rotate: 0deg !important;
+    translate: 0 -6px;
+    scale: 1.06;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tg-sticker {
+    transition: none;
+  }
+}

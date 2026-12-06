@@ -8,6 +8,7 @@ import {
 } from '@payloadcms/richtext-lexical'
 
 import { linkGroup } from '@/fields/linkGroup'
+import { stickersField } from '@/fields/stickers'
 
 export const hero: Field = {
   name: 'hero',
@@ -186,6 +187,7 @@ export const hero: Field = {
       relationTo: 'media',
       required: true,
     },
+    stickersField,
   ],
   label: false,
 }

@@ -1,6 +1,7 @@
 import React from 'react'
 
 import type { Page } from '@/payload-types'
+import { StickerLayer } from '@/components/TelegramSticker'
 
 import { HighImpactHero } from '@/heros/HighImpact'
 import { LowImpactHero } from '@/heros/LowImpact'
@@ -25,5 +26,12 @@ export const RenderHero: React.FC<Page['hero']> = (props) => {
 
   if (!HeroToRender) return null
 
-  return <HeroToRender {...props} />
+  if (!props.stickers?.length) return <HeroToRender {...props} />
+
+  return (
+    <div className="relative">
+      <HeroToRender {...props} />
+      <StickerLayer stickers={props.stickers} />
+    </div>
+  )
 }

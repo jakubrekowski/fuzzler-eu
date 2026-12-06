@@ -1,6 +1,9 @@
 import React from 'react'
 
+import { cn } from '@/utilities/ui'
+
 import type { Page } from '@/payload-types'
+import { StickerLayer, type StickerPlacement } from '@/components/TelegramSticker'
 
 import { ArchiveBlock } from '@/blocks/ArchiveBlock/Component'
 import { CallToActionBlock } from '@/blocks/CallToAction/Component'
@@ -67,9 +70,14 @@ export const RenderBlocks: React.FC<{
 
             if (Block) {
               const fullBleed = FULL_BLEED_BLOCKS.has(blockType)
+              const stickers = (block as { stickers?: StickerPlacement[] | null }).stickers
               return (
-                <div className={fullBleed ? undefined : 'py-4'} key={index}>
+                <div
+                  className={cn(!fullBleed && 'py-4', stickers?.length && 'relative')}
+                  key={index}
+                >
                   <Block {...block} disableInnerContainer />
+                  <StickerLayer stickers={stickers} />
                 </div>
               )
             }

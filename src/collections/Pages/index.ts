@@ -21,6 +21,7 @@ import { EventBanner } from '../../blocks/EventBanner/config'
 import { CrewList } from '../../blocks/CrewList/config'
 import { RecommendedOrganizations } from '../../blocks/RecommendedOrganizations/config'
 import { Gallery } from '../../blocks/Gallery/config'
+import { withStickers } from '@/fields/stickers'
 import { withAdminPreview } from '../../blocks/adminPreview'
 import { hero } from '@/heros/config'
 import { slugField } from 'payload'
@@ -107,7 +108,7 @@ export const Pages: CollectionConfig<'pages'> = {
                 FAQ,
                 SocialBlock,
                 PostsArchiveBlock,
-              ].map(withAdminPreview),
+              ].map((block) => withStickers(withAdminPreview(block))),
               required: true,
               admin: {
                 initCollapsed: true,

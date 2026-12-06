@@ -72,6 +72,7 @@ export interface Config {
     seasons: Season;
     categories: Category;
     media: Media;
+    stickers: Sticker;
     users: User;
     redirects: Redirect;
     forms: Form;
@@ -95,6 +96,7 @@ export interface Config {
     seasons: SeasonsSelect<false> | SeasonsSelect<true>;
     categories: CategoriesSelect<false> | CategoriesSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
+    stickers: StickersSelect<false> | StickersSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     redirects: RedirectsSelect<false> | RedirectsSelect<true>;
     forms: FormsSelect<false> | FormsSelect<true>;
@@ -233,6 +235,18 @@ export interface Page {
         | null;
     };
     media?: (number | null) | Media;
+    /**
+     * Naklej sticker na tę sekcję. Rogi wchodzą do połowy na sąsiednią sekcję, krawędzie wystają z boku strony.
+     */
+    stickers?:
+      | {
+          sticker: number | Sticker;
+          position: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right' | 'left' | 'right';
+          size: 'sm' | 'md' | 'lg';
+          rotation?: number | null;
+          id?: string | null;
+        }[]
+      | null;
   };
   layout: (
     | CallToActionBlock
@@ -548,6 +562,38 @@ export interface User {
   collection: 'users';
 }
 /**
+ * Naklejki w stylu Telegrama, które można przykleić do bloków i hero. Najlepiej 512×512 z przezroczystym tłem (PNG/WebP) albo WebM z kanałem alfa.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "stickers".
+ */
+export interface Sticker {
+  id: number;
+  /**
+   * Tylko dla panelu (np. „Ryś z aureolą”). Stickery są dekoracją, czytniki ekranu je pomijają.
+   */
+  name: string;
+  /**
+   * Wyłącz, jeśli plik ma już własny biały obrys.
+   */
+  outline?: boolean | null;
+  /**
+   * Opcjonalnie: nazwa paczki, z której pochodzi sticker.
+   */
+  pack?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "CallToActionBlock".
  */
@@ -588,6 +634,18 @@ export interface CallToActionBlock {
            */
           appearance?: ('default' | 'outline') | null;
         };
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Naklej sticker na tę sekcję. Rogi wchodzą do połowy na sąsiednią sekcję, krawędzie wystają z boku strony.
+   */
+  stickers?:
+    | {
+        sticker: number | Sticker;
+        position: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right' | 'left' | 'right';
+        size: 'sm' | 'md' | 'lg';
+        rotation?: number | null;
         id?: string | null;
       }[]
     | null;
@@ -642,6 +700,18 @@ export interface EventBannerBlock {
      */
     appearance?: ('default' | 'outline' | 'disabled') | null;
   };
+  /**
+   * Naklej sticker na tę sekcję. Rogi wchodzą do połowy na sąsiednią sekcję, krawędzie wystają z boku strony.
+   */
+  stickers?:
+    | {
+        sticker: number | Sticker;
+        position: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right' | 'left' | 'right';
+        size: 'sm' | 'md' | 'lg';
+        rotation?: number | null;
+        id?: string | null;
+      }[]
+    | null;
   id?: string | null;
   blockName?: string | null;
   blockType: 'eventBanner';
@@ -694,6 +764,18 @@ export interface CrewListBlock {
         id?: string | null;
       }[]
     | null;
+  /**
+   * Naklej sticker na tę sekcję. Rogi wchodzą do połowy na sąsiednią sekcję, krawędzie wystają z boku strony.
+   */
+  stickers?:
+    | {
+        sticker: number | Sticker;
+        position: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right' | 'left' | 'right';
+        size: 'sm' | 'md' | 'lg';
+        rotation?: number | null;
+        id?: string | null;
+      }[]
+    | null;
   id?: string | null;
   blockName?: string | null;
   blockType: 'crewList';
@@ -720,6 +802,18 @@ export interface RecommendedOrganizationsBlock {
           newTab?: boolean | null;
           label: string;
         };
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Naklej sticker na tę sekcję. Rogi wchodzą do połowy na sąsiednią sekcję, krawędzie wystają z boku strony.
+   */
+  stickers?:
+    | {
+        sticker: number | Sticker;
+        position: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right' | 'left' | 'right';
+        size: 'sm' | 'md' | 'lg';
+        rotation?: number | null;
         id?: string | null;
       }[]
     | null;
@@ -792,6 +886,18 @@ export interface ContentBlock {
         id?: string | null;
       }[]
     | null;
+  /**
+   * Naklej sticker na tę sekcję. Rogi wchodzą do połowy na sąsiednią sekcję, krawędzie wystają z boku strony.
+   */
+  stickers?:
+    | {
+        sticker: number | Sticker;
+        position: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right' | 'left' | 'right';
+        size: 'sm' | 'md' | 'lg';
+        rotation?: number | null;
+        id?: string | null;
+      }[]
+    | null;
   id?: string | null;
   blockName?: string | null;
   blockType: 'content';
@@ -837,6 +943,18 @@ export interface ArchiveBlock {
         value: number | Post;
       }[]
     | null;
+  /**
+   * Naklej sticker na tę sekcję. Rogi wchodzą do połowy na sąsiednią sekcję, krawędzie wystają z boku strony.
+   */
+  stickers?:
+    | {
+        sticker: number | Sticker;
+        position: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right' | 'left' | 'right';
+        size: 'sm' | 'md' | 'lg';
+        rotation?: number | null;
+        id?: string | null;
+      }[]
+    | null;
   id?: string | null;
   blockName?: string | null;
   blockType: 'archive';
@@ -863,6 +981,18 @@ export interface FormBlock {
     };
     [k: string]: unknown;
   } | null;
+  /**
+   * Naklej sticker na tę sekcję. Rogi wchodzą do połowy na sąsiednią sekcję, krawędzie wystają z boku strony.
+   */
+  stickers?:
+    | {
+        sticker: number | Sticker;
+        position: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right' | 'left' | 'right';
+        size: 'sm' | 'md' | 'lg';
+        rotation?: number | null;
+        id?: string | null;
+      }[]
+    | null;
   id?: string | null;
   blockName?: string | null;
   blockType: 'formBlock';
@@ -1062,6 +1192,18 @@ export interface MarqueeBlock {
    */
   separator?: string | null;
   colorScheme?: ('orange' | 'dark' | 'transparent') | null;
+  /**
+   * Naklej sticker na tę sekcję. Rogi wchodzą do połowy na sąsiednią sekcję, krawędzie wystają z boku strony.
+   */
+  stickers?:
+    | {
+        sticker: number | Sticker;
+        position: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right' | 'left' | 'right';
+        size: 'sm' | 'md' | 'lg';
+        rotation?: number | null;
+        id?: string | null;
+      }[]
+    | null;
   id?: string | null;
   blockName?: string | null;
   blockType: 'marquee';
@@ -1087,6 +1229,18 @@ export interface FeaturesBlock {
         footerRight?: string | null;
         color?: ('purple' | 'brown' | 'green') | null;
         link?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Naklej sticker na tę sekcję. Rogi wchodzą do połowy na sąsiednią sekcję, krawędzie wystają z boku strony.
+   */
+  stickers?:
+    | {
+        sticker: number | Sticker;
+        position: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right' | 'left' | 'right';
+        size: 'sm' | 'md' | 'lg';
+        rotation?: number | null;
         id?: string | null;
       }[]
     | null;
@@ -1167,6 +1321,18 @@ export interface PricingBlock {
      */
     appearance?: ('default' | 'outline' | 'disabled') | null;
   };
+  /**
+   * Naklej sticker na tę sekcję. Rogi wchodzą do połowy na sąsiednią sekcję, krawędzie wystają z boku strony.
+   */
+  stickers?:
+    | {
+        sticker: number | Sticker;
+        position: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right' | 'left' | 'right';
+        size: 'sm' | 'md' | 'lg';
+        rotation?: number | null;
+        id?: string | null;
+      }[]
+    | null;
   id?: string | null;
   blockName?: string | null;
   blockType: 'pricing';
@@ -1193,6 +1359,18 @@ export interface ScheduleBlock {
    * Np. event.example.org. Podaj samą domenę, bez protokołu i ścieżki.
    */
   apiDomain?: string | null;
+  /**
+   * Naklej sticker na tę sekcję. Rogi wchodzą do połowy na sąsiednią sekcję, krawędzie wystają z boku strony.
+   */
+  stickers?:
+    | {
+        sticker: number | Sticker;
+        position: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right' | 'left' | 'right';
+        size: 'sm' | 'md' | 'lg';
+        rotation?: number | null;
+        id?: string | null;
+      }[]
+    | null;
   id?: string | null;
   blockName?: string | null;
   blockType: 'schedule';
@@ -1228,6 +1406,18 @@ export interface CountdownBlock {
      */
     appearance?: ('default' | 'outline' | 'disabled') | null;
   };
+  /**
+   * Naklej sticker na tę sekcję. Rogi wchodzą do połowy na sąsiednią sekcję, krawędzie wystają z boku strony.
+   */
+  stickers?:
+    | {
+        sticker: number | Sticker;
+        position: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right' | 'left' | 'right';
+        size: 'sm' | 'md' | 'lg';
+        rotation?: number | null;
+        id?: string | null;
+      }[]
+    | null;
   id?: string | null;
   blockName?: string | null;
   blockType: 'countdown';
@@ -1273,6 +1463,18 @@ export interface DashboardBlock {
         id?: string | null;
       }[]
     | null;
+  /**
+   * Naklej sticker na tę sekcję. Rogi wchodzą do połowy na sąsiednią sekcję, krawędzie wystają z boku strony.
+   */
+  stickers?:
+    | {
+        sticker: number | Sticker;
+        position: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right' | 'left' | 'right';
+        size: 'sm' | 'md' | 'lg';
+        rotation?: number | null;
+        id?: string | null;
+      }[]
+    | null;
   id?: string | null;
   blockName?: string | null;
   blockType: 'dashboard';
@@ -1290,6 +1492,18 @@ export interface FAQBlock {
     | {
         question: string;
         answer: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Naklej sticker na tę sekcję. Rogi wchodzą do połowy na sąsiednią sekcję, krawędzie wystają z boku strony.
+   */
+  stickers?:
+    | {
+        sticker: number | Sticker;
+        position: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right' | 'left' | 'right';
+        size: 'sm' | 'md' | 'lg';
+        rotation?: number | null;
         id?: string | null;
       }[]
     | null;
@@ -1316,6 +1530,18 @@ export interface SocialBlock {
       }[]
     | null;
   anchor?: string | null;
+  /**
+   * Naklej sticker na tę sekcję. Rogi wchodzą do połowy na sąsiednią sekcję, krawędzie wystają z boku strony.
+   */
+  stickers?:
+    | {
+        sticker: number | Sticker;
+        position: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right' | 'left' | 'right';
+        size: 'sm' | 'md' | 'lg';
+        rotation?: number | null;
+        id?: string | null;
+      }[]
+    | null;
   id?: string | null;
   blockName?: string | null;
   blockType: 'social';
@@ -1331,6 +1557,18 @@ export interface PostsArchiveBlock {
   limit?: number | null;
   categories?: (number | Category)[] | null;
   anchor?: string | null;
+  /**
+   * Naklej sticker na tę sekcję. Rogi wchodzą do połowy na sąsiednią sekcję, krawędzie wystają z boku strony.
+   */
+  stickers?:
+    | {
+        sticker: number | Sticker;
+        position: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right' | 'left' | 'right';
+        size: 'sm' | 'md' | 'lg';
+        rotation?: number | null;
+        id?: string | null;
+      }[]
+    | null;
   id?: string | null;
   blockName?: string | null;
   blockType: 'postsArchive';
@@ -1546,6 +1784,10 @@ export interface PayloadLockedDocument {
         value: number | Media;
       } | null)
     | ({
+        relationTo: 'stickers';
+        value: number | Sticker;
+      } | null)
+    | ({
         relationTo: 'users';
         value: number | User;
       } | null)
@@ -1669,6 +1911,15 @@ export interface PagesSelect<T extends boolean = true> {
                   };
             };
         media?: T;
+        stickers?:
+          | T
+          | {
+              sticker?: T;
+              position?: T;
+              size?: T;
+              rotation?: T;
+              id?: T;
+            };
       };
   layout?:
     | T
@@ -1727,6 +1978,15 @@ export interface CallToActionBlockSelect<T extends boolean = true> {
             };
         id?: T;
       };
+  stickers?:
+    | T
+    | {
+        sticker?: T;
+        position?: T;
+        size?: T;
+        rotation?: T;
+        id?: T;
+      };
   id?: T;
   blockName?: T;
 }
@@ -1755,6 +2015,15 @@ export interface EventBannerBlockSelect<T extends boolean = true> {
         url?: T;
         label?: T;
         appearance?: T;
+      };
+  stickers?:
+    | T
+    | {
+        sticker?: T;
+        position?: T;
+        size?: T;
+        rotation?: T;
+        id?: T;
       };
   id?: T;
   blockName?: T;
@@ -1789,6 +2058,15 @@ export interface CrewListBlockSelect<T extends boolean = true> {
             };
         id?: T;
       };
+  stickers?:
+    | T
+    | {
+        sticker?: T;
+        position?: T;
+        size?: T;
+        rotation?: T;
+        id?: T;
+      };
   id?: T;
   blockName?: T;
 }
@@ -1816,6 +2094,15 @@ export interface RecommendedOrganizationsBlockSelect<T extends boolean = true> {
             };
         id?: T;
       };
+  stickers?:
+    | T
+    | {
+        sticker?: T;
+        position?: T;
+        size?: T;
+        rotation?: T;
+        id?: T;
+      };
   id?: T;
   blockName?: T;
 }
@@ -1833,6 +2120,15 @@ export interface GalleryBlockSelect<T extends boolean = true> {
   layout?: T;
   autoplay?: T;
   autoplayInterval?: T;
+  stickers?:
+    | T
+    | {
+        sticker?: T;
+        position?: T;
+        size?: T;
+        rotation?: T;
+        id?: T;
+      };
   id?: T;
   blockName?: T;
 }
@@ -1859,6 +2155,15 @@ export interface ContentBlockSelect<T extends boolean = true> {
             };
         id?: T;
       };
+  stickers?:
+    | T
+    | {
+        sticker?: T;
+        position?: T;
+        size?: T;
+        rotation?: T;
+        id?: T;
+      };
   id?: T;
   blockName?: T;
 }
@@ -1869,6 +2174,15 @@ export interface ContentBlockSelect<T extends boolean = true> {
 export interface MediaBlockSelect<T extends boolean = true> {
   media?: T;
   mediaSize?: T;
+  stickers?:
+    | T
+    | {
+        sticker?: T;
+        position?: T;
+        size?: T;
+        rotation?: T;
+        id?: T;
+      };
   id?: T;
   blockName?: T;
 }
@@ -1883,6 +2197,15 @@ export interface ArchiveBlockSelect<T extends boolean = true> {
   categories?: T;
   limit?: T;
   selectedDocs?: T;
+  stickers?:
+    | T
+    | {
+        sticker?: T;
+        position?: T;
+        size?: T;
+        rotation?: T;
+        id?: T;
+      };
   id?: T;
   blockName?: T;
 }
@@ -1894,6 +2217,15 @@ export interface FormBlockSelect<T extends boolean = true> {
   form?: T;
   enableIntro?: T;
   introContent?: T;
+  stickers?:
+    | T
+    | {
+        sticker?: T;
+        position?: T;
+        size?: T;
+        rotation?: T;
+        id?: T;
+      };
   id?: T;
   blockName?: T;
 }
@@ -1912,6 +2244,15 @@ export interface MarqueeBlockSelect<T extends boolean = true> {
   direction?: T;
   separator?: T;
   colorScheme?: T;
+  stickers?:
+    | T
+    | {
+        sticker?: T;
+        position?: T;
+        size?: T;
+        rotation?: T;
+        id?: T;
+      };
   id?: T;
   blockName?: T;
 }
@@ -1934,6 +2275,15 @@ export interface FeaturesBlockSelect<T extends boolean = true> {
         footerRight?: T;
         color?: T;
         link?: T;
+        id?: T;
+      };
+  stickers?:
+    | T
+    | {
+        sticker?: T;
+        position?: T;
+        size?: T;
+        rotation?: T;
         id?: T;
       };
   id?: T;
@@ -2004,6 +2354,15 @@ export interface PricingBlockSelect<T extends boolean = true> {
         label?: T;
         appearance?: T;
       };
+  stickers?:
+    | T
+    | {
+        sticker?: T;
+        position?: T;
+        size?: T;
+        rotation?: T;
+        id?: T;
+      };
   id?: T;
   blockName?: T;
 }
@@ -2020,6 +2379,15 @@ export interface ScheduleBlockSelect<T extends boolean = true> {
   scheduleFile?: T;
   apiProtocol?: T;
   apiDomain?: T;
+  stickers?:
+    | T
+    | {
+        sticker?: T;
+        position?: T;
+        size?: T;
+        rotation?: T;
+        id?: T;
+      };
   id?: T;
   blockName?: T;
 }
@@ -2044,6 +2412,15 @@ export interface CountdownBlockSelect<T extends boolean = true> {
         url?: T;
         label?: T;
         appearance?: T;
+      };
+  stickers?:
+    | T
+    | {
+        sticker?: T;
+        position?: T;
+        size?: T;
+        rotation?: T;
+        id?: T;
       };
   id?: T;
   blockName?: T;
@@ -2094,6 +2471,15 @@ export interface DashboardBlockSelect<T extends boolean = true> {
         description?: T;
         id?: T;
       };
+  stickers?:
+    | T
+    | {
+        sticker?: T;
+        position?: T;
+        size?: T;
+        rotation?: T;
+        id?: T;
+      };
   id?: T;
   blockName?: T;
 }
@@ -2111,6 +2497,15 @@ export interface FAQBlockSelect<T extends boolean = true> {
     | {
         question?: T;
         answer?: T;
+        id?: T;
+      };
+  stickers?:
+    | T
+    | {
+        sticker?: T;
+        position?: T;
+        size?: T;
+        rotation?: T;
         id?: T;
       };
   id?: T;
@@ -2135,6 +2530,15 @@ export interface SocialBlockSelect<T extends boolean = true> {
         id?: T;
       };
   anchor?: T;
+  stickers?:
+    | T
+    | {
+        sticker?: T;
+        position?: T;
+        size?: T;
+        rotation?: T;
+        id?: T;
+      };
   id?: T;
   blockName?: T;
 }
@@ -2149,6 +2553,15 @@ export interface PostsArchiveBlockSelect<T extends boolean = true> {
   limit?: T;
   categories?: T;
   anchor?: T;
+  stickers?:
+    | T
+    | {
+        sticker?: T;
+        position?: T;
+        size?: T;
+        rotation?: T;
+        id?: T;
+      };
   id?: T;
   blockName?: T;
 }
@@ -2316,6 +2729,26 @@ export interface MediaSelect<T extends boolean = true> {
               filename?: T;
             };
       };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "stickers_select".
+ */
+export interface StickersSelect<T extends boolean = true> {
+  name?: T;
+  outline?: T;
+  pack?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+  focalX?: T;
+  focalY?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
