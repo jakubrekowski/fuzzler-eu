@@ -10,18 +10,23 @@ export const SocialBlockComponent: React.FC<SocialBlockProps> = (props) => {
   const { tagline, title, description, links, anchor } = props
 
   return (
-    <div className="container py-24" id={anchor || undefined}>
-      <SectionHeader tagline={tagline} title={title} description={description} />
+    <div className="container py-16 md:py-20" id={anchor || undefined}>
+      <SectionHeader
+        tagline={tagline}
+        title={title}
+        description={description}
+        className="mb-10 md:mb-12"
+      />
 
-      {/* Plain link columns: brand icon inline, no tinted tiles or icon boxes */}
-      <ul className="grid grid-cols-1 gap-x-8 sm:grid-cols-2 lg:grid-cols-4">
+      {/* Plain link columns that share the full width, however many links there are */}
+      <ul className="grid grid-cols-1 gap-x-8 sm:grid-cols-2 lg:grid-cols-[repeat(auto-fit,minmax(14rem,1fr))]">
         {links?.map((link, index) => (
           <li key={index} className="border-t border-veil/15">
             <a
               href={link.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="group flex items-center gap-4 py-5"
+              className="group flex min-h-11 items-center gap-4 py-6"
             >
               {/* Real brand mark: cream at rest, its own brand colour on hover */}
               <span className="relative size-7 shrink-0">

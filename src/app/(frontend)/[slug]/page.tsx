@@ -72,7 +72,7 @@ export default async function Page({ params: paramsPromise }: Args) {
   const hasHero = Boolean(hero?.type && hero.type !== 'none')
 
   return (
-    <article className="pb-24">
+    <article>
       <PageClient />
       {/* Allows redirects for valid pages too */}
       <PayloadRedirects disableNotFound url={url} />

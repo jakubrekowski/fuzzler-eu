@@ -5,10 +5,11 @@ import Link from 'next/link'
 import type { Post } from '@/payload-types'
 import { PostHeroImage } from '@/components/PostHeroImage'
 import { Sticker } from '@/components/ui/sticker'
-import { PostTeaser } from '@/components/PostTeaser'
+import { POST_GRID_CLASS, PostTeaser } from '@/components/PostTeaser'
 import { buttonVariants } from '@/components/ui/button'
 import { HighlightedText } from '@/components/HighlightedText'
 import { getPrimaryCategory } from '@/utilities/categoryBadge'
+import { getPostSeason } from '@/utilities/seasons'
 import { useHeaderTheme } from '@/providers/HeaderTheme'
 import {
   formatReadingTimePl,
@@ -72,6 +73,8 @@ export const FuzzArticleClient: React.FC<Props> = ({ post, body, relatedPosts })
   const { title, heroImage, creditNote, populatedAuthors, publishedAt, lead } = post
   const category = getPrimaryCategory(post)
   const cat = category?.title ?? ''
+  const season = getPostSeason(post)
+  const archivedSeason = season?.archived ? season : null
   const gradient = pickGradient(post.id)
   const author = populatedAuthors?.[0]
   const authorName = author?.name ?? 'Redakcja'
@@ -96,6 +99,17 @@ export const FuzzArticleClient: React.FC<Props> = ({ post, body, relatedPosts })
               Wieści
             </Link>
             <span aria-hidden>/</span>
+            {archivedSeason && (
+              <>
+                <Link
+                  href={`/posts/archiwum/${archivedSeason.slug}`}
+                  className="transition-colors hover:text-orange"
+                >
+                  {archivedSeason.title}
+                </Link>
+                <span aria-hidden>/</span>
+              </>
+            )}
             <span className="max-w-[20ch] truncate text-cream">
               <HighlightedText>{title}</HighlightedText>
             </span>
@@ -107,6 +121,13 @@ export const FuzzArticleClient: React.FC<Props> = ({ post, body, relatedPosts })
               <Sticker color="orange" rotate={-3}>
                 {cat}
               </Sticker>
+            )}
+            {archivedSeason && (
+              <Link href={`/posts/archiwum/${archivedSeason.slug}`} className="group">
+                <Sticker color="white" rotate={2}>
+                  Archiwum · {archivedSeason.title}
+                </Sticker>
+              </Link>
             )}
             <span className="meta">
               {fmtDate(publishedAt)} · {formatReadingTimePl(readingMinutes)}
@@ -194,7 +215,7 @@ export const FuzzArticleClient: React.FC<Props> = ({ post, body, relatedPosts })
                 Wszystkie wieści
               </Link>
             </div>
-            <div className="grid grid-cols-1 gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+            <div className={POST_GRID_CLASS}>
               {relatedPosts.map((p) => (
                 <PostTeaser key={p.id} post={p} />
               ))}

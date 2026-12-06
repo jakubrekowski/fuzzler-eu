@@ -20,6 +20,7 @@ import { Code } from '../../blocks/Code/config'
 import { MediaBlock } from '../../blocks/MediaBlock/config'
 import { Gallery } from '../../blocks/Gallery/config'
 import { generatePreviewPath } from '../../utilities/generatePreviewPath'
+import { assignSeasonByDate } from './hooks/assignSeasonByDate'
 import { populateAuthors } from './hooks/populateAuthors'
 import { revalidateDelete, revalidatePost } from './hooks/revalidatePost'
 
@@ -47,6 +48,7 @@ export const Posts: CollectionConfig<'posts'> = {
     title: true,
     slug: true,
     categories: true,
+    season: true,
     description: true,
     lead: true,
     meta: {
@@ -164,6 +166,19 @@ export const Posts: CollectionConfig<'posts'> = {
               },
               hasMany: true,
               relationTo: 'categories',
+            },
+            {
+              name: 'season',
+              type: 'relationship',
+              label: 'Sezon',
+              relationTo: 'seasons',
+              admin: {
+                position: 'sidebar',
+                description: 'Puste = przypisze się samo po dacie publikacji.',
+              },
+              hooks: {
+                beforeChange: [assignSeasonByDate],
+              },
             },
           ],
           label: 'Meta',

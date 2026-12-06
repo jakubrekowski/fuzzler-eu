@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { cn } from '@/utilities/ui'
 import type { Post } from '@/payload-types'
 import { SectionHeader } from '@/components/SectionHeader'
-import { PostTeaser } from '@/components/PostTeaser'
+import { POST_GRID_CLASS, PostTeaser } from '@/components/PostTeaser'
 import { buttonVariants } from '@/components/ui/button'
 
 interface PostsArchiveClientProps {
@@ -37,15 +37,15 @@ export const PostsArchiveClient: React.FC<PostsArchiveClientProps> = (props) => 
 
       <div
         className={cn(
-          'grid grid-cols-1 gap-x-6 gap-y-12 md:grid-cols-2',
-          threeUp ? 'lg:grid-cols-3' : 'lg:grid-cols-4',
+          POST_GRID_CLASS,
+          !threeUp && 'lg:grid-cols-4',
         )}
       >
         {posts.map((post) => (
           <PostTeaser
             key={post.id}
             post={post}
-            size={`(max-width: 767px) 100vw, (max-width: 1023px) 50vw, ${threeUp ? 420 : 320}px`}
+            size={`(max-width: 639px) 40vw, (max-width: 1023px) 50vw, ${threeUp ? 420 : 320}px`}
           />
         ))}
       </div>

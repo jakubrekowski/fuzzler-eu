@@ -12,6 +12,7 @@ import PageClient from './page.client'
 import { FuzzArticleClient } from './FuzzArticleClient'
 import RichText from '@/components/RichText'
 import { publishedPostsWhere } from '@/utilities/publishedPosts'
+import { currentPostsWhere } from '@/utilities/seasons'
 
 export async function generateStaticParams() {
   try {
@@ -57,7 +58,7 @@ export default async function Page({ params: paramsPromise }: Args) {
         sort: '-publishedAt',
         overrideAccess: false,
         where: {
-          and: [...(publishedPostsWhere().and ?? []), { slug: { not_equals: decodedSlug } }],
+          and: [...(currentPostsWhere().and ?? []), { slug: { not_equals: decodedSlug } }],
         },
       })
       recentPosts = result.docs as Post[]

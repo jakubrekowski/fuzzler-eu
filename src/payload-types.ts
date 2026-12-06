@@ -69,6 +69,7 @@ export interface Config {
   collections: {
     pages: Page;
     posts: Post;
+    seasons: Season;
     categories: Category;
     media: Media;
     users: User;
@@ -91,6 +92,7 @@ export interface Config {
   collectionsSelect: {
     pages: PagesSelect<false> | PagesSelect<true>;
     posts: PostsSelect<false> | PostsSelect<true>;
+    seasons: SeasonsSelect<false> | SeasonsSelect<true>;
     categories: CategoriesSelect<false> | CategoriesSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
@@ -426,6 +428,10 @@ export interface Post {
   };
   relatedPosts?: (number | Post)[] | null;
   categories?: (number | Category)[] | null;
+  /**
+   * Puste = przypisze się samo po dacie publikacji.
+   */
+  season?: (number | null) | Season;
   meta?: {
     title?: string | null;
     /**
@@ -479,6 +485,39 @@ export interface Category {
         id?: string | null;
       }[]
     | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Po zapisaniu sezonu wszystkie wpisy bez sezonu, opublikowane w jego zakresie dat, dostają tę etykietę.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "seasons".
+ */
+export interface Season {
+  id: number;
+  title: string;
+  /**
+   * Puste = od początku.
+   */
+  startDate?: string | null;
+  /**
+   * Puste = do dziś (sezon trwa).
+   */
+  endDate?: string | null;
+  /**
+   * Wpisy z sezonu znikają z listy wieści i trafiają do archiwum (/posts/archiwum/…). Artykuły nadal działają pod swoimi adresami.
+   */
+  archived?: boolean | null;
+  /**
+   * Jednorazowo: przy zapisie przypisz ten sezon także wpisom z zakresu, które mają już inny sezon.
+   */
+  relabel?: boolean | null;
+  /**
+   * When enabled, the slug will auto-generate from the title field on save and autosave.
+   */
+  generateSlug?: boolean | null;
+  slug: string;
   updatedAt: string;
   createdAt: string;
 }
@@ -1495,6 +1534,10 @@ export interface PayloadLockedDocument {
         value: number | Post;
       } | null)
     | ({
+        relationTo: 'seasons';
+        value: number | Season;
+      } | null)
+    | ({
         relationTo: 'categories';
         value: number | Category;
       } | null)
@@ -2122,6 +2165,7 @@ export interface PostsSelect<T extends boolean = true> {
   content?: T;
   relatedPosts?: T;
   categories?: T;
+  season?: T;
   meta?:
     | T
     | {
@@ -2142,6 +2186,21 @@ export interface PostsSelect<T extends boolean = true> {
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "seasons_select".
+ */
+export interface SeasonsSelect<T extends boolean = true> {
+  title?: T;
+  startDate?: T;
+  endDate?: T;
+  archived?: T;
+  relabel?: T;
+  generateSlug?: T;
+  slug?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

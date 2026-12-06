@@ -4,35 +4,22 @@ import React, { useState, useMemo, useEffect } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { Search } from 'lucide-react'
-import type { Post, Category } from '@/payload-types'
+import type { PostsFeed } from '@/utilities/getPostsFeed'
 import { useHeaderTheme } from '@/providers/HeaderTheme'
 import { HighlightedText } from '@/components/HighlightedText'
-import { PostTeaser } from '@/components/PostTeaser'
+import { POST_GRID_CLASS, PostTeaser } from '@/components/PostTeaser'
 import { cn } from '@/utilities/ui'
+import { postsCountPl } from '@/utilities/plural'
 import { ThemeDecor } from '@/themes/decor'
 
-/* ─────────────────────────────────────────── types ── */
-
-interface FuzzNewsClientProps {
-  featuredPosts: Post[]
-  gridPosts: Post[]
-  categories: Category[]
-  totalDocs: number
-  totalPages: number
-  currentPage: number
-}
-
-/* ═══════════════════════════════════════════════════════════════════════════
-   ROOT COMPONENT
-══════════════════════════════════════════════════════════════════════════ */
-
-export const FuzzNewsClient: React.FC<FuzzNewsClientProps> = ({
-  featuredPosts,
-  gridPosts,
+export const FuzzNewsClient: React.FC<PostsFeed> = ({
+  lead,
+  posts,
   categories,
+  archivedSeasons,
   totalDocs,
   totalPages,
-  currentPage,
+  page: currentPage,
 }) => {
   const { setHeaderTheme } = useHeaderTheme()
 
@@ -45,18 +32,23 @@ export const FuzzNewsClient: React.FC<FuzzNewsClientProps> = ({
   const [sortKey, setSortKey] = useState<'newest' | 'title'>('newest')
   const router = useRouter()
 
+  const isFiltering = Boolean(activeCategory || search.trim())
+  // The lead is featured on page 1 only; filters search it together with the list.
+  const pageLead = currentPage === 1 ? lead : null
+  const showFeatured = Boolean(pageLead) && !isFiltering
+
   const filtered = useMemo(() => {
-    let posts = [...gridPosts]
+    let list = isFiltering && pageLead ? [pageLead, ...posts] : [...posts]
 
     if (activeCategory) {
-      posts = posts.filter((p) =>
+      list = list.filter((p) =>
         p.categories?.some((c) => typeof c === 'object' && c.title === activeCategory),
       )
     }
 
     if (search.trim()) {
       const q = search.toLowerCase()
-      posts = posts.filter(
+      list = list.filter(
         (p) =>
           p.title.toLowerCase().includes(q) ||
           p.description?.toLowerCase().includes(q) ||
@@ -65,14 +57,11 @@ export const FuzzNewsClient: React.FC<FuzzNewsClientProps> = ({
     }
 
     if (sortKey === 'title') {
-      posts = [...posts].sort((a, b) => a.title.localeCompare(b.title, 'pl'))
+      list = [...list].sort((a, b) => a.title.localeCompare(b.title, 'pl'))
     }
 
-    return posts
-  }, [gridPosts, activeCategory, search, sortKey])
-
-  const [lead, ...sidePosts] = featuredPosts
-  const showFeatured = featuredPosts.length > 0 && !activeCategory && !search
+    return list
+  }, [posts, pageLead, isFiltering, activeCategory, search, sortKey])
 
   return (
     <>
@@ -102,7 +91,7 @@ export const FuzzNewsClient: React.FC<FuzzNewsClientProps> = ({
                 fotorelacje z poprzednich edycji.
               </p>
               <ul className="meta mt-5 flex flex-wrap gap-y-1">
-                <li className="mr-4 border-r border-veil/15 pr-4">{totalDocs} wpisów</li>
+                <li className="mr-4 border-r border-veil/15 pr-4">{postsCountPl(totalDocs)}</li>
                 <li>Aktualizacja: {new Date().toLocaleDateString('pl-PL')}</li>
               </ul>
             </div>
@@ -145,25 +134,21 @@ export const FuzzNewsClient: React.FC<FuzzNewsClientProps> = ({
       </div>
 
       <div className="container py-14 md:py-20">
-        {/* ── FEATURED: one lead post + a list of the next ones ── */}
-        {showFeatured && (
-          <section
-            aria-label="Wyróżnione"
-            className="mb-20 hidden gap-14 lg:grid lg:grid-cols-[1.3fr_1fr]"
-          >
-            {lead && <PostTeaser post={lead} variant="lead" />}
-            {sidePosts.length > 0 && (
-              <div className="divide-y divide-veil/10 border-y border-veil/10 self-start">
-                {sidePosts.map((p) => (
-                  <PostTeaser key={p.id} post={p} variant="row" className="py-6" />
-                ))}
-              </div>
-            )}
+        {/* ── FEATURED: the newest post alone, desktop only (phones get a plain list) ── */}
+        {showFeatured && pageLead && (
+          <section aria-label="Najnowszy wpis" className="mb-24 hidden lg:block">
+            <PostTeaser post={pageLead} variant="lead" />
           </section>
         )}
 
         {/* ── GRID HEADER ── */}
-        <div className="mb-10 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+        <div
+          className={cn(
+            'mb-10 flex flex-col justify-between gap-4 sm:flex-row sm:items-end',
+            // Only the featured post exists: nothing to list under it on desktop.
+            showFeatured && posts.length === 0 && 'lg:hidden',
+          )}
+        >
           <h2 className="h-section text-4xl md:text-5xl">
             Wszystkie <span className="text-orange">wpisy</span>
           </h2>
@@ -194,20 +179,15 @@ export const FuzzNewsClient: React.FC<FuzzNewsClientProps> = ({
           </div>
         </div>
 
-        {/* ── GRID ── */}
-        {filtered.length > 0 ? (
-          <div className="grid grid-cols-1 gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
-            {filtered.map((post, i) =>
-              i === 0 && showFeatured ? (
-                <React.Fragment key={post.id}>
-                  {/* Phones: the newest post leads the list (the featured block is desktop-only) */}
-                  <PostTeaser post={post} variant="lead" className="sm:hidden" />
-                  <PostTeaser post={post} className="hidden sm:block" />
-                </React.Fragment>
-              ) : (
-                <PostTeaser key={post.id} post={post} />
-              ),
+        {/* ── LIST ── */}
+        {filtered.length > 0 || (showFeatured && pageLead) ? (
+          <div className={POST_GRID_CLASS}>
+            {showFeatured && pageLead && (
+              <PostTeaser post={pageLead} className="lg:hidden" />
             )}
+            {filtered.map((post) => (
+              <PostTeaser key={post.id} post={post} />
+            ))}
           </div>
         ) : (
           <div className="border-y border-veil/10 py-20 text-center">
@@ -222,6 +202,35 @@ export const FuzzNewsClient: React.FC<FuzzNewsClientProps> = ({
             totalPages={totalPages}
             onNavigate={(p) => router.push(p === 1 ? '/posts' : `/posts/page/${p}`)}
           />
+        )}
+
+        {/* ── ARCHIVE: past seasons, each on its own page ── */}
+        {archivedSeasons.length > 0 && (
+          <section aria-labelledby="archiwum" className="mt-28">
+            <h2 id="archiwum" className="h-section text-4xl md:text-5xl">
+              Archiwum
+            </h2>
+            <p className="mt-3 max-w-[48ch] text-cream-dim">
+              Wpisy z poprzednich edycji. Zostają w sieci, ale nie zaśmiecają bieżących wieści.
+            </p>
+            <ul className="mt-10 divide-y divide-veil/10 border-y border-veil/10">
+              {archivedSeasons.map((season) => (
+                <li key={season.id}>
+                  <Link
+                    href={`/posts/archiwum/${season.slug}`}
+                    className="group flex min-h-11 flex-wrap items-baseline justify-between gap-x-6 gap-y-1 py-6"
+                  >
+                    <span className="font-rajdhani text-3xl font-bold uppercase tracking-tight text-cream transition-colors group-hover:text-orange md:text-4xl">
+                      <HighlightedText>{season.title}</HighlightedText>
+                    </span>
+                    <span className="meta">
+                      {[season.range, postsCountPl(season.count)].filter(Boolean).join(' · ')}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
         )}
       </div>
     </>
@@ -312,3 +321,4 @@ const FuzzPagination: React.FC<{
     </nav>
   )
 }
+

@@ -1,16 +1,12 @@
 import type { Metadata } from 'next/types'
 
-import { CollectionArchive } from '@/components/CollectionArchive'
-import { PageRange } from '@/components/PageRange'
-import { Pagination } from '@/components/Pagination'
+import React from 'react'
+import { notFound, redirect } from 'next/navigation'
+import { getPostsFeed, POSTS_PER_PAGE } from '@/utilities/getPostsFeed'
+import { currentPostsWhere } from '@/utilities/seasons'
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
-import React from 'react'
-import PageClient from './page.client'
-import { notFound } from 'next/navigation'
-import type { Post } from '@/payload-types'
-import { publishedPostsWhere } from '@/utilities/publishedPosts'
-import { ThemeDecor } from '@/themes/decor'
+import { FuzzNewsClient } from '../../FuzzNewsClient'
 
 export const revalidate = 600
 
@@ -22,61 +18,18 @@ type Args = {
 
 export default async function Page({ params: paramsPromise }: Args) {
   const { pageNumber } = await paramsPromise
-  const sanitizedPageNumber = Number(pageNumber)
+  const page = Number(pageNumber)
 
-  if (!Number.isInteger(sanitizedPageNumber)) notFound()
+  if (!Number.isInteger(page) || page < 1) notFound()
+  if (page === 1) redirect('/posts')
 
-  let posts: { docs: Post[]; page?: number; totalDocs: number; totalPages: number } = {
-    docs: [],
-    page: 1,
-    totalDocs: 0,
-    totalPages: 1,
-  }
-
-  try {
-    const payload = await getPayload({ config: configPromise })
-    posts = await payload.find({
-      collection: 'posts',
-      depth: 1,
-      limit: 12,
-      page: sanitizedPageNumber,
-      overrideAccess: false,
-      where: publishedPostsWhere(),
-    })
-  } catch (error) {
+  const feed = await getPostsFeed(page).catch((error) => {
     console.error('Error fetching posts for pagination:', error)
-  }
+    return null
+  })
+  if (!feed || page > feed.totalPages) notFound()
 
-  return (
-    <div className="pb-24">
-      <PageClient />
-      <section className="relative isolate overflow-hidden bg-brand-glow mb-14 border-b border-veil/10">
-        <ThemeDecor slot="hero" />
-        <div className="container pt-below-header pb-14">
-          <h1 className="h-section">
-            Fuzz<span className="text-orange">News</span>
-          </h1>
-        </div>
-      </section>
-
-      <div className="container mb-10">
-        <PageRange
-          collection="posts"
-          currentPage={posts.page}
-          limit={12}
-          totalDocs={posts.totalDocs}
-        />
-      </div>
-
-      <CollectionArchive posts={posts.docs} />
-
-      <div className="container">
-        {posts?.page && posts?.totalPages > 1 && (
-          <Pagination page={posts.page} totalPages={posts.totalPages} />
-        )}
-      </div>
-    </div>
-  )
+  return <FuzzNewsClient {...feed} />
 }
 
 export async function generateMetadata({ params: paramsPromise }: Args): Promise<Metadata> {
@@ -92,19 +45,15 @@ export async function generateStaticParams() {
     const { totalDocs } = await payload.count({
       collection: 'posts',
       overrideAccess: false,
-      where: publishedPostsWhere(),
+      where: currentPostsWhere(),
     })
 
-    const totalPages = Math.ceil(totalDocs / 10)
-
+    // The newest post is the lead on page 1 and not part of the paged list.
+    const totalPages = Math.ceil(Math.max(0, totalDocs - 1) / POSTS_PER_PAGE)
     const pages: { pageNumber: string }[] = []
-
-    for (let i = 1; i <= totalPages; i++) {
-      pages.push({ pageNumber: String(i) })
-    }
-
+    for (let i = 2; i <= totalPages; i++) pages.push({ pageNumber: String(i) })
     return pages
-  } catch (error) {
+  } catch {
     return []
   }
 }

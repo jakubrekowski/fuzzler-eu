@@ -6,6 +6,7 @@ import { HighlightedText } from '@/components/HighlightedText'
 import { PostHeroImage } from '@/components/PostHeroImage'
 import { Sticker } from '@/components/ui/sticker'
 import { getPrimaryCategory } from '@/utilities/categoryBadge'
+import { getPostSeason } from '@/utilities/seasons'
 import { formatReadingTimeShortPl, getReadingTimeMinutes } from '@/utilities/readingTime'
 
 /** Brand gradients behind post pictures (and the fallback when a post has none). */
@@ -32,14 +33,20 @@ export const formatPostDate = (iso?: string | null) =>
     ? new Date(iso).toLocaleDateString('pl-PL', { day: '2-digit', month: '2-digit', year: 'numeric' })
     : ''
 
+/** The grid posts sit in: a hairline-divided list on phones, a card grid from `sm` up. */
+export const POST_GRID_CLASS =
+  'grid grid-cols-1 max-sm:divide-y max-sm:divide-veil/10 max-sm:border-y max-sm:border-veil/10 sm:grid-cols-2 sm:gap-x-6 sm:gap-y-12 lg:grid-cols-3'
+
 type PostTeaserProps = {
   post: Post
   /**
-   * default — picture above text (grids)
-   * lead    — large picture, bigger title (the featured post)
-   * row     — small picture left, text right (side lists, related posts)
+   * default — list row on phones, picture above text from `sm` up (grids)
+   * lead    — the featured post: picture and text side by side on desktop
+   * row     — small picture left, text right (side lists)
    */
   variant?: 'default' | 'lead' | 'row'
+  /** Prefix the meta line with the season when it is archived (off on a season's own page). */
+  showSeason?: boolean
   /** `sizes` for the picture */
   size?: string
   className?: string
@@ -49,54 +56,85 @@ type PostTeaserProps = {
  * The one way a post is previewed anywhere on the site: a single link with picture,
  * category sticker, meta line and title. No card shell, no "read more" label.
  */
-export function PostTeaser({ post, variant = 'default', size, className }: PostTeaserProps) {
+export function PostTeaser({
+  post,
+  variant = 'default',
+  showSeason = true,
+  size,
+  className,
+}: PostTeaserProps) {
   const { slug, title, publishedAt, heroImage } = post
   const category = getPrimaryCategory(post)
+  const season = getPostSeason(post)
+  const seasonLabel = showSeason && season?.archived ? season.title : null
   const excerpt = post.description || post.meta?.description || null
-  const meta = [formatReadingTimeShortPl(getReadingTimeMinutes(post.content)), formatPostDate(publishedAt)]
+  const date = formatPostDate(publishedAt)
+  const meta = [seasonLabel, formatReadingTimeShortPl(getReadingTimeMinutes(post.content)), date]
     .filter(Boolean)
     .join(' · ')
   const stickerColor = STICKER_COLORS[(category?.id ?? 0) % STICKER_COLORS.length]
   const isRow = variant === 'row'
   const isLead = variant === 'lead'
+  const isDefault = variant === 'default'
 
   return (
-    <article className={className}>
+    <article className={cn(isDefault && 'max-sm:py-5', className)}>
       <Link
         href={`/posts/${slug}`}
-        className={cn('group block', isRow && 'grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] items-center gap-6')}
+        className={cn(
+          'group block',
+          isRow && 'grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] items-center gap-6',
+          isDefault &&
+            'max-sm:grid max-sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] max-sm:items-center max-sm:gap-4',
+          isLead && 'lg:grid lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] lg:items-center lg:gap-14',
+        )}
       >
         <PostHeroImage
           heroImage={heroImage}
           gradient={pickPostGradient(post.id)}
-          className="rounded-2xl"
+          className={cn('rounded-2xl', isDefault && 'max-sm:rounded-xl')}
           imageClassName="transition-transform duration-300 group-hover:scale-[1.03]"
           size={
             size ??
             (isLead
-              ? '(max-width: 1023px) 100vw, 720px'
+              ? '(max-width: 1023px) 100vw, 760px'
               : isRow
                 ? '(max-width: 1023px) 40vw, 220px'
-                : '(max-width: 767px) 100vw, (max-width: 1023px) 50vw, 420px')
+                : '(max-width: 639px) 40vw, (max-width: 1023px) 50vw, 420px')
           }
         >
           {category?.title && !isRow && (
-            <Sticker color={stickerColor} rotate={-4} className="absolute left-4 top-4 z-10">
+            <Sticker
+              color={stickerColor}
+              rotate={-4}
+              className={cn('absolute left-4 top-4 z-10', isDefault && 'max-sm:hidden')}
+            >
               {category.title}
             </Sticker>
           )}
         </PostHeroImage>
 
-        <div className={cn(!isRow && (isLead ? 'mt-6' : 'mt-5'))}>
+        <div className={cn(isLead && 'mt-6 lg:mt-0', isDefault && 'sm:mt-5')}>
           <p className="meta">
-            {isRow
-              ? [category?.title, formatPostDate(publishedAt)].filter(Boolean).join(' · ')
-              : meta}
+            {isRow ? [seasonLabel, category?.title, date].filter(Boolean).join(' · ') : null}
+            {isDefault && (
+              <>
+                <span className="sm:hidden">
+                  {[seasonLabel, category?.title, date].filter(Boolean).join(' · ')}
+                </span>
+                <span className="max-sm:hidden">{meta}</span>
+              </>
+            )}
+            {isLead && meta}
           </p>
           <h3
             className={cn(
               'mt-2 font-rajdhani font-bold uppercase leading-[1.08] tracking-tight text-cream transition-colors group-hover:text-orange',
-              isLead ? 'text-3xl md:text-[2.5rem]' : isRow ? 'text-xl' : 'text-2xl',
+              isLead
+                ? 'text-3xl md:text-[2.5rem] lg:text-5xl lg:leading-[1]'
+                : isRow
+                  ? 'text-xl'
+                  : 'text-lg sm:text-2xl',
             )}
           >
             <HighlightedText>{title || 'Bez tytułu'}</HighlightedText>
@@ -105,7 +143,7 @@ export function PostTeaser({ post, variant = 'default', size, className }: PostT
             <p
               className={cn(
                 'mt-3 leading-snug text-cream-dim',
-                isLead ? 'line-clamp-3 max-w-[54ch] text-lg' : 'line-clamp-2 text-[17px]',
+                isLead ? 'line-clamp-3 max-w-[54ch] text-lg lg:mt-5' : 'line-clamp-2 text-[17px] max-sm:hidden',
               )}
             >
               <HighlightedText>{excerpt}</HighlightedText>
