@@ -4,7 +4,7 @@ import { SectionHeader } from '@/components/SectionHeader'
 import { HighlightedText } from '@/components/HighlightedText'
 import * as LucideIcons from 'lucide-react'
 import { MapPin } from 'lucide-react'
-import Image from 'next/image'
+import { Media as MediaComponent } from '@/components/Media'
 
 import { InteractiveMap } from '@/blocks/lazyClientBlocks'
 import { getServerDictionary } from '@/i18n/server'
@@ -157,12 +157,13 @@ export const DashboardBlockComponent: React.FC<DashboardBlockProps> = (props) =>
                 referrerPolicy="no-referrer-when-downgrade"
               />
             ) : mainMedia?.type === 'media' && mainMedia.image && typeof mainMedia.image === 'object' ? (
-              <Image
-                src={(mainMedia.image as Media).url || ''}
-                alt={mainMedia.title || ''}
+              <MediaComponent
+                resource={mainMedia.image as Media}
+                alt={mainMedia.title || undefined}
                 fill
-                sizes="(max-width: 1023px) 100vw, 60vw"
-                className="object-cover"
+                size="(max-width: 1023px) 100vw, 60vw"
+                imgClassName="object-cover"
+                htmlElement={null}
               />
             ) : (
               <div className="absolute inset-0 flex items-center justify-center bg-graphite">

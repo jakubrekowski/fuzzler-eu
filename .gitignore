@@ -9,7 +9,9 @@ node_modules
 next-env.d.ts
 .vercel
 
-# Payload default media upload directory
+# Uploaded files (STORAGE_DIR, see src/utilities/storageDir.ts)
+/.data/
+# Former upload directories
 public/media/
 public/stickers/
 

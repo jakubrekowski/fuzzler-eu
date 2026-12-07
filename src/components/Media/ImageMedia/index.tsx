@@ -1,40 +1,73 @@
-import type { StaticImageData } from 'next/image'
-
-import { cn } from '@/utilities/ui'
 import NextImage from 'next/image'
 import React from 'react'
+import { preload } from 'react-dom'
+
+import type { Media } from '@/payload-types'
+import { cn } from '@/utilities/ui'
+import { getMediaUrl } from '@/utilities/getMediaUrl'
 
 import type { Props as MediaProps } from '../types'
 
-import { getMediaUrl } from '@/utilities/getMediaUrl'
-
 /**
- * ImageMedia
+ * Responsive image for Payload media.
  *
- * This component passes a **relative** `src` (e.g. `/media/...`) to Next.js Image.
- * The `getMediaUrl` utility constructs the full URL by prepending the base URL from env vars
- * (NEXT_PUBLIC_SERVER_URL). Next.js then optimizes this using `remotePatterns` configured
- * in next.config.js — no custom `loader` needed.
+ * Payload stores every upload as WebP in several widths (see `collections/Media.ts`). This
+ * component lists them all in `srcset`, so the browser downloads the smallest file that is sharp
+ * enough for the rendered size (`size` prop → `sizes` attribute) and screen density. The files are
+ * served as they are, with no per-request optimizer, and stay cached by the browser.
  *
- * Flow:
- *   1. Resource URL from Payload: `/media/image-123.jpg`
- *   2. getMediaUrl() adds base URL: `https://yourdomain.com/media/image-123.jpg`
- *   3. Next.js Image optimizes via remotePatterns: `/_next/image?url=...&w=1200&q=75`
- *
- * If your storage/plugin returns **external CDN URLs** (e.g. `https://cdn.example.com/...`),
- * choose ONE of the following:
- *   A) Allow the remote host in next.config.js:
- *      images: { remotePatterns: [{ protocol: 'https', hostname: 'cdn.example.com' }] }
- *   B) Provide a **custom loader** for CDN-specific transforms:
- *      const imageLoader: ImageLoader = ({ src, width, quality }) =>
- *        `https://cdn.example.com${src}?w=${width}&q=${quality ?? 75}`
- *      <Image loader={imageLoader} src="/media/hero.jpg" width={1200} height={600} alt="" />
- *   C) Skip optimization:
- *      <Image unoptimized src="https://cdn.example.com/hero.jpg" width={1200} height={600} alt="" />
- *
- * TL;DR: Template uses relative URLs + getMediaUrl() to construct full URLs, then relies on
- * remotePatterns for optimization. Only add `loader` if using external CDNs with custom transforms.
+ * `mediaSize` caps the largest width offered (e.g. `thumbnail` for a logo). A cropped size
+ * (`square`, `og`) is used on its own, because its aspect ratio differs from the original.
  */
+
+type SizeName = keyof NonNullable<Media['sizes']>
+type Candidate = { url: string; width: number; height: number }
+
+/** Sizes that keep the original's aspect ratio, so they can stand in for each other in srcset. */
+const responsiveWidths: Partial<Record<SizeName, number>> = {
+  thumbnail: 300,
+  small: 600,
+  medium: 900,
+  large: 1400,
+  xlarge: 1920,
+}
+
+const fillStyle: React.CSSProperties = {
+  position: 'absolute',
+  inset: 0,
+  width: '100%',
+  height: '100%',
+  color: 'transparent',
+}
+
+const toCandidate = (file?: {
+  url?: string | null
+  width?: number | null
+  height?: number | null
+}): Candidate | null =>
+  file?.url && file.width && file.height
+    ? { url: file.url, width: file.width, height: file.height }
+    : null
+
+const getCandidates = (resource: Media, mediaSize?: string): Candidate[] => {
+  const sizes = (resource.sizes ?? {}) as Record<string, Parameters<typeof toCandidate>[0]>
+
+  if (mediaSize && !(mediaSize in responsiveWidths)) {
+    const cropped = toCandidate(sizes[mediaSize])
+    if (cropped) return [cropped]
+  }
+
+  const maxWidth = (mediaSize && responsiveWidths[mediaSize as SizeName]) || Infinity
+  const all = [
+    ...Object.keys(responsiveWidths).map((name) => toCandidate(sizes[name])),
+    toCandidate(resource),
+  ].filter((candidate): candidate is Candidate => candidate !== null)
+
+  const unique = [...new Map(all.map((c) => [c.width, c])).values()].sort((a, b) => a.width - b.width)
+  const withinCap = unique.filter((c) => c.width <= maxWidth)
+
+  return withinCap.length ? withinCap : unique.slice(0, 1)
+}
 
 export const ImageMedia: React.FC<MediaProps> = (props) => {
   const {
@@ -45,62 +78,83 @@ export const ImageMedia: React.FC<MediaProps> = (props) => {
     priority,
     resource,
     size: sizeFromProps,
-    src: srcFromProps,
+    src: staticSrc,
     loading: loadingFromProps,
     mediaSize,
   } = props
 
-  let width: number | undefined
-  let height: number | undefined
-  let alt = altFromProps
-  let src: StaticImageData | string = srcFromProps || ''
-
-  if (!src && resource && typeof resource === 'object') {
-    const { alt: altFromResource, height: fullHeight, url, width: fullWidth, sizes: resourceSizes } = resource
-
-    width = fullWidth!
-    height = fullHeight!
-    alt = altFromResource || ''
-
-    let imageURL = url
-
-    if (mediaSize && resourceSizes && (resourceSizes as any)[mediaSize]) {
-      const size = (resourceSizes as any)[mediaSize]
-      if (size.url) {
-        imageURL = size.url
-        width = size.width || width
-        height = size.height || height
-      }
-    }
-
-    const cacheTag = resource.updatedAt
-
-    src = getMediaUrl(imageURL, cacheTag)
-  }
-
-  if (!src) {
-    return null
-  }
-
-  const loading = loadingFromProps || (!priority ? 'lazy' : undefined)
-
-  // The former fallback advertised widths larger than the rendered element,
-  // making mobile browsers request 3840px variants. Constrained layouts pass
-  // `size`; the safe default is the viewport width.
+  // Layouts that know their rendered width pass `size`; otherwise assume the full viewport.
   const sizes = sizeFromProps || '100vw'
+  const loading = loadingFromProps || (priority ? 'eager' : 'lazy')
+
+  // Images bundled with the site (static imports) still go through next/image.
+  if (staticSrc) {
+    return (
+      <picture className={cn(pictureClassName)}>
+        <NextImage
+          alt={altFromProps || ''}
+          className={cn(imgClassName)}
+          fill={fill}
+          loading={loading}
+          priority={priority}
+          sizes={sizes}
+          src={staticSrc}
+        />
+      </picture>
+    )
+  }
+
+  if (!resource || typeof resource !== 'object') return null
+
+  const alt = altFromProps || resource.alt || ''
+  const candidates = getCandidates(resource, mediaSize)
+
+  let src: string
+  let srcSet: string | undefined
+  let width = resource.width ?? undefined
+  let height = resource.height ?? undefined
+
+  if (candidates.length) {
+    const largest = candidates[candidates.length - 1]
+    src = getMediaUrl(largest.url, resource.updatedAt)
+    srcSet = candidates
+      .map((c) => `${getMediaUrl(c.url, resource.updatedAt)} ${c.width}w`)
+      .join(', ')
+    // A cropped size has its own aspect ratio.
+    if (candidates.length === 1 && largest.url !== resource.url) {
+      width = largest.width
+      height = largest.height
+    }
+  } else {
+    // SVG or a file without dimensions.
+    src = getMediaUrl(resource.url, resource.updatedAt)
+  }
+
+  if (!src) return null
+
+  if (priority) {
+    preload(src, {
+      as: 'image',
+      fetchPriority: 'high',
+      ...(srcSet ? { imageSrcSet: srcSet, imageSizes: sizes } : {}),
+    })
+  }
 
   return (
     <picture className={cn(pictureClassName)}>
-      <NextImage
-        alt={alt || ''}
+      {/* eslint-disable-next-line @next/next/no-img-element -- pre-sized variants, see above */}
+      <img
+        alt={alt}
         className={cn(imgClassName)}
-        fill={fill}
-        height={!fill ? (height || 1000) : undefined}
-        priority={priority}
+        decoding="async"
+        fetchPriority={priority ? 'high' : undefined}
+        height={fill ? undefined : height}
         loading={loading}
-        sizes={sizes}
+        sizes={srcSet ? sizes : undefined}
         src={src}
-        width={!fill ? (width || 1000) : undefined}
+        srcSet={srcSet}
+        style={fill ? fillStyle : undefined}
+        width={fill ? undefined : width}
       />
     </picture>
   )

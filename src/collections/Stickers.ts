@@ -1,13 +1,10 @@
 import type { CollectionConfig } from 'payload'
-import path from 'path'
-import { fileURLToPath } from 'url'
 
 import { adminGroups } from '@/admin/groups'
 import { anyone } from '../access/anyone'
 import { authenticated } from '../access/authenticated'
-
-const filename = fileURLToPath(import.meta.url)
-const dirname = path.dirname(filename)
+import { revalidateMedia, revalidateMediaDelete } from '../hooks/revalidateMedia'
+import { uploadCacheHeaders, uploadDir } from '../utilities/storageDir'
 
 /**
  * Telegram-style stickers: transparent PNG/WebP/GIF or looping WebM (video stickers).
@@ -26,6 +23,10 @@ export const Stickers: CollectionConfig = {
     defaultColumns: ['filename', 'name', 'pack', 'outline'],
     description:
       'Naklejki w stylu Telegrama, które można przykleić do bloków i hero. Najlepiej 512×512 z przezroczystym tłem (PNG/WebP) albo WebM z kanałem alfa.',
+  },
+  hooks: {
+    afterChange: [revalidateMedia],
+    afterDelete: [revalidateMediaDelete],
   },
   access: {
     create: authenticated,
@@ -62,7 +63,8 @@ export const Stickers: CollectionConfig = {
     },
   ],
   upload: {
-    staticDir: path.resolve(dirname, '../../public/stickers'),
+    staticDir: uploadDir('stickers'),
+    modifyResponseHeaders: uploadCacheHeaders,
     mimeTypes: ['image/png', 'image/webp', 'image/gif', 'video/webm'],
     adminThumbnail: ({ doc }) =>
       typeof doc?.mimeType === 'string' && doc.mimeType.startsWith('image/')

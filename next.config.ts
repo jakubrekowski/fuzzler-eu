@@ -27,9 +27,10 @@ const nextConfig: NextConfig = {
         pathname: '/api/media/file/**',
       },
     ],
-    formats: ['image/avif', 'image/webp'],
-    // Media URLs carry an `?updatedAt` cache-buster (see getMediaUrl), so an optimized
-    // variant never goes stale: keep it for 31 days instead of re-fetching from GCS.
+    // Payload media skip the optimizer (ImageMedia serves its pre-generated WebP sizes through
+    // srcset); it only handles static images. WebP only: AVIF encoding is several times slower
+    // and runs on the request path.
+    formats: ['image/webp'],
     minimumCacheTTL: 2678400,
     remotePatterns: [
       ...[NEXT_PUBLIC_SERVER_URL /* 'https://example.com' */].map((item) => {

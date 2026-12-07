@@ -28,6 +28,8 @@ COPY . .
 RUN bun run build
 # Self-contained migration runner for the Railway pre-deploy command (see .railway/railway.ts)
 RUN bun run build:migrate
+# Media file maintenance (src/scripts/media.ts)
+RUN bun run build:media
 
 # Production image. Next's standalone server is a Node.js server; running it
 # with Node also preserves Payload's dynamic dependency resolution.
@@ -35,12 +37,15 @@ FROM node:22-alpine AS runner
 WORKDIR /app
 
 ENV NODE_ENV=production
+# Uploaded files (Payload media and stickers). Railway mounts the service volume here.
+ENV STORAGE_DIR=/.data
 # Uncomment the following line in case you want to disable telemetry during runtime.
 # ENV NEXT_TELEMETRY_DISABLED 1
 
 RUN apk add --no-cache libc6-compat
 RUN addgroup --system --gid 1001 nodejs
 RUN adduser --system --uid 1001 nextjs
+RUN mkdir -p /.data && chown nextjs:nodejs /.data
 
 # Remove this line if you do not have this folder
 COPY --from=builder /app/public ./public
@@ -54,6 +59,7 @@ RUN chown nextjs:nodejs .next
 COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
 COPY --from=builder --chown=nextjs:nodejs /app/dist/migrate.cjs ./migrate.cjs
+COPY --from=builder --chown=nextjs:nodejs /app/dist/media.cjs ./media.cjs
 
 USER nextjs
 
@@ -64,4 +70,6 @@ ENV HOSTNAME="0.0.0.0"
 
 # server.js is created by next build from the standalone output
 # https://nextjs.org/docs/pages/api-reference/next-config-js/output
-CMD ["node", "server.js"]
+# media.cjs first copies upload files still missing from the volume out of the old GCS bucket
+# (a no-op without GCS_BUCKET). It never blocks the server from starting.
+CMD ["sh", "-c", "node media.cjs sync-gcs; exec node server.js"]

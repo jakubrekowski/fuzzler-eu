@@ -100,6 +100,17 @@ The site is fully localized in Polish (default) and English.
 - **Admin UI** is available in Polish and English (user preference), independent of the content locale.
 - **Enabled languages**: Ustawienia witryny → Języki chooses which languages visitors get (`getSiteLocales()` in `src/i18n/site.ts`). With one language the switcher is hidden and `hreflang` alternates are dropped, but URLs keep the locale prefix (`/pl/...`). URLs of a disabled language redirect to the main language's home page, and sitemaps list only enabled languages. Content can still be edited in every locale.
 
+## Media files
+
+Uploads are stored on disk in `STORAGE_DIR` (`.data/` locally, `/.data` in the Docker image, where the Railway volume `uploads` is mounted). Payload serves them from `/api/media/file/...` with a week of `Cache-Control`.
+
+Every image is stored as WebP: the original (capped at 2560px) and the sizes `thumbnail`, `small`, `medium`, `large`, `xlarge` and the crops `square` and `og` (JPEG, for link previews). `ImageMedia` puts all same-ratio sizes into `srcset`, so the browser downloads the smallest one that is sharp enough for the `size` prop (the `sizes` attribute). Pass an accurate `size` wherever an image is narrower than the viewport. Nothing goes through `/_next/image`.
+
+`bun run media <command>` (`node media.cjs <command>` in the production image):
+
+- `webp [--dry-run]` re-processes media that predate the WebP settings. Restart the server afterwards, because cached pages still point at the old files.
+- `sync-gcs` copies files missing from `STORAGE_DIR` out of the former Google Cloud Storage bucket (`GCS_*` variables). The container runs it before `server.js`; without `GCS_BUCKET` it does nothing.
+
 ## Access control
 
 Basic access control is setup to limit access to various content based based on publishing status.

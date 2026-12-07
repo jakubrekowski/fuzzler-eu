@@ -7,6 +7,7 @@
   "scripts": {
     "build": "cross-env NODE_OPTIONS=--no-deprecation next build",
     "build:migrate": "bun build src/scripts/migrate.ts --target=node --format=cjs --outfile=dist/migrate.cjs -e sharp -e pg-native -e @opentelemetry/api -e drizzle-kit -e 'drizzle-kit/*'",
+    "build:media": "bun build src/scripts/media.ts --target=node --format=cjs --outfile=dist/media.cjs -e sharp -e pg-native -e @opentelemetry/api -e drizzle-kit -e 'drizzle-kit/*'",
     "postbuild": "next-sitemap --config next-sitemap.config.cjs",
     "dev": "cross-env NODE_OPTIONS=--no-deprecation next dev",
     "dev:prod": "cross-env NODE_OPTIONS=--no-deprecation rm -rf .next && bun build && bun start",
@@ -22,9 +23,11 @@
     "start": "cross-env NODE_OPTIONS=--no-deprecation next start",
     "test": "bun run test:int && bun run test:e2e",
     "test:e2e": "cross-env NODE_OPTIONS=\"--no-deprecation --import=tsx/esm\" playwright test --config=playwright.config.ts",
-    "test:int": "cross-env NODE_OPTIONS=--no-deprecation vitest run --config ./vitest.config.mts"
+    "test:int": "cross-env NODE_OPTIONS=--no-deprecation vitest run --config ./vitest.config.mts",
+    "media": "bun run build:media && node --no-deprecation --env-file-if-exists=.env --env-file-if-exists=.env.local dist/media.cjs"
   },
   "dependencies": {
+    "@google-cloud/storage": "7.19.0",
     "@payloadcms/admin-bar": "3.94.2",
     "@payloadcms/db-postgres": "3.94.2",
     "@payloadcms/live-preview-react": "3.94.2",
@@ -35,7 +38,6 @@
     "@payloadcms/plugin-search": "3.94.2",
     "@payloadcms/plugin-seo": "3.94.2",
     "@payloadcms/richtext-lexical": "3.94.2",
-    "@payloadcms/storage-gcs": "3.94.2",
     "@payloadcms/ui": "3.94.2",
     "@radix-ui/react-checkbox": "^1.0.4",
     "@radix-ui/react-label": "^2.0.2",
