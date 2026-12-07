@@ -505,7 +505,7 @@ const contactPage = ({ form }: { form: number }): PageData => ({
         {
           size: 'full',
           richText: richText(
-            heading('h1', 'Napisz do nas'),
+            heading('h2', 'Napisz do nas'),
             paragraph('Pytania, pomysły na panel, współpraca albo po prostu „hej”. Odpisujemy zwykle w ciągu kilku dni.'),
           ),
         },
