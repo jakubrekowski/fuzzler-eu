@@ -6,6 +6,7 @@ import { Textarea as TextAreaComponent } from '@/components/ui/textarea'
 import React from 'react'
 
 import { Error } from '../Error'
+import { RequiredHint } from '../RequiredMark'
 import { Width } from '../Width'
 
 export const Textarea: React.FC<
@@ -22,7 +23,7 @@ export const Textarea: React.FC<
 
         {required && (
           <span className="required">
-            * <span className="sr-only">(required)</span>
+            * <RequiredHint />
           </span>
         )}
       </Label>

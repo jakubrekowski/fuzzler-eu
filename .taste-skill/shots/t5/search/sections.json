@@ -1,0 +1,68 @@
+{
+ "url": "http://localhost:3100/search",
+ "views": {
+  "desktop": {
+   "width": 1440,
+   "height": 900,
+   "navH": 0,
+   "scrollHeight": 1260,
+   "screens": 1.4,
+   "sections": [
+    {
+     "n": 1,
+     "tag": "section",
+     "id": "",
+     "cls": "bg-brand-glow border-b border-white/10",
+     "top": 0,
+     "h": 386,
+     "hScreens": 0.43,
+     "offGrid": 386,
+     "tiles": [
+      {
+       "file": "desktop-sec-01-a.jpg",
+       "scrollY": 0
+      }
+     ]
+    },
+    {
+     "n": 2,
+     "tag": "div",
+     "id": "",
+     "cls": "py-16 pb-24",
+     "top": 386,
+     "h": 484,
+     "hScreens": 0.54,
+     "offGrid": 484,
+     "tiles": [
+      {
+       "file": "desktop-sec-02-a.jpg",
+       "scrollY": 360,
+       "cutTop": 26,
+       "height": 484
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "tag": "footer",
+     "id": "",
+     "cls": "bg-graphite-dark pt-12 pb-8 px-5 border-t border-white/[0.05",
+     "top": 870,
+     "h": 391,
+     "hScreens": 0.43,
+     "offGrid": 391,
+     "tiles": [
+      {
+       "file": "desktop-sec-03-a.jpg",
+       "scrollY": 334,
+       "cutTop": 536,
+       "height": 364
+      }
+     ]
+    }
+   ],
+   "consoleErrors": []
+  }
+ },
+ "at": "2026-12-05T22:28:51.411Z"
+}

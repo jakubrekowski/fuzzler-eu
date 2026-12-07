@@ -7,13 +7,31 @@ export function isHighlightedPart(part: string): boolean {
   return part.startsWith('[[') && part.endsWith(']]')
 }
 
+// Decorative glyphs editors tend to type into CMS fields: arrows, stars, sparkles, ticks, bullets.
+const DECORATIVE_GLYPHS = /[★☆✦✧✩✪✫✬✭✮✯✰✓✔✗✘→←↑↓↗↘↙↖⇢⇒⟶⟵➜➔➝➞➤▸▶►◂◀◆◇•]/gu
+// Emoji (but keep ©, ®, ™ which are also "pictographic").
+const EMOJI = /(?![©®™])\p{Extended_Pictographic}\uFE0F?/gu
+
+/**
+ * The site renders CMS text without decorations: no leading "// " code-comment labels,
+ * no unicode arrows/stars/bullets and no emoji. Structure comes from typography instead.
+ */
+export function stripDecorations(text: string): string {
+  return text
+    .replace(/^\s*\/\/\s*/, '')
+    .replace(DECORATIVE_GLYPHS, '')
+    .replace(EMOJI, '')
+    .replace(/\s{2,}/g, ' ')
+    .trim()
+}
+
 export function parseHighlightedText(
   text: string,
   highlightClassName = 'text-orange',
 ): React.ReactNode[] {
   if (!text) return []
 
-  const parts = text.split(HIGHLIGHT_REGEX)
+  const parts = stripDecorations(text).split(HIGHLIGHT_REGEX)
 
   return parts.map((part, i) => {
     if (isHighlightedPart(part)) {

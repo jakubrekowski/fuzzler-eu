@@ -11,6 +11,7 @@ next-env.d.ts
 
 # Payload default media upload directory
 public/media/
+public/stickers/
 
 public/robots.txt
 public/sitemap*.xml
@@ -26,3 +27,5 @@ node_modules/
 /reference/
 
 *.log
+# bundled migration runner
+/dist

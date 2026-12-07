@@ -88,6 +88,18 @@ See the [Globals](https://payloadcms.com/docs/configuration/globals) docs for de
 
   Same as above but for the footer of your site.
 
+## Languages (pl, en)
+
+The site is fully localized in Polish (default) and English.
+
+- **URLs**: every public route lives under a locale prefix — `/pl/...` and `/en/...`. `/` redirects to the visitor's language (`NEXT_LOCALE` cookie → `Accept-Language` → Polish); old unprefixed URLs redirect permanently to `/pl/...` (`src/proxy.ts`). Route segments can be spelled per language (`/en/posts/archive/…` is served by the `archiwum` folder, see `localizedSegments` in `src/i18n/paths.ts`).
+- **Content**: Payload `localization` with `fallback: true`. Pages localize `title`, `slug`, `hero`, `layout` and `meta` as a whole, so each language has its own blocks; posts localize their texts and SEO, while categories, season, authors and dates are shared. Header/footer navigation, media alt/captions, category and season names, forms and the search index are localized too.
+- **Copying layouts**: in the admin, open a document → "⋯" menu → **Copy to locale** to copy the Polish version (blocks, hero, SEO) into English (or back), then translate it.
+- **Untranslated content** falls back to Polish. A page/post without an English slug is served at `/en/<polish-slug>`; once it has its own slug, the other spelling redirects to it. The language switcher and `hreflang` tags always point at the right URL.
+- **UI strings** hard-coded in components live in `src/i18n/dictionaries` (`pl.ts`/`pl.ui.ts` with typed `en.ts`/`en.ui.ts` mirrors). Server components read the locale with `getRequestLocale()`, client components with `useLocale()` / `useDictionary()`; build links with `routes.*` / `docPath` from `src/i18n/paths.ts`.
+- **Admin UI** is available in Polish and English (user preference), independent of the content locale.
+- **Enabled languages**: Ustawienia witryny → Języki chooses which languages visitors get (`getSiteLocales()` in `src/i18n/site.ts`). With one language the switcher is hidden and `hreflang` alternates are dropped, but URLs keep the locale prefix (`/pl/...`). URLs of a disabled language redirect to the main language's home page, and sitemaps list only enabled languages. Content can still be edited in every locale.
+
 ## Access control
 
 Basic access control is setup to limit access to various content based based on publishing status.
@@ -188,9 +200,7 @@ Note that often times when making big schema changes you can run the risk of los
 
 #### Local development
 
-Ideally we recommend running a local copy of your database so that schema updates are as fast as possible. By default the Postgres adapter has `push: true` for development environments. This will let you add, modify and remove fields and collections without needing to run any data migrations.
-
-If your database is pointed to production you will want to set `push: false` otherwise you will risk losing data or having your migrations out of sync.
+In this project dev schema push is **off** (`push: false` in `src/payload.config.ts`), because push drops columns whose data moved elsewhere (it wiped content when localization was enabled). After pulling schema changes run `bun payload migrate` before `bun dev`. On a throwaway local database you can opt back in with `PAYLOAD_DEV_PUSH=true`. Never run `bun dev` against the production database.
 
 #### Migrations
 
@@ -204,13 +214,13 @@ bun payload migrate:create
 
 This creates the migration files you will need to push alongside with your new configuration.
 
-On the server after building and before running `bun start` you will want to run your migrations
+Locally, run pending migrations with `bun payload migrate`.
 
-```bash
-bun payload migrate
-```
+On Railway, migrations run automatically as the pre-deploy command (`node migrate.cjs`, configured in `.railway/railway.ts`). The production image only contains Next's standalone server, so the Dockerfile bundles `src/scripts/migrate.ts` (with the config and migration list) into `migrate.cjs`. A failed migration fails the deploy and the previous deployment keeps serving. The runner refuses to migrate a database that was synced with dev push (`payload_migrations` row with batch `-1`). Railway settings are managed in `.railway/railway.ts`: review changes with `railway config plan`, apply with `railway config apply`.
 
-This command will check for any migrations that have not yet been run and try to run them and it will keep a record of migrations that have been run in the database.
+#### Seed
+
+`bun run seed` (or the Seed button in the admin) replaces pages, posts, media, categories, forms and globals with a snapshot of the published content of https://fuzzler.social (`src/endpoints/seed/fuzzler-social/data.json`, Polish locale, production IDs kept, media downloaded from the site). Refresh the snapshot with `bun run seed:snapshot`. The original template demo content is still available as `seedDemo`.
 
 ### Docker
 

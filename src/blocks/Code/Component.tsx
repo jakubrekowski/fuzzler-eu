@@ -1,6 +1,7 @@
 import React from 'react'
 
-import { Code } from './Component.client'
+// Code-split client part (see blocks/lazyClientBlocks).
+import { Code } from '@/blocks/lazyClientBlocks'
 
 export type CodeBlockProps = {
   code: string

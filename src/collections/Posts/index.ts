@@ -19,7 +19,9 @@ import { Banner } from '../../blocks/Banner/config'
 import { Code } from '../../blocks/Code/config'
 import { MediaBlock } from '../../blocks/MediaBlock/config'
 import { Gallery } from '../../blocks/Gallery/config'
+import { postJsonLdTab } from '@/fields/jsonLd'
 import { generatePreviewPath } from '../../utilities/generatePreviewPath'
+import { assignSeasonByDate } from './hooks/assignSeasonByDate'
 import { populateAuthors } from './hooks/populateAuthors'
 import { revalidateDelete, revalidatePost } from './hooks/revalidatePost'
 
@@ -47,6 +49,7 @@ export const Posts: CollectionConfig<'posts'> = {
     title: true,
     slug: true,
     categories: true,
+    season: true,
     description: true,
     lead: true,
     meta: {
@@ -58,17 +61,21 @@ export const Posts: CollectionConfig<'posts'> = {
     group: adminGroups.content,
     defaultColumns: ['title', 'slug', 'updatedAt'],
     livePreview: {
-      url: ({ data, req }) =>
+      url: ({ data, req, locale }) =>
         generatePreviewPath({
           slug: data?.slug,
+          id: data?.id,
           collection: 'posts',
+          locale: locale?.code,
           req,
         }),
     },
-    preview: (data, { req }) =>
+    preview: (data, { req, locale }) =>
       generatePreviewPath({
         slug: data?.slug as string,
+        id: data?.id as number | undefined,
         collection: 'posts',
+        locale,
         req,
       }),
     useAsTitle: 'title',
@@ -78,6 +85,7 @@ export const Posts: CollectionConfig<'posts'> = {
       name: 'title',
       type: 'text',
       required: true,
+      localized: true,
     },
     {
       type: 'tabs',
@@ -92,6 +100,7 @@ export const Posts: CollectionConfig<'posts'> = {
             {
               name: 'creditNote',
               type: 'text',
+              localized: true,
               label: 'Podpis zdjęcia (hero)',
               admin: {
                 description:
@@ -101,6 +110,7 @@ export const Posts: CollectionConfig<'posts'> = {
             {
               name: 'description',
               type: 'textarea',
+              localized: true,
               label: 'Opis (karty)',
               admin: {
                 description: 'Krótki opis na karty i listy wpisów. Oddzielny od leadu i opisu SEO.',
@@ -109,6 +119,7 @@ export const Posts: CollectionConfig<'posts'> = {
             {
               name: 'lead',
               type: 'textarea',
+              localized: true,
               label: 'Lead (strona artykułu)',
               admin: {
                 description: 'Wstęp wyświetlany pod tytułem na stronie pojedynczego wpisu.',
@@ -117,6 +128,7 @@ export const Posts: CollectionConfig<'posts'> = {
             {
               name: 'content',
               type: 'richText',
+              localized: true,
               editor: lexicalEditor({
                 features: ({ rootFeatures }) => {
                   return [
@@ -165,12 +177,26 @@ export const Posts: CollectionConfig<'posts'> = {
               hasMany: true,
               relationTo: 'categories',
             },
+            {
+              name: 'season',
+              type: 'relationship',
+              label: 'Sezon',
+              relationTo: 'seasons',
+              admin: {
+                position: 'sidebar',
+                description: 'Puste = przypisze się samo po dacie publikacji.',
+              },
+              hooks: {
+                beforeChange: [assignSeasonByDate],
+              },
+            },
           ],
           label: 'Meta',
         },
         {
           name: 'meta',
           label: 'SEO',
+          localized: true,
           fields: [
             OverviewField({
               titlePath: 'meta.title',
@@ -201,6 +227,7 @@ export const Posts: CollectionConfig<'posts'> = {
             }),
           ],
         },
+        postJsonLdTab(),
       ],
     },
     {
@@ -256,7 +283,7 @@ export const Posts: CollectionConfig<'posts'> = {
         },
       ],
     },
-    slugField(),
+    slugField({ localized: true }),
   ],
   hooks: {
     afterChange: [revalidatePost],

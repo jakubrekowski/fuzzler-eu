@@ -14,6 +14,9 @@ import React from 'react'
 
 import type { Page, Post } from '@/payload-types'
 import { HighlightedText } from '@/components/HighlightedText'
+import { useLocale } from '@/i18n/client'
+import { docPath, localizePath } from '@/i18n/paths'
+import { isLocale } from '@/i18n/config'
 
 type CMSLinkType = {
   appearance?: 'inline' | ButtonProps['variant']
@@ -46,13 +49,12 @@ export const CMSLink: React.FC<CMSLinkType> = (props) => {
   } = props
 
   const pathname = usePathname()
+  const locale = useLocale()
 
   const href =
     type === 'reference' && typeof reference?.value === 'object' && reference.value.slug
-      ? `${reference?.relationTo !== 'pages' ? `/${reference?.relationTo}` : ''}/${
-          reference.value.slug
-        }`
-      : url
+      ? docPath(locale, reference.relationTo, reference.value.slug)
+      : localizeCustomUrl(url, locale)
 
   if (!href && appearance !== 'disabled') return null
 
@@ -127,4 +129,17 @@ export const CMSLink: React.FC<CMSLinkType> = (props) => {
       </Link>
     </Button>
   )
+}
+
+/**
+ * Custom URLs typed by editors as site-relative paths (`/posts`, `/#program`) get the current
+ * locale prefix. Absolute URLs, anchors (`#id`), mailto/tel and already-prefixed paths stay.
+ */
+const localizeCustomUrl = (url: string | null | undefined, locale: ReturnType<typeof useLocale>) => {
+  if (!url || !url.startsWith('/') || url.startsWith('//')) return url
+  const firstSegment = url.split(/[/?#]/)[1]
+  if (isLocale(firstSegment) || firstSegment === 'api' || firstSegment === 'admin') return url
+  if (/\.[a-z0-9]+($|[?#])/i.test(url)) return url // files (/media/x.pdf, /favicon.ico)
+  const [path, rest = ''] = url.split(/(?=[?#])/, 2)
+  return `${localizePath(locale, path || '/')}${rest}`
 }

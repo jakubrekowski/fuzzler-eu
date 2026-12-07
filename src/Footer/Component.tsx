@@ -5,9 +5,14 @@ import React from 'react'
 import { CMSLink } from '@/components/Link'
 import { Media } from '@/components/Media'
 import { HighlightedText } from '@/components/HighlightedText'
+import { FuzzlerWordmark } from '@/components/FuzzlerWordmark'
+import { routes } from '@/i18n/paths'
+import { getRequestLocale, getServerDictionary } from '@/i18n/server'
 
 export async function Footer() {
-  const footerData = await getCachedGlobal('footer', 1)()
+  const locale = getRequestLocale()
+  const t = getServerDictionary().footer
+  const footerData = await getCachedGlobal('footer', 1, locale)()
 
   const {
     logoType,
@@ -21,15 +26,16 @@ export async function Footer() {
     creditNote,
   } = footerData
   const displayLogoText = logoText || 'Fuzzler'
+  const useWideLogo = displayLogoText.trim().toLowerCase() === 'fuzzler'
 
   return (
-    <footer className="bg-graphite-dark pt-12 pb-8 px-5 border-t border-white/[0.05] sm:px-7 md:pt-16 md:pb-10 lg:pt-20">
+    <footer className="bg-graphite-dark pt-12 pb-8 px-5 border-t border-veil/[0.05] sm:px-7 md:pt-16 md:pb-10 lg:pt-20">
       <div className="container">
         {/* Top grid */}
-        <div className="grid grid-cols-1 gap-8 pb-8 border-b border-white/[0.08] sm:gap-10 lg:grid-cols-[minmax(0,2fr)_1fr_1fr_1fr] lg:gap-12 lg:pb-12">
+        <div className="grid grid-cols-1 gap-8 pb-8 border-b border-veil/[0.08] sm:gap-10 lg:grid-cols-[minmax(0,2fr)_1fr_1fr_1fr] lg:gap-12 lg:pb-12">
           {/* Brand column */}
           <div className="flex flex-col gap-5">
-            <Link href="/" className="flex items-center gap-3.5 group">
+            <Link href={routes.home(locale)} className="flex items-center gap-3.5 group">
               {logoType === 'media' && logoMedia ? (
                 <Media
                   resource={logoMedia}
@@ -38,12 +44,18 @@ export async function Footer() {
                   htmlElement={null}
                   imgClassName="h-10 w-auto object-contain"
                 />
+              ) : useWideLogo ? (
+                <FuzzlerWordmark className="h-11 w-auto text-cream" />
               ) : (
                 <>
                   <span className="flex h-[38px] w-[38px] items-center justify-center overflow-hidden rounded-[10px] bg-orange flex-shrink-0">
                     <img
                       src="/assets/bun_color.svg"
-                      alt="Fuzzler Mark"
+                      alt=""
+                      width={34}
+                      height={34}
+                      loading="lazy"
+                      decoding="async"
                       className="h-[90%] w-[90%] object-contain"
                     />
                   </span>
@@ -92,7 +104,7 @@ export async function Footer() {
           </span>
 
           {/* Socials */}
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1">
             {socialLinks
               ?.filter((social) => social.icon)
               .map((social, i) => {
@@ -104,15 +116,19 @@ export async function Footer() {
                     href={social.link.url || '#'}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group relative h-[38px] w-[38px] flex items-center justify-center rounded-[10px] bg-graphite border border-white/[0.1] text-cream hover:bg-orange hover:text-graphite-dark hover:border-orange transition-all duration-300"
+                    aria-label={social.label}
+                    className="flex size-11 items-center justify-center opacity-70 transition-opacity duration-150 hover:opacity-100"
                   >
-                    <span className="relative z-10">
-                      <img
-                        src={`https://cdn.simpleicons.org/${iconName}/white`}
-                        alt={social.label}
-                        className="h-4 w-4 object-contain transition-all duration-300 group-hover:brightness-0"
-                      />
-                    </span>
+                    {/* Inline brand mark — no rounded icon box */}
+                    <img
+                      src={`https://cdn.simpleicons.org/${iconName}/fdf9f3`}
+                      alt=""
+                      width={20}
+                      height={20}
+                      loading="lazy"
+                      decoding="async"
+                      className="size-5 object-contain"
+                    />
                   </Link>
                 )
               })}
@@ -128,7 +144,7 @@ export async function Footer() {
                 rel="noopener noreferrer"
                 className="hover:text-orange transition-colors"
               >
-                Crafted by <span className="text-orange">ReqLynx Digitalworks</span>
+                {t.craftedBy} <span className="text-orange">ReqLynx Digitalworks</span>
               </a>
             )}
           </div>

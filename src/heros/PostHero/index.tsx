@@ -1,4 +1,3 @@
-import { formatDateTime } from 'src/utilities/formatDateTime'
 import React from 'react'
 
 import type { Post } from '@/payload-types'
@@ -7,22 +6,24 @@ import { Media } from '@/components/Media'
 import { formatAuthors } from '@/utilities/formatAuthors'
 import { Badge } from '@/components/ui/badge'
 import { HighlightedText } from '@/components/HighlightedText'
+import { ThemeDecor } from '@/themes/decor'
+import { formatDate } from '@/i18n/format'
+import { getRequestLocale, getServerDictionary } from '@/i18n/server'
 
 export const PostHero: React.FC<{
   post: Post
 }> = ({ post }) => {
   const { categories, heroImage, populatedAuthors, publishedAt, title } = post
 
+  const locale = getRequestLocale()
+  const t = getServerDictionary().postHero
+
   const hasAuthors =
-    populatedAuthors && populatedAuthors.length > 0 && formatAuthors(populatedAuthors) !== ''
+    populatedAuthors && populatedAuthors.length > 0 && formatAuthors(populatedAuthors, locale) !== ''
 
   return (
-    <div className="relative bg-graphite-dark font-rajdhani text-cream overflow-hidden py-24 lg:py-32 border-b border-white/10">
-      {/* Background Gradients */}
-      <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute top-0 left-[-10%] w-[50%] h-[50%] bg-indigo/10 blur-[120px] rounded-full" />
-        <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-orange/5 blur-[100px] rounded-full" />
-      </div>
+    <div className="isolate relative bg-brand-glow font-rajdhani text-cream overflow-hidden py-24 lg:py-32 border-b border-veil/10">
+        <ThemeDecor slot="hero" />
 
       <div className="container z-10 relative lg:grid lg:grid-cols-[1.2fr_1fr] gap-16 items-center">
         <div>
@@ -31,7 +32,7 @@ export const PostHero: React.FC<{
               if (typeof category === 'object' && category !== null) {
                 return (
                   <Badge key={index} variant="outline" className="text-orange border-orange/30">
-                    <HighlightedText>{category.title || 'Untitled category'}</HighlightedText>
+                    <HighlightedText>{category.title || t.untitledCategory}</HighlightedText>
                   </Badge>
                 )
               }
@@ -43,18 +44,18 @@ export const PostHero: React.FC<{
             <HighlightedText>{title}</HighlightedText>
           </h1>
 
-          <div className="flex flex-wrap gap-8 text-cream-dim text-sm uppercase tracking-widest font-semibold border-t border-white/5 pt-8">
+          <div className="flex flex-wrap gap-8 text-cream-dim text-sm uppercase tracking-widest font-semibold border-t border-veil/5 pt-8">
             {hasAuthors && (
               <div className="flex flex-col gap-1.5">
-                <span className="text-[10px] text-orange opacity-80">Written by</span>
-                <span className="text-cream">{formatAuthors(populatedAuthors)}</span>
+                <span className="text-[10px] text-orange opacity-80">{t.writtenBy}</span>
+                <span className="text-cream">{formatAuthors(populatedAuthors, locale)}</span>
               </div>
             )}
             {publishedAt && (
               <div className="flex flex-col gap-1.5">
-                <span className="text-[10px] text-orange opacity-80">Published</span>
+                <span className="text-[10px] text-orange opacity-80">{t.published}</span>
                 <time dateTime={publishedAt} className="text-cream">
-                  {formatDateTime(publishedAt)}
+                  {formatDate(locale, publishedAt)}
                 </time>
               </div>
             )}
@@ -63,7 +64,7 @@ export const PostHero: React.FC<{
 
         {heroImage && typeof heroImage !== 'string' && (
           <div className="relative">
-            <div className="relative z-10 rounded-[28px] overflow-hidden border border-white/10 shadow-2xl aspect-[4/3]">
+            <div className="relative z-10 rounded-2xl overflow-hidden aspect-[4/3]">
               <Media
                 fill
                 imgClassName="object-cover"
@@ -74,7 +75,6 @@ export const PostHero: React.FC<{
               <div className="absolute inset-0 bg-gradient-to-t from-graphite-dark/60 via-transparent to-transparent pointer-events-none" />
             </div>
             {/* Glass decoration */}
-            <div className="absolute -inset-4 bg-white/5 blur-2xl rounded-full -z-10" />
           </div>
         )}
       </div>

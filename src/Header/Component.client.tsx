@@ -10,6 +10,9 @@ import type { Header } from '@/payload-types'
 import { HeaderNav } from './Nav'
 import { HeaderMobileMenu } from './Nav/MobileMenu'
 import { Media } from '@/components/Media'
+import { FuzzlerWordmark } from '@/components/FuzzlerWordmark'
+import { useLocale } from '@/i18n/client'
+import { routes } from '@/i18n/paths'
 
 interface HeaderClientProps {
   data: Header
@@ -21,12 +24,14 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({ data }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const { headerTheme, setHeaderTheme } = useHeaderTheme()
   const pathname = usePathname()
+  const locale = useLocale()
 
   useEffect(() => {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 10)
     }
-    window.addEventListener('scroll', handleScroll)
+    handleScroll()
+    window.addEventListener('scroll', handleScroll, { passive: true })
     return () => window.removeEventListener('scroll', handleScroll)
   }, [])
 
@@ -55,21 +60,23 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({ data }) => {
 
   const { logoType, logoText, logoMedia } = data
   const displayLogoText = logoText || 'Fuzzler'
+  // Default brand: the wide FUZZLER logo. A custom logo text keeps the icon + text lockup.
+  const useWideLogo = displayLogoText.trim().toLowerCase() === 'fuzzler'
 
   return (
     <header
       className={cn(
-        'relative z-50 transition-all duration-500 w-full max-w-full overflow-x-hidden border-b',
+        'relative z-50 transition-[padding,background-color,border-color] duration-200 w-full max-w-full overflow-x-hidden border-b',
         isScrolled
-          ? 'py-3 bg-graphite-dark/80 backdrop-blur-xl border-white/10'
-          : 'py-4 md:py-6 bg-transparent border-transparent backdrop-blur-none',
-        mobileMenuOpen && 'bg-graphite-dark/95 backdrop-blur-xl border-white/10',
+          ? 'py-3 bg-graphite-dark border-veil/10'
+          : 'py-4 md:py-6 bg-transparent border-transparent',
+        mobileMenuOpen && 'bg-graphite-dark border-veil/10',
       )}
       {...(theme ? { 'data-theme': theme } : {})}
     >
       <div className="container flex min-w-0 max-w-full flex-col">
         <div className="flex min-w-0 w-full max-w-full items-center justify-between gap-3">
-          <Link href="/" className="flex min-w-0 flex-1 shrink items-center gap-2.5 sm:gap-3.5">
+          <Link href={routes.home(locale)} className="flex min-w-0 flex-1 shrink items-center gap-2.5 sm:gap-3.5">
             {logoType === 'media' && logoMedia ? (
               <span className="block min-w-0 max-w-[min(8.5rem,42vw)] sm:max-w-[min(10rem,48vw)] overflow-hidden">
                 <Media
@@ -82,12 +89,17 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({ data }) => {
                   imgClassName="h-7 max-h-8 w-auto max-w-full object-contain object-left sm:h-8 sm:max-h-9 md:h-9 md:max-h-10"
                 />
               </span>
+            ) : useWideLogo ? (
+              <FuzzlerWordmark className="h-7 w-auto text-cream sm:h-8 md:h-9" />
             ) : (
               <>
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-[9px] bg-orange sm:h-9 sm:w-9 sm:rounded-[10px]">
                   <img
                     src="/assets/bun_color.svg"
-                    alt="Fuzzler"
+                    alt=""
+                    width={32}
+                    height={32}
+                    fetchPriority="high"
                     className="h-[88%] w-[88%] object-contain"
                   />
                 </span>

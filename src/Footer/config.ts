@@ -25,6 +25,7 @@ export const Footer: GlobalConfig = {
     {
       name: 'logoText',
       type: 'text',
+      localized: true,
       admin: {
         condition: (_, { logoType } = {}) => logoType === 'text',
       },
@@ -40,6 +41,7 @@ export const Footer: GlobalConfig = {
     {
       name: 'logoSubtext',
       type: 'text',
+      localized: true,
       admin: {
         description: 'Small text next to the mark (e.g. FUZZLER EDYCJA 2026)',
       },
@@ -47,10 +49,12 @@ export const Footer: GlobalConfig = {
     {
       name: 'description',
       type: 'textarea',
+      localized: true,
     },
     {
       name: 'columns',
       type: 'array',
+      localized: true,
       fields: [
         {
           name: 'label',
@@ -83,6 +87,7 @@ export const Footer: GlobalConfig = {
           name: 'label',
           type: 'text',
           required: true,
+          localized: true,
         },
         {
           name: 'icon',
@@ -99,10 +104,12 @@ export const Footer: GlobalConfig = {
     {
       name: 'copyright',
       type: 'text',
+      localized: true,
     },
     {
       name: 'creditNote',
       type: 'text',
+      localized: true,
     },
   ],
   hooks: {

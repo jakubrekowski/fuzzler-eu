@@ -1,3 +1,5 @@
+'use client'
+
 import type { ButtonProps } from '@/components/ui/button'
 
 import { buttonVariants } from '@/components/ui/button'
@@ -5,9 +7,11 @@ import { cn } from '@/utilities/ui'
 import { ChevronLeft, ChevronRight, MoreHorizontal } from 'lucide-react'
 import * as React from 'react'
 
+import { useDictionary } from '@/i18n/client'
+
 const Pagination = ({ className, ...props }: React.ComponentProps<'nav'>) => (
   <nav
-    aria-label="pagination"
+    aria-label={useDictionary().pagination.label}
     className={cn('mx-auto flex w-full justify-center', className)}
     role="navigation"
     {...props}
@@ -46,29 +50,35 @@ const PaginationLink = ({ className, isActive, size = 'icon', ...props }: Pagina
 const PaginationPrevious = ({
   className,
   ...props
-}: React.ComponentProps<typeof PaginationLink>) => (
-  <PaginationLink
-    aria-label="Go to previous page"
-    className={cn('gap-1 pl-2.5', className)}
-    size="default"
-    {...props}
-  >
-    <ChevronLeft className="h-4 w-4" />
-    <span>Previous</span>
-  </PaginationLink>
-)
+}: React.ComponentProps<typeof PaginationLink>) => {
+  const t = useDictionary().pagination
+  return (
+    <PaginationLink
+      aria-label={t.previousPage}
+      className={cn('gap-1 pl-2.5', className)}
+      size="default"
+      {...props}
+    >
+      <ChevronLeft className="h-4 w-4" />
+      <span>{t.previous}</span>
+    </PaginationLink>
+  )
+}
 
-const PaginationNext = ({ className, ...props }: React.ComponentProps<typeof PaginationLink>) => (
-  <PaginationLink
-    aria-label="Go to next page"
-    className={cn('gap-1 pr-2.5', className)}
-    size="default"
-    {...props}
-  >
-    <span>Next</span>
-    <ChevronRight className="h-4 w-4" />
-  </PaginationLink>
-)
+const PaginationNext = ({ className, ...props }: React.ComponentProps<typeof PaginationLink>) => {
+  const t = useDictionary().pagination
+  return (
+    <PaginationLink
+      aria-label={t.nextPage}
+      className={cn('gap-1 pr-2.5', className)}
+      size="default"
+      {...props}
+    >
+      <span>{t.next}</span>
+      <ChevronRight className="h-4 w-4" />
+    </PaginationLink>
+  )
+}
 
 const PaginationEllipsis = ({ className, ...props }: React.ComponentProps<'span'>) => (
   <span
@@ -77,7 +87,7 @@ const PaginationEllipsis = ({ className, ...props }: React.ComponentProps<'span'
     {...props}
   >
     <MoreHorizontal className="h-4 w-4" />
-    <span className="sr-only">More pages</span>
+    <span className="sr-only">{useDictionary().pagination.morePages}</span>
   </span>
 )
 

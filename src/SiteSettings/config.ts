@@ -1,7 +1,9 @@
 import type { GlobalConfig } from 'payload'
 
 import { adminGroups } from '@/admin/groups'
-import { link } from '@/fields/link'
+import { siteJsonLdTab } from '@/fields/jsonLd'
+import { localeLabels, locales } from '@/i18n/config'
+import { defaultSiteTheme, siteThemeOptions } from '@/themes/registry'
 import { revalidateSiteSettings } from './hooks/revalidateSiteSettings'
 
 export const SiteSettings: GlobalConfig = {
@@ -17,6 +19,41 @@ export const SiteSettings: GlobalConfig = {
     {
       type: 'tabs',
       tabs: [
+        {
+          label: 'Wygląd',
+          fields: [
+            {
+              name: 'theme',
+              type: 'select',
+              label: 'Motyw strony',
+              required: true,
+              defaultValue: defaultSiteTheme,
+              options: siteThemeOptions,
+              admin: {
+                description:
+                  'Motyw dla wszystkich odwiedzających. Jeśli motyw ma wariant jasny i ciemny, odwiedzający mogą go przełączyć (domyślnie zgodnie z ustawieniem systemu).',
+              },
+            },
+          ],
+        },
+        {
+          label: 'Języki',
+          fields: [
+            {
+              name: 'siteLanguages',
+              type: 'select',
+              label: 'Języki strony',
+              hasMany: true,
+              required: true,
+              defaultValue: [...locales],
+              options: locales.map((code) => ({ label: localeLabels[code], value: code })),
+              admin: {
+                description:
+                  'Języki dostępne dla odwiedzających. Przy jednym języku przełącznik języka jest ukryty, a adresy zachowują prefiks (np. /pl/...). Adresy wyłączonego języka przekierowują na stronę główną. Treści nadal można edytować we wszystkich językach.',
+              },
+            },
+          ],
+        },
         {
           label: 'Open Graph',
           fields: [
@@ -47,47 +84,7 @@ export const SiteSettings: GlobalConfig = {
             },
           ],
         },
-        {
-          label: 'Posts',
-          fields: [
-            {
-              name: 'postSidebarCta',
-              type: 'group',
-              label: 'Karta CTA w poście',
-              admin: {
-                description:
-                  'Pomarańczowa karta w prawym panelu artykułu (np. „Zapisz się” na FuzzNews).',
-              },
-              fields: [
-                {
-                  name: 'enabled',
-                  type: 'checkbox',
-                  label: 'Pokaż kartę',
-                  defaultValue: true,
-                },
-                {
-                  name: 'eyebrow',
-                  type: 'text',
-                  label: 'Nagłówek (mono)',
-                  defaultValue: '// chcesz przyjechać?',
-                },
-                {
-                  name: 'description',
-                  type: 'textarea',
-                  label: 'Opis',
-                  defaultValue: 'Nie zwlekaj! Rejestracja trwa.',
-                },
-                link({
-                  overrides: {
-                    admin: {
-                      description: 'Docelowy adres przycisku (np. sekcja zapisu na stronie głównej).',
-                    },
-                  },
-                }),
-              ],
-            },
-          ],
-        },
+        siteJsonLdTab(),
       ],
     },
   ],

@@ -21,6 +21,8 @@ import { EventBanner } from '../../blocks/EventBanner/config'
 import { CrewList } from '../../blocks/CrewList/config'
 import { RecommendedOrganizations } from '../../blocks/RecommendedOrganizations/config'
 import { Gallery } from '../../blocks/Gallery/config'
+import { withStickers } from '@/fields/stickers'
+import { pageJsonLdTab } from '@/fields/jsonLd'
 import { withAdminPreview } from '../../blocks/adminPreview'
 import { hero } from '@/heros/config'
 import { slugField } from 'payload'
@@ -55,17 +57,21 @@ export const Pages: CollectionConfig<'pages'> = {
     group: adminGroups.content,
     defaultColumns: ['title', 'slug', 'updatedAt'],
     livePreview: {
-      url: ({ data, req }) =>
+      url: ({ data, req, locale }) =>
         generatePreviewPath({
           slug: data?.slug,
+          id: data?.id,
           collection: 'pages',
+          locale: locale?.code,
           req,
         }),
     },
-    preview: (data, { req }) =>
+    preview: (data, { req, locale }) =>
       generatePreviewPath({
         slug: data?.slug as string,
+        id: data?.id as number | undefined,
         collection: 'pages',
+        locale,
         req,
       }),
     useAsTitle: 'title',
@@ -75,6 +81,7 @@ export const Pages: CollectionConfig<'pages'> = {
       name: 'title',
       type: 'text',
       required: true,
+      localized: true,
     },
     {
       type: 'tabs',
@@ -88,6 +95,7 @@ export const Pages: CollectionConfig<'pages'> = {
             {
               name: 'layout',
               type: 'blocks',
+              localized: true,
               blocks: [
                 CallToAction,
                 EventBanner,
@@ -107,7 +115,7 @@ export const Pages: CollectionConfig<'pages'> = {
                 FAQ,
                 SocialBlock,
                 PostsArchiveBlock,
-              ].map(withAdminPreview),
+              ].map((block) => withStickers(withAdminPreview(block))),
               required: true,
               admin: {
                 initCollapsed: true,
@@ -119,6 +127,7 @@ export const Pages: CollectionConfig<'pages'> = {
         {
           name: 'meta',
           label: 'SEO',
+          localized: true,
           fields: [
             OverviewField({
               titlePath: 'meta.title',
@@ -143,6 +152,7 @@ export const Pages: CollectionConfig<'pages'> = {
             }),
           ],
         },
+        pageJsonLdTab(),
       ],
     },
     {
@@ -152,7 +162,7 @@ export const Pages: CollectionConfig<'pages'> = {
         position: 'sidebar',
       },
     },
-    slugField(),
+    slugField({ localized: true }),
   ],
   hooks: {
     afterChange: [revalidatePage],

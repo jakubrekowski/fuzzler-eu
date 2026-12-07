@@ -69,8 +69,10 @@ export interface Config {
   collections: {
     pages: Page;
     posts: Post;
+    seasons: Season;
     categories: Category;
     media: Media;
+    stickers: Sticker;
     users: User;
     redirects: Redirect;
     forms: Form;
@@ -91,8 +93,10 @@ export interface Config {
   collectionsSelect: {
     pages: PagesSelect<false> | PagesSelect<true>;
     posts: PostsSelect<false> | PostsSelect<true>;
+    seasons: SeasonsSelect<false> | SeasonsSelect<true>;
     categories: CategoriesSelect<false> | CategoriesSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
+    stickers: StickersSelect<false> | StickersSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     redirects: RedirectsSelect<false> | RedirectsSelect<true>;
     forms: FormsSelect<false> | FormsSelect<true>;
@@ -108,7 +112,7 @@ export interface Config {
   db: {
     defaultIDType: number;
   };
-  fallbackLocale: null;
+  fallbackLocale: ('false' | 'none' | 'null') | false | null | ('pl' | 'en') | ('pl' | 'en')[];
   globals: {
     header: Header;
     footer: Footer;
@@ -119,7 +123,7 @@ export interface Config {
     footer: FooterSelect<false> | FooterSelect<true>;
     'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
   };
-  locale: null;
+  locale: 'pl' | 'en';
   widgets: {
     collections: CollectionsWidget;
   };
@@ -231,6 +235,18 @@ export interface Page {
         | null;
     };
     media?: (number | null) | Media;
+    /**
+     * Naklej sticker na tę sekcję. Rogi wchodzą do połowy na sąsiednią sekcję, krawędzie wystają z boku strony.
+     */
+    stickers?:
+      | {
+          sticker: number | Sticker;
+          position: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right' | 'left' | 'right';
+          size: 'sm' | 'md' | 'lg';
+          rotation?: number | null;
+          id?: string | null;
+        }[]
+      | null;
   };
   layout: (
     | CallToActionBlock
@@ -259,6 +275,77 @@ export interface Page {
      */
     image?: (number | null) | Media;
     description?: string | null;
+  };
+  jsonLd?: {
+    disabled?: boolean | null;
+    breadcrumbs?: boolean | null;
+    pageType?: ('WebPage' | 'AboutPage' | 'ContactPage' | 'CollectionPage' | 'ItemPage') | null;
+    /**
+     * Ustawienia witryny → Dane strukturalne decydują, na których stronach domyślnie pojawia się główne wydarzenie.
+     */
+    eventMode?: ('inherit' | 'site' | 'custom' | 'none') | null;
+    event?: {
+      type?: ('Event' | 'SocialEvent' | 'Festival' | 'ExhibitionEvent' | 'EducationEvent') | null;
+      /**
+       * Puste = tytuł strony.
+       */
+      name?: string | null;
+      /**
+       * Puste = opis SEO strony.
+       */
+      description?: string | null;
+      startDate?: string | null;
+      endDate?: string | null;
+      eventStatus?:
+        | ('EventScheduled' | 'EventPostponed' | 'EventRescheduled' | 'EventMovedOnline' | 'EventCancelled')
+        | null;
+      attendanceMode?: ('Offline' | 'Online' | 'Mixed') | null;
+      /**
+       * Puste = obraz SEO strony lub logo organizacji.
+       */
+      image?: (number | null) | Media;
+      location?: {
+        /**
+         * Np. Hotel Ameliówka.
+         */
+        name?: string | null;
+        streetAddress?: string | null;
+        postalCode?: string | null;
+        addressLocality?: string | null;
+        addressRegion?: string | null;
+        /**
+         * Dwuliterowy kod, np. PL.
+         */
+        addressCountry?: string | null;
+        /**
+         * Link do transmisji lub pokoju online.
+         */
+        url?: string | null;
+      };
+      offers?:
+        | {
+            name?: string | null;
+            price?: number | null;
+            priceCurrency?: string | null;
+            availability?: ('InStock' | 'LimitedAvailability' | 'PreOrder' | 'SoldOut') | null;
+            validFrom?: string | null;
+            url?: string | null;
+            id?: string | null;
+          }[]
+        | null;
+    };
+    /**
+     * Opcjonalnie. Obiekt, tablica obiektów albo { "@graph": [...] } — dopisywane do grafu strony. "@context" można pominąć. Do obiektów wygenerowanych automatycznie odwołuj się przez "@id" (np. "<adres strony>#webpage", "<adres witryny>/#organization").
+     */
+    custom?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
   };
   publishedAt?: string | null;
   /**
@@ -426,6 +513,10 @@ export interface Post {
   };
   relatedPosts?: (number | Post)[] | null;
   categories?: (number | Category)[] | null;
+  /**
+   * Puste = przypisze się samo po dacie publikacji.
+   */
+  season?: (number | null) | Season;
   meta?: {
     title?: string | null;
     /**
@@ -436,6 +527,23 @@ export interface Post {
      * Opis dla wyszukiwarek i podglądu linków (Open Graph).
      */
     description?: string | null;
+  };
+  jsonLd?: {
+    disabled?: boolean | null;
+    breadcrumbs?: boolean | null;
+    articleType?: ('BlogPosting' | 'NewsArticle' | 'Article') | null;
+    /**
+     * Opcjonalnie. Obiekt, tablica obiektów albo { "@graph": [...] } — dopisywane do grafu strony. "@context" można pominąć. Do obiektów wygenerowanych automatycznie odwołuj się przez "@id" (np. "<adres strony>#webpage", "<adres witryny>/#organization").
+     */
+    custom?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
   };
   publishedAt?: string | null;
   authors?: (number | User)[] | null;
@@ -483,6 +591,39 @@ export interface Category {
   createdAt: string;
 }
 /**
+ * Po zapisaniu sezonu wszystkie wpisy bez sezonu, opublikowane w jego zakresie dat, dostają tę etykietę.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "seasons".
+ */
+export interface Season {
+  id: number;
+  title: string;
+  /**
+   * Puste = od początku.
+   */
+  startDate?: string | null;
+  /**
+   * Puste = do dziś (sezon trwa).
+   */
+  endDate?: string | null;
+  /**
+   * Wpisy z sezonu znikają z listy wieści i trafiają do archiwum (/posts/archiwum/…). Artykuły nadal działają pod swoimi adresami.
+   */
+  archived?: boolean | null;
+  /**
+   * Jednorazowo: przy zapisie przypisz ten sezon także wpisom z zakresu, które mają już inny sezon.
+   */
+  relabel?: boolean | null;
+  /**
+   * When enabled, the slug will auto-generate from the title field on save and autosave.
+   */
+  generateSlug?: boolean | null;
+  slug: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users".
  */
@@ -496,6 +637,7 @@ export interface User {
   resetPasswordExpiration?: string | null;
   salt?: string | null;
   hash?: string | null;
+  resetPasswordRequestedAt?: string | null;
   loginAttempts?: number | null;
   lockUntil?: string | null;
   sessions?:
@@ -507,6 +649,38 @@ export interface User {
     | null;
   password?: string | null;
   collection: 'users';
+}
+/**
+ * Naklejki w stylu Telegrama, które można przykleić do bloków i hero. Najlepiej 512×512 z przezroczystym tłem (PNG/WebP) albo WebM z kanałem alfa.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "stickers".
+ */
+export interface Sticker {
+  id: number;
+  /**
+   * Tylko dla panelu (np. „Ryś z aureolą”). Stickery są dekoracją, czytniki ekranu je pomijają.
+   */
+  name: string;
+  /**
+   * Wyłącz, jeśli plik ma już własny biały obrys.
+   */
+  outline?: boolean | null;
+  /**
+   * Opcjonalnie: nazwa paczki, z której pochodzi sticker.
+   */
+  pack?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -549,6 +723,18 @@ export interface CallToActionBlock {
            */
           appearance?: ('default' | 'outline') | null;
         };
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Naklej sticker na tę sekcję. Rogi wchodzą do połowy na sąsiednią sekcję, krawędzie wystają z boku strony.
+   */
+  stickers?:
+    | {
+        sticker: number | Sticker;
+        position: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right' | 'left' | 'right';
+        size: 'sm' | 'md' | 'lg';
+        rotation?: number | null;
         id?: string | null;
       }[]
     | null;
@@ -603,6 +789,18 @@ export interface EventBannerBlock {
      */
     appearance?: ('default' | 'outline' | 'disabled') | null;
   };
+  /**
+   * Naklej sticker na tę sekcję. Rogi wchodzą do połowy na sąsiednią sekcję, krawędzie wystają z boku strony.
+   */
+  stickers?:
+    | {
+        sticker: number | Sticker;
+        position: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right' | 'left' | 'right';
+        size: 'sm' | 'md' | 'lg';
+        rotation?: number | null;
+        id?: string | null;
+      }[]
+    | null;
   id?: string | null;
   blockName?: string | null;
   blockType: 'eventBanner';
@@ -655,6 +853,18 @@ export interface CrewListBlock {
         id?: string | null;
       }[]
     | null;
+  /**
+   * Naklej sticker na tę sekcję. Rogi wchodzą do połowy na sąsiednią sekcję, krawędzie wystają z boku strony.
+   */
+  stickers?:
+    | {
+        sticker: number | Sticker;
+        position: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right' | 'left' | 'right';
+        size: 'sm' | 'md' | 'lg';
+        rotation?: number | null;
+        id?: string | null;
+      }[]
+    | null;
   id?: string | null;
   blockName?: string | null;
   blockType: 'crewList';
@@ -681,6 +891,18 @@ export interface RecommendedOrganizationsBlock {
           newTab?: boolean | null;
           label: string;
         };
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Naklej sticker na tę sekcję. Rogi wchodzą do połowy na sąsiednią sekcję, krawędzie wystają z boku strony.
+   */
+  stickers?:
+    | {
+        sticker: number | Sticker;
+        position: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right' | 'left' | 'right';
+        size: 'sm' | 'md' | 'lg';
+        rotation?: number | null;
         id?: string | null;
       }[]
     | null;
@@ -753,6 +975,18 @@ export interface ContentBlock {
         id?: string | null;
       }[]
     | null;
+  /**
+   * Naklej sticker na tę sekcję. Rogi wchodzą do połowy na sąsiednią sekcję, krawędzie wystają z boku strony.
+   */
+  stickers?:
+    | {
+        sticker: number | Sticker;
+        position: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right' | 'left' | 'right';
+        size: 'sm' | 'md' | 'lg';
+        rotation?: number | null;
+        id?: string | null;
+      }[]
+    | null;
   id?: string | null;
   blockName?: string | null;
   blockType: 'content';
@@ -798,6 +1032,18 @@ export interface ArchiveBlock {
         value: number | Post;
       }[]
     | null;
+  /**
+   * Naklej sticker na tę sekcję. Rogi wchodzą do połowy na sąsiednią sekcję, krawędzie wystają z boku strony.
+   */
+  stickers?:
+    | {
+        sticker: number | Sticker;
+        position: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right' | 'left' | 'right';
+        size: 'sm' | 'md' | 'lg';
+        rotation?: number | null;
+        id?: string | null;
+      }[]
+    | null;
   id?: string | null;
   blockName?: string | null;
   blockType: 'archive';
@@ -824,6 +1070,18 @@ export interface FormBlock {
     };
     [k: string]: unknown;
   } | null;
+  /**
+   * Naklej sticker na tę sekcję. Rogi wchodzą do połowy na sąsiednią sekcję, krawędzie wystają z boku strony.
+   */
+  stickers?:
+    | {
+        sticker: number | Sticker;
+        position: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right' | 'left' | 'right';
+        size: 'sm' | 'md' | 'lg';
+        rotation?: number | null;
+        id?: string | null;
+      }[]
+    | null;
   id?: string | null;
   blockName?: string | null;
   blockType: 'formBlock';
@@ -945,9 +1203,6 @@ export interface Form {
       )[]
     | null;
   submitButtonLabel?: string | null;
-  /**
-   * Choose whether to display an on-page message or redirect to a different page after they submit the form.
-   */
   confirmationType?: ('message' | 'redirect') | null;
   confirmationMessage?: {
     root: {
@@ -967,9 +1222,6 @@ export interface Form {
   redirect?: {
     url: string;
   };
-  /**
-   * Send custom emails when the form submits. Use comma separated lists to send the same email to multiple recipients. To reference a value from this form, wrap that field's name with double curly brackets, i.e. {{firstName}}. You can use a wildcard {{*}} to output all data and {{*:table}} to format it as an HTML table in the email.
-   */
   emails?:
     | {
         emailTo?: string | null;
@@ -978,9 +1230,6 @@ export interface Form {
         replyTo?: string | null;
         emailFrom?: string | null;
         subject: string;
-        /**
-         * Enter the message that should be sent in this email.
-         */
         message?: {
           root: {
             type: string;
@@ -1023,6 +1272,18 @@ export interface MarqueeBlock {
    */
   separator?: string | null;
   colorScheme?: ('orange' | 'dark' | 'transparent') | null;
+  /**
+   * Naklej sticker na tę sekcję. Rogi wchodzą do połowy na sąsiednią sekcję, krawędzie wystają z boku strony.
+   */
+  stickers?:
+    | {
+        sticker: number | Sticker;
+        position: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right' | 'left' | 'right';
+        size: 'sm' | 'md' | 'lg';
+        rotation?: number | null;
+        id?: string | null;
+      }[]
+    | null;
   id?: string | null;
   blockName?: string | null;
   blockType: 'marquee';
@@ -1048,6 +1309,18 @@ export interface FeaturesBlock {
         footerRight?: string | null;
         color?: ('purple' | 'brown' | 'green') | null;
         link?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Naklej sticker na tę sekcję. Rogi wchodzą do połowy na sąsiednią sekcję, krawędzie wystają z boku strony.
+   */
+  stickers?:
+    | {
+        sticker: number | Sticker;
+        position: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right' | 'left' | 'right';
+        size: 'sm' | 'md' | 'lg';
+        rotation?: number | null;
         id?: string | null;
       }[]
     | null;
@@ -1128,6 +1401,18 @@ export interface PricingBlock {
      */
     appearance?: ('default' | 'outline' | 'disabled') | null;
   };
+  /**
+   * Naklej sticker na tę sekcję. Rogi wchodzą do połowy na sąsiednią sekcję, krawędzie wystają z boku strony.
+   */
+  stickers?:
+    | {
+        sticker: number | Sticker;
+        position: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right' | 'left' | 'right';
+        size: 'sm' | 'md' | 'lg';
+        rotation?: number | null;
+        id?: string | null;
+      }[]
+    | null;
   id?: string | null;
   blockName?: string | null;
   blockType: 'pricing';
@@ -1154,6 +1439,18 @@ export interface ScheduleBlock {
    * Np. event.example.org. Podaj samą domenę, bez protokołu i ścieżki.
    */
   apiDomain?: string | null;
+  /**
+   * Naklej sticker na tę sekcję. Rogi wchodzą do połowy na sąsiednią sekcję, krawędzie wystają z boku strony.
+   */
+  stickers?:
+    | {
+        sticker: number | Sticker;
+        position: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right' | 'left' | 'right';
+        size: 'sm' | 'md' | 'lg';
+        rotation?: number | null;
+        id?: string | null;
+      }[]
+    | null;
   id?: string | null;
   blockName?: string | null;
   blockType: 'schedule';
@@ -1189,6 +1486,18 @@ export interface CountdownBlock {
      */
     appearance?: ('default' | 'outline' | 'disabled') | null;
   };
+  /**
+   * Naklej sticker na tę sekcję. Rogi wchodzą do połowy na sąsiednią sekcję, krawędzie wystają z boku strony.
+   */
+  stickers?:
+    | {
+        sticker: number | Sticker;
+        position: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right' | 'left' | 'right';
+        size: 'sm' | 'md' | 'lg';
+        rotation?: number | null;
+        id?: string | null;
+      }[]
+    | null;
   id?: string | null;
   blockName?: string | null;
   blockType: 'countdown';
@@ -1203,10 +1512,77 @@ export interface DashboardBlock {
   title?: string | null;
   description?: string | null;
   mainMedia?: {
-    type?: ('media' | 'map') | null;
+    type?: ('media' | 'interactive' | 'map') | null;
     image?: (number | null) | Media;
+    /**
+     * Adres z „Udostępnij → Umieść mapę” (https://www.google.com/maps/embed?pb=…). Można wkleić cały kod <iframe>.
+     */
     mapUrl?: string | null;
     title?: string | null;
+  };
+  map?: {
+    /**
+     * Główny punkt mapy. Kliknij na mapie albo przeciągnij znacznik, żeby zmienić lokalizację.
+     */
+    venue?: {
+      name?: string | null;
+      address?: string | null;
+      location?: {
+        lat?: number | null;
+        lng?: number | null;
+      };
+    };
+    /**
+     * Mapa dopasowuje widok do wszystkich znaczników, ale nie przybliża bardziej.
+     */
+    zoom?: number | null;
+    /**
+     * Fragment adresu jakdojade.pl/<miasto>/… Bez tego linki do Jakdojade są ukryte.
+     */
+    jakdojadeCity?: string | null;
+    places?:
+      | {
+          kind:
+            | 'hotel'
+            | 'parking'
+            | 'bus'
+            | 'tram'
+            | 'train'
+            | 'metro'
+            | 'taxi'
+            | 'airport'
+            | 'food'
+            | 'shop'
+            | 'entrance'
+            | 'info'
+            | 'other';
+          name: string;
+          distance?: string | null;
+          description?: string | null;
+          location?: {
+            lat?: number | null;
+            lng?: number | null;
+          };
+          /**
+           * Pokazywane po najechaniu na przystanek.
+           */
+          lines?:
+            | {
+                number: string;
+                type?: ('day' | 'night' | 'express' | 'regional') | null;
+                direction?: string | null;
+                id?: string | null;
+              }[]
+            | null;
+          jakdojade?: ('none' | 'toVenue' | 'fromVenue') | null;
+          /**
+           * Np. rezerwacja parkingu albo rozkład przystanku w Jakdojade.
+           */
+          link?: string | null;
+          linkLabel?: string | null;
+          id?: string | null;
+        }[]
+      | null;
   };
   stat1?: {
     title?: string | null;
@@ -1234,6 +1610,18 @@ export interface DashboardBlock {
         id?: string | null;
       }[]
     | null;
+  /**
+   * Naklej sticker na tę sekcję. Rogi wchodzą do połowy na sąsiednią sekcję, krawędzie wystają z boku strony.
+   */
+  stickers?:
+    | {
+        sticker: number | Sticker;
+        position: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right' | 'left' | 'right';
+        size: 'sm' | 'md' | 'lg';
+        rotation?: number | null;
+        id?: string | null;
+      }[]
+    | null;
   id?: string | null;
   blockName?: string | null;
   blockType: 'dashboard';
@@ -1251,6 +1639,18 @@ export interface FAQBlock {
     | {
         question: string;
         answer: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Naklej sticker na tę sekcję. Rogi wchodzą do połowy na sąsiednią sekcję, krawędzie wystają z boku strony.
+   */
+  stickers?:
+    | {
+        sticker: number | Sticker;
+        position: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right' | 'left' | 'right';
+        size: 'sm' | 'md' | 'lg';
+        rotation?: number | null;
         id?: string | null;
       }[]
     | null;
@@ -1277,6 +1677,18 @@ export interface SocialBlock {
       }[]
     | null;
   anchor?: string | null;
+  /**
+   * Naklej sticker na tę sekcję. Rogi wchodzą do połowy na sąsiednią sekcję, krawędzie wystają z boku strony.
+   */
+  stickers?:
+    | {
+        sticker: number | Sticker;
+        position: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right' | 'left' | 'right';
+        size: 'sm' | 'md' | 'lg';
+        rotation?: number | null;
+        id?: string | null;
+      }[]
+    | null;
   id?: string | null;
   blockName?: string | null;
   blockType: 'social';
@@ -1292,6 +1704,18 @@ export interface PostsArchiveBlock {
   limit?: number | null;
   categories?: (number | Category)[] | null;
   anchor?: string | null;
+  /**
+   * Naklej sticker na tę sekcję. Rogi wchodzą do połowy na sąsiednią sekcję, krawędzie wystają z boku strony.
+   */
+  stickers?:
+    | {
+        sticker: number | Sticker;
+        position: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right' | 'left' | 'right';
+        size: 'sm' | 'md' | 'lg';
+        rotation?: number | null;
+        id?: string | null;
+      }[]
+    | null;
   id?: string | null;
   blockName?: string | null;
   blockType: 'postsArchive';
@@ -1495,12 +1919,20 @@ export interface PayloadLockedDocument {
         value: number | Post;
       } | null)
     | ({
+        relationTo: 'seasons';
+        value: number | Season;
+      } | null)
+    | ({
         relationTo: 'categories';
         value: number | Category;
       } | null)
     | ({
         relationTo: 'media';
         value: number | Media;
+      } | null)
+    | ({
+        relationTo: 'stickers';
+        value: number | Sticker;
       } | null)
     | ({
         relationTo: 'users';
@@ -1626,6 +2058,15 @@ export interface PagesSelect<T extends boolean = true> {
                   };
             };
         media?: T;
+        stickers?:
+          | T
+          | {
+              sticker?: T;
+              position?: T;
+              size?: T;
+              rotation?: T;
+              id?: T;
+            };
       };
   layout?:
     | T
@@ -1656,6 +2097,49 @@ export interface PagesSelect<T extends boolean = true> {
         image?: T;
         description?: T;
       };
+  jsonLd?:
+    | T
+    | {
+        disabled?: T;
+        breadcrumbs?: T;
+        pageType?: T;
+        eventMode?: T;
+        event?:
+          | T
+          | {
+              type?: T;
+              name?: T;
+              description?: T;
+              startDate?: T;
+              endDate?: T;
+              eventStatus?: T;
+              attendanceMode?: T;
+              image?: T;
+              location?:
+                | T
+                | {
+                    name?: T;
+                    streetAddress?: T;
+                    postalCode?: T;
+                    addressLocality?: T;
+                    addressRegion?: T;
+                    addressCountry?: T;
+                    url?: T;
+                  };
+              offers?:
+                | T
+                | {
+                    name?: T;
+                    price?: T;
+                    priceCurrency?: T;
+                    availability?: T;
+                    validFrom?: T;
+                    url?: T;
+                    id?: T;
+                  };
+            };
+        custom?: T;
+      };
   publishedAt?: T;
   generateSlug?: T;
   slug?: T;
@@ -1682,6 +2166,15 @@ export interface CallToActionBlockSelect<T extends boolean = true> {
               label?: T;
               appearance?: T;
             };
+        id?: T;
+      };
+  stickers?:
+    | T
+    | {
+        sticker?: T;
+        position?: T;
+        size?: T;
+        rotation?: T;
         id?: T;
       };
   id?: T;
@@ -1712,6 +2205,15 @@ export interface EventBannerBlockSelect<T extends boolean = true> {
         url?: T;
         label?: T;
         appearance?: T;
+      };
+  stickers?:
+    | T
+    | {
+        sticker?: T;
+        position?: T;
+        size?: T;
+        rotation?: T;
+        id?: T;
       };
   id?: T;
   blockName?: T;
@@ -1746,6 +2248,15 @@ export interface CrewListBlockSelect<T extends boolean = true> {
             };
         id?: T;
       };
+  stickers?:
+    | T
+    | {
+        sticker?: T;
+        position?: T;
+        size?: T;
+        rotation?: T;
+        id?: T;
+      };
   id?: T;
   blockName?: T;
 }
@@ -1773,6 +2284,15 @@ export interface RecommendedOrganizationsBlockSelect<T extends boolean = true> {
             };
         id?: T;
       };
+  stickers?:
+    | T
+    | {
+        sticker?: T;
+        position?: T;
+        size?: T;
+        rotation?: T;
+        id?: T;
+      };
   id?: T;
   blockName?: T;
 }
@@ -1790,6 +2310,15 @@ export interface GalleryBlockSelect<T extends boolean = true> {
   layout?: T;
   autoplay?: T;
   autoplayInterval?: T;
+  stickers?:
+    | T
+    | {
+        sticker?: T;
+        position?: T;
+        size?: T;
+        rotation?: T;
+        id?: T;
+      };
   id?: T;
   blockName?: T;
 }
@@ -1816,6 +2345,15 @@ export interface ContentBlockSelect<T extends boolean = true> {
             };
         id?: T;
       };
+  stickers?:
+    | T
+    | {
+        sticker?: T;
+        position?: T;
+        size?: T;
+        rotation?: T;
+        id?: T;
+      };
   id?: T;
   blockName?: T;
 }
@@ -1826,6 +2364,15 @@ export interface ContentBlockSelect<T extends boolean = true> {
 export interface MediaBlockSelect<T extends boolean = true> {
   media?: T;
   mediaSize?: T;
+  stickers?:
+    | T
+    | {
+        sticker?: T;
+        position?: T;
+        size?: T;
+        rotation?: T;
+        id?: T;
+      };
   id?: T;
   blockName?: T;
 }
@@ -1840,6 +2387,15 @@ export interface ArchiveBlockSelect<T extends boolean = true> {
   categories?: T;
   limit?: T;
   selectedDocs?: T;
+  stickers?:
+    | T
+    | {
+        sticker?: T;
+        position?: T;
+        size?: T;
+        rotation?: T;
+        id?: T;
+      };
   id?: T;
   blockName?: T;
 }
@@ -1851,6 +2407,15 @@ export interface FormBlockSelect<T extends boolean = true> {
   form?: T;
   enableIntro?: T;
   introContent?: T;
+  stickers?:
+    | T
+    | {
+        sticker?: T;
+        position?: T;
+        size?: T;
+        rotation?: T;
+        id?: T;
+      };
   id?: T;
   blockName?: T;
 }
@@ -1869,6 +2434,15 @@ export interface MarqueeBlockSelect<T extends boolean = true> {
   direction?: T;
   separator?: T;
   colorScheme?: T;
+  stickers?:
+    | T
+    | {
+        sticker?: T;
+        position?: T;
+        size?: T;
+        rotation?: T;
+        id?: T;
+      };
   id?: T;
   blockName?: T;
 }
@@ -1891,6 +2465,15 @@ export interface FeaturesBlockSelect<T extends boolean = true> {
         footerRight?: T;
         color?: T;
         link?: T;
+        id?: T;
+      };
+  stickers?:
+    | T
+    | {
+        sticker?: T;
+        position?: T;
+        size?: T;
+        rotation?: T;
         id?: T;
       };
   id?: T;
@@ -1961,6 +2544,15 @@ export interface PricingBlockSelect<T extends boolean = true> {
         label?: T;
         appearance?: T;
       };
+  stickers?:
+    | T
+    | {
+        sticker?: T;
+        position?: T;
+        size?: T;
+        rotation?: T;
+        id?: T;
+      };
   id?: T;
   blockName?: T;
 }
@@ -1977,6 +2569,15 @@ export interface ScheduleBlockSelect<T extends boolean = true> {
   scheduleFile?: T;
   apiProtocol?: T;
   apiDomain?: T;
+  stickers?:
+    | T
+    | {
+        sticker?: T;
+        position?: T;
+        size?: T;
+        rotation?: T;
+        id?: T;
+      };
   id?: T;
   blockName?: T;
 }
@@ -2002,6 +2603,15 @@ export interface CountdownBlockSelect<T extends boolean = true> {
         label?: T;
         appearance?: T;
       };
+  stickers?:
+    | T
+    | {
+        sticker?: T;
+        position?: T;
+        size?: T;
+        rotation?: T;
+        id?: T;
+      };
   id?: T;
   blockName?: T;
 }
@@ -2021,6 +2631,50 @@ export interface DashboardBlockSelect<T extends boolean = true> {
         image?: T;
         mapUrl?: T;
         title?: T;
+      };
+  map?:
+    | T
+    | {
+        venue?:
+          | T
+          | {
+              name?: T;
+              address?: T;
+              location?:
+                | T
+                | {
+                    lat?: T;
+                    lng?: T;
+                  };
+            };
+        zoom?: T;
+        jakdojadeCity?: T;
+        places?:
+          | T
+          | {
+              kind?: T;
+              name?: T;
+              distance?: T;
+              description?: T;
+              location?:
+                | T
+                | {
+                    lat?: T;
+                    lng?: T;
+                  };
+              lines?:
+                | T
+                | {
+                    number?: T;
+                    type?: T;
+                    direction?: T;
+                    id?: T;
+                  };
+              jakdojade?: T;
+              link?: T;
+              linkLabel?: T;
+              id?: T;
+            };
       };
   stat1?:
     | T
@@ -2051,6 +2705,15 @@ export interface DashboardBlockSelect<T extends boolean = true> {
         description?: T;
         id?: T;
       };
+  stickers?:
+    | T
+    | {
+        sticker?: T;
+        position?: T;
+        size?: T;
+        rotation?: T;
+        id?: T;
+      };
   id?: T;
   blockName?: T;
 }
@@ -2068,6 +2731,15 @@ export interface FAQBlockSelect<T extends boolean = true> {
     | {
         question?: T;
         answer?: T;
+        id?: T;
+      };
+  stickers?:
+    | T
+    | {
+        sticker?: T;
+        position?: T;
+        size?: T;
+        rotation?: T;
         id?: T;
       };
   id?: T;
@@ -2092,6 +2764,15 @@ export interface SocialBlockSelect<T extends boolean = true> {
         id?: T;
       };
   anchor?: T;
+  stickers?:
+    | T
+    | {
+        sticker?: T;
+        position?: T;
+        size?: T;
+        rotation?: T;
+        id?: T;
+      };
   id?: T;
   blockName?: T;
 }
@@ -2106,6 +2787,15 @@ export interface PostsArchiveBlockSelect<T extends boolean = true> {
   limit?: T;
   categories?: T;
   anchor?: T;
+  stickers?:
+    | T
+    | {
+        sticker?: T;
+        position?: T;
+        size?: T;
+        rotation?: T;
+        id?: T;
+      };
   id?: T;
   blockName?: T;
 }
@@ -2122,12 +2812,21 @@ export interface PostsSelect<T extends boolean = true> {
   content?: T;
   relatedPosts?: T;
   categories?: T;
+  season?: T;
   meta?:
     | T
     | {
         title?: T;
         image?: T;
         description?: T;
+      };
+  jsonLd?:
+    | T
+    | {
+        disabled?: T;
+        breadcrumbs?: T;
+        articleType?: T;
+        custom?: T;
       };
   publishedAt?: T;
   authors?: T;
@@ -2142,6 +2841,21 @@ export interface PostsSelect<T extends boolean = true> {
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "seasons_select".
+ */
+export interface SeasonsSelect<T extends boolean = true> {
+  title?: T;
+  startDate?: T;
+  endDate?: T;
+  archived?: T;
+  relabel?: T;
+  generateSlug?: T;
+  slug?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -2260,6 +2974,26 @@ export interface MediaSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "stickers_select".
+ */
+export interface StickersSelect<T extends boolean = true> {
+  name?: T;
+  outline?: T;
+  pack?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+  focalX?: T;
+  focalY?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users_select".
  */
 export interface UsersSelect<T extends boolean = true> {
@@ -2271,6 +3005,7 @@ export interface UsersSelect<T extends boolean = true> {
   resetPasswordExpiration?: T;
   salt?: T;
   hash?: T;
+  resetPasswordRequestedAt?: T;
   loginAttempts?: T;
   lockUntil?: T;
   sessions?:
@@ -2692,6 +3427,14 @@ export interface Footer {
  */
 export interface SiteSetting {
   id: number;
+  /**
+   * Motyw dla wszystkich odwiedzających. Jeśli motyw ma wariant jasny i ciemny, odwiedzający mogą go przełączyć (domyślnie zgodnie z ustawieniem systemu).
+   */
+  theme: 'fuzzler' | 'water';
+  /**
+   * Języki dostępne dla odwiedzających. Przy jednym języku przełącznik języka jest ukryty, a adresy zachowują prefiks (np. /pl/...). Adresy wyłączonego języka przekierowują na stronę główną. Treści nadal można edytować we wszystkich językach.
+   */
+  siteLanguages: ('pl' | 'en')[];
   og?: {
     /**
      * Logo wyświetlane na generowanych grafikach udostępniania (np. PNG/SVG z przezroczystym tłem).
@@ -2702,34 +3445,109 @@ export interface SiteSetting {
      */
     icon?: (number | null) | Media;
   };
-  /**
-   * Pomarańczowa karta w prawym panelu artykułu (np. „Zapisz się” na FuzzNews).
-   */
-  postSidebarCta: {
-    enabled?: boolean | null;
-    eyebrow?: string | null;
-    description?: string | null;
-    /**
-     * Docelowy adres przycisku (np. sekcja zapisu na stronie głównej).
-     */
-    link: {
-      type?: ('reference' | 'custom') | null;
-      newTab?: boolean | null;
-      reference?:
-        | ({
-            relationTo: 'pages';
-            value: number | Page;
-          } | null)
-        | ({
-            relationTo: 'posts';
-            value: number | Post;
-          } | null);
-      url?: string | null;
-      label: string;
+  jsonLd?: {
+    organization?: {
+      type?: ('Organization' | 'NGO' | 'Corporation') | null;
+      name?: string | null;
+      legalName?: string | null;
       /**
-       * Choose how the link should be rendered.
+       * Puste = domyślny opis witryny.
        */
-      appearance?: ('default' | 'outline' | 'disabled') | null;
+      description?: string | null;
+      /**
+       * Kwadratowe lub poziome, min. 112×112 px. Puste = logo z grafik Open Graph.
+       */
+      logo?: (number | null) | Media;
+      email?: string | null;
+      telephone?: string | null;
+      /**
+       * Np. 2019 albo 2019-05-01.
+       */
+      foundingDate?: string | null;
+      address?: {
+        streetAddress?: string | null;
+        postalCode?: string | null;
+        addressLocality?: string | null;
+        addressRegion?: string | null;
+        /**
+         * Dwuliterowy kod, np. PL.
+         */
+        addressCountry?: string | null;
+      };
+      useFooterSocials?: boolean | null;
+      /**
+       * Pełne adresy profili: Telegram, Instagram, Wikipedia itp.
+       */
+      sameAs?:
+        | {
+            url: string;
+            id?: string | null;
+          }[]
+        | null;
+    };
+    website?: {
+      /**
+       * Nazwa pokazywana przez Google w wynikach wyszukiwania.
+       */
+      name?: string | null;
+      alternateName?: string | null;
+      searchAction?: boolean | null;
+    };
+    event?: {
+      enabled?: boolean | null;
+      /**
+       * Strona może to nadpisać w swojej zakładce „Schema”.
+       */
+      attachTo?: ('home' | 'allPages' | 'selected') | null;
+      pages?: (number | Page)[] | null;
+      type?: ('Event' | 'SocialEvent' | 'Festival' | 'ExhibitionEvent' | 'EducationEvent') | null;
+      /**
+       * Puste = tytuł strony.
+       */
+      name?: string | null;
+      /**
+       * Puste = opis SEO strony.
+       */
+      description?: string | null;
+      startDate?: string | null;
+      endDate?: string | null;
+      eventStatus?:
+        | ('EventScheduled' | 'EventPostponed' | 'EventRescheduled' | 'EventMovedOnline' | 'EventCancelled')
+        | null;
+      attendanceMode?: ('Offline' | 'Online' | 'Mixed') | null;
+      /**
+       * Puste = obraz SEO strony lub logo organizacji.
+       */
+      image?: (number | null) | Media;
+      location?: {
+        /**
+         * Np. Hotel Ameliówka.
+         */
+        name?: string | null;
+        streetAddress?: string | null;
+        postalCode?: string | null;
+        addressLocality?: string | null;
+        addressRegion?: string | null;
+        /**
+         * Dwuliterowy kod, np. PL.
+         */
+        addressCountry?: string | null;
+        /**
+         * Link do transmisji lub pokoju online.
+         */
+        url?: string | null;
+      };
+      offers?:
+        | {
+            name?: string | null;
+            price?: number | null;
+            priceCurrency?: string | null;
+            availability?: ('InStock' | 'LimitedAvailability' | 'PreOrder' | 'SoldOut') | null;
+            validFrom?: string | null;
+            url?: string | null;
+            id?: string | null;
+          }[]
+        | null;
     };
   };
   updatedAt?: string | null;
@@ -2833,27 +3651,88 @@ export interface FooterSelect<T extends boolean = true> {
  * via the `definition` "site-settings_select".
  */
 export interface SiteSettingsSelect<T extends boolean = true> {
+  theme?: T;
+  siteLanguages?: T;
   og?:
     | T
     | {
         logo?: T;
         icon?: T;
       };
-  postSidebarCta?:
+  jsonLd?:
     | T
     | {
-        enabled?: T;
-        eyebrow?: T;
-        description?: T;
-        link?:
+        organization?:
           | T
           | {
               type?: T;
-              newTab?: T;
-              reference?: T;
-              url?: T;
-              label?: T;
-              appearance?: T;
+              name?: T;
+              legalName?: T;
+              description?: T;
+              logo?: T;
+              email?: T;
+              telephone?: T;
+              foundingDate?: T;
+              address?:
+                | T
+                | {
+                    streetAddress?: T;
+                    postalCode?: T;
+                    addressLocality?: T;
+                    addressRegion?: T;
+                    addressCountry?: T;
+                  };
+              useFooterSocials?: T;
+              sameAs?:
+                | T
+                | {
+                    url?: T;
+                    id?: T;
+                  };
+            };
+        website?:
+          | T
+          | {
+              name?: T;
+              alternateName?: T;
+              searchAction?: T;
+            };
+        event?:
+          | T
+          | {
+              enabled?: T;
+              attachTo?: T;
+              pages?: T;
+              type?: T;
+              name?: T;
+              description?: T;
+              startDate?: T;
+              endDate?: T;
+              eventStatus?: T;
+              attendanceMode?: T;
+              image?: T;
+              location?:
+                | T
+                | {
+                    name?: T;
+                    streetAddress?: T;
+                    postalCode?: T;
+                    addressLocality?: T;
+                    addressRegion?: T;
+                    addressCountry?: T;
+                    url?: T;
+                  };
+              offers?:
+                | T
+                | {
+                    name?: T;
+                    price?: T;
+                    priceCurrency?: T;
+                    availability?: T;
+                    validFrom?: T;
+                    url?: T;
+                    id?: T;
+                  };
             };
       };
   updatedAt?: T;
@@ -2888,7 +3767,10 @@ export interface TaskSchedulePublish {
           value: number | Post;
         } | null);
     global?: string | null;
-    user?: (number | null) | User;
+    user?: {
+      relationTo: 'users';
+      value: number | User;
+    } | null;
   };
   output?: unknown;
 }

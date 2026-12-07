@@ -1,25 +1,31 @@
 import React from 'react'
 
+import { cn } from '@/utilities/ui'
+
 import type { Page } from '@/payload-types'
+import { StickerLayer, type StickerPlacement } from '@/components/TelegramSticker'
 
 import { ArchiveBlock } from '@/blocks/ArchiveBlock/Component'
 import { CallToActionBlock } from '@/blocks/CallToAction/Component'
 import { ContentBlock } from '@/blocks/Content/Component'
-import { FormBlock } from '@/blocks/Form/Component'
 import { MediaBlock } from '@/blocks/MediaBlock/Component'
-import { MarqueeBlockComponent } from '@/blocks/Marquee/Component'
 import { FeaturesBlockComponent } from '@/blocks/Features/Component'
 import { PricingBlockComponent } from '@/blocks/Pricing/Component'
-import { ScheduleBlockComponent } from '@/blocks/Schedule/Component'
-import { CountdownBlockComponent } from '@/blocks/Countdown/Component'
 import { DashboardBlockComponent } from '@/blocks/Dashboard/Component'
-import { FAQBlockComponent } from '@/blocks/FAQ/Component'
 import { SocialBlockComponent } from '@/blocks/Social/Component'
 import { PostsArchiveBlockComponent } from '@/blocks/PostsArchive/Component'
-import { EventBannerBlockComponent } from '@/blocks/EventBanner/Component'
 import { CrewListBlockComponent } from '@/blocks/CrewList/Component'
-import { RecommendedOrganizationsBlockComponent } from '@/blocks/RecommendedOrganizations/Component'
 import { GalleryBlock } from '@/blocks/Gallery/Component'
+import { RecommendedOrganizationsBlockComponent } from '@/blocks/RecommendedOrganizations/Component'
+// Interactive blocks are code-split (see lazyClientBlocks): a page only downloads
+// the client JS of the blocks it renders.
+import {
+  CountdownBlockComponent,
+  EventBannerBlockComponent,
+  FAQBlockComponent,
+  FormBlock,
+  ScheduleBlockComponent,
+} from '@/blocks/lazyClientBlocks'
 
 const blockComponents = {
   archive: ArchiveBlock,
@@ -31,7 +37,6 @@ const blockComponents = {
   gallery: GalleryBlock,
   formBlock: FormBlock,
   mediaBlock: MediaBlock,
-  marquee: MarqueeBlockComponent,
   features: FeaturesBlockComponent,
   pricing: PricingBlockComponent,
   schedule: ScheduleBlockComponent,
@@ -43,7 +48,9 @@ const blockComponents = {
 }
 
 /** Block types that should render full-bleed (no vertical margin wrapper). */
-const FULL_BLEED_BLOCKS = new Set(['marquee', 'pricing'])
+// The scrolling marquee block is intentionally not rendered (still in the CMS schema so
+// existing pages keep validating; remove it from page layouts in the admin).
+const FULL_BLEED_BLOCKS = new Set(['pricing', 'eventBanner', 'cta'])
 
 export const RenderBlocks: React.FC<{
   blocks: Page['layout'][0][]
@@ -59,13 +66,18 @@ export const RenderBlocks: React.FC<{
           const { blockType } = block
 
           if (blockType && blockType in blockComponents) {
-            const Block = blockComponents[blockType]
+            const Block = blockComponents[blockType as keyof typeof blockComponents]
 
             if (Block) {
               const fullBleed = FULL_BLEED_BLOCKS.has(blockType)
+              const stickers = (block as { stickers?: StickerPlacement[] | null }).stickers
               return (
-                <div className={fullBleed ? undefined : 'py-4'} key={index}>
+                <div
+                  className={cn(!fullBleed && 'py-4', stickers?.length && 'relative')}
+                  key={index}
+                >
                   <Block {...block} disableInnerContainer />
+                  <StickerLayer stickers={stickers} />
                 </div>
               )
             }

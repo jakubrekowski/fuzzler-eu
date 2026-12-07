@@ -2,42 +2,51 @@ import type { CollectionAfterChangeHook, CollectionAfterDeleteHook } from 'paylo
 
 import { revalidateTag } from 'next/cache'
 import { invalidatePublicCache } from '@/utilities/cache/invalidatePublicCache'
+import { inAllLocales, localizedDocPaths } from '@/utilities/cache/localizedPaths'
 
 import type { Post } from '../../../payload-types'
 
 export const revalidatePost: CollectionAfterChangeHook<Post> = async ({
   doc,
   previousDoc,
-  req: { payload, context },
+  req,
 }) => {
+  const { payload, context } = req
   if (!context.disableRevalidate) {
-    if (doc._status === 'published') {
-      const path = `/posts/${doc.slug}`
+    const wasPublished = previousDoc?._status === 'published'
+    if (doc._status === 'published' || wasPublished) {
+      const paths = await localizedDocPaths({
+        collection: 'posts',
+        id: doc.id,
+        req,
+        extraSlugs: [doc.slug, previousDoc?.slug],
+      })
 
-      payload.logger.info(`Revalidating post at path: ${path}`)
+      payload.logger.info(`Revalidating post at paths: ${paths.join(', ')}`)
 
-      await invalidatePublicCache({ paths: [path, '/', '/posts'] })
-      revalidateTag('posts-sitemap', 'max')
-    }
-
-    // If the post was previously published, we need to revalidate the old path
-    if (previousDoc._status === 'published' && doc._status !== 'published') {
-      const oldPath = `/posts/${previousDoc.slug}`
-
-      payload.logger.info(`Revalidating old post at path: ${oldPath}`)
-
-      await invalidatePublicCache({ paths: [oldPath, '/', '/posts'] })
+      await invalidatePublicCache({
+        paths: [...paths, ...inAllLocales('/'), ...inAllLocales('/posts')],
+        revalidateLayout: true,
+      })
       revalidateTag('posts-sitemap', 'max')
     }
   }
   return doc
 }
 
-export const revalidateDelete: CollectionAfterDeleteHook<Post> = async ({ doc, req: { context } }) => {
-  if (!context.disableRevalidate) {
-    const path = `/posts/${doc?.slug}`
+export const revalidateDelete: CollectionAfterDeleteHook<Post> = async ({ doc, req }) => {
+  if (!req.context.disableRevalidate) {
+    const paths = await localizedDocPaths({
+      collection: 'posts',
+      id: doc.id,
+      req,
+      extraSlugs: [doc?.slug],
+    })
 
-    await invalidatePublicCache({ paths: [path, '/', '/posts'] })
+    await invalidatePublicCache({
+      paths: [...paths, ...inAllLocales('/'), ...inAllLocales('/posts')],
+      revalidateLayout: true,
+    })
     revalidateTag('posts-sitemap', 'max')
   }
 

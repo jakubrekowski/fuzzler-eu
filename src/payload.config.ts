@@ -2,12 +2,16 @@ import { postgresAdapter } from '@payloadcms/db-postgres'
 import sharp from 'sharp'
 import path from 'path'
 import { buildConfig, PayloadRequest } from 'payload'
+import { en } from '@payloadcms/translations/languages/en'
+import { pl } from '@payloadcms/translations/languages/pl'
 import { fileURLToPath } from 'url'
 
 import { Categories } from './collections/Categories'
 import { Media } from './collections/Media'
 import { Pages } from './collections/Pages'
 import { Posts } from './collections/Posts'
+import { Seasons } from './collections/Seasons'
+import { Stickers } from './collections/Stickers'
 import { Users } from './collections/Users'
 import { Footer } from './Footer/config'
 import { Header } from './Header/config'
@@ -15,6 +19,7 @@ import { SiteSettings } from './SiteSettings/config'
 import { plugins } from './plugins'
 import { defaultLexical } from '@/fields/defaultLexical'
 import { getServerSideURL } from './utilities/getURL'
+import { defaultLocale, localeLabels, locales } from './i18n/config'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -64,8 +69,25 @@ export default buildConfig({
     pool: {
       connectionString: process.env.DATABASE_URL || '',
     },
+    // Never let `next dev` sync the schema with drizzle push: on schema changes that move data
+    // (e.g. localization moving columns into `*_locales` tables) push drops the old columns and
+    // the content with them. Schema changes go through migrations only (`payload migrate`).
+    // Opt in for a throwaway local DB with PAYLOAD_DEV_PUSH=true.
+    push: process.env.PAYLOAD_DEV_PUSH === 'true',
   }),
-  collections: [Pages, Posts, Categories, Media, Users],
+  // Content locales. Layouts, heroes and SEO are localized as a whole, so every language can have
+  // its own blocks; editors copy them between languages with the admin "Copy to locale" action.
+  localization: {
+    locales: locales.map((code) => ({ code, label: localeLabels[code] })),
+    defaultLocale,
+    fallback: true,
+  },
+  // Admin panel UI language (independent of the content locale).
+  i18n: {
+    supportedLanguages: { pl, en },
+    fallbackLanguage: 'pl',
+  },
+  collections: [Pages, Posts, Seasons, Categories, Media, Stickers, Users],
   cors: [getServerSideURL()].filter(Boolean),
   globals: [Header, Footer, SiteSettings],
   plugins,

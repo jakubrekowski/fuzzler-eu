@@ -14,15 +14,18 @@ import { beforeSyncWithSearch } from '@/search/beforeSync'
 import { adminGroups } from '@/admin/groups'
 import { Page, Post } from '@/payload-types'
 import { getServerSideURL } from '@/utilities/getURL'
+import { toLocale } from '@/i18n/config'
+import { docPath } from '@/i18n/paths'
 
 const generateTitle: GenerateTitle<Post | Page> = ({ doc }) => {
   return doc?.title ? `${doc.title} | Fuzzler` : 'Fuzzler'
 }
 
-const generateURL: GenerateURL<Post | Page> = ({ doc }) => {
+const generateURL: GenerateURL<Post | Page> = ({ doc, locale, collectionConfig }) => {
   const url = getServerSideURL()
+  const path = docPath(toLocale(locale), collectionConfig?.slug, doc?.slug)
 
-  return doc?.slug ? `${url}/${doc.slug}` : url
+  return path ? `${url}${path}` : url
 }
 
 export const plugins: Plugin[] = [
@@ -108,6 +111,9 @@ export const plugins: Plugin[] = [
   gcsStorage({
     collections: {
       media: {
+        disableLocalStorage: true,
+      },
+      stickers: {
         disableLocalStorage: true,
       },
     },

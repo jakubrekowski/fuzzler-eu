@@ -6,8 +6,10 @@ import type { EventBannerBlock as EventBannerBlockProps } from '@/payload-types'
 
 import { CMSLink } from '@/components/Link'
 import { HighlightedText } from '@/components/HighlightedText'
+import { Sticker } from '@/components/ui/sticker'
 import { cn } from '@/utilities/ui'
 import { getPublicApiUrl } from '@/utilities/publicApi'
+import { useDictionary } from '@/i18n/client'
 
 interface Capacity {
   totalCapacity: number
@@ -44,6 +46,7 @@ export const EventBannerBlockComponent: React.FC<EventBannerBlockProps> = ({
   selectedHotelIds,
   button,
 }) => {
+  const t = useDictionary().eventBanner
   const [apiCapacity, setApiCapacity] = useState<Capacity | null>(null)
   const [capacityError, setCapacityError] = useState<string | null>(null)
   const usesApiCapacity = showCapacity && capacitySource === 'api'
@@ -60,7 +63,7 @@ export const EventBannerBlockComponent: React.FC<EventBannerBlockProps> = ({
       endpoint = getPublicApiUrl(capacityApiProtocol, capacityApiDomain, '/api/public/v1/hotels/availability')
     } catch (error) {
       setApiCapacity(null)
-      setCapacityError(error instanceof Error ? error.message : 'Nie udało się ustawić API hoteli.')
+      setCapacityError(error instanceof Error ? error.message : t.apiSetupError)
       return
     }
 
@@ -69,12 +72,12 @@ export const EventBannerBlockComponent: React.FC<EventBannerBlockProps> = ({
     setCapacityError(null)
     fetch(endpoint, { signal: controller.signal })
       .then((res) => {
-        if (!res.ok) throw new Error(`Nie udało się pobrać liczby miejsc (HTTP ${res.status}).`)
+        if (!res.ok) throw new Error(t.fetchErrorStatus(res.status))
         return res.json() as Promise<HotelAvailabilityResponse>
       })
       .then((data) => {
         if (!data.overall || !Array.isArray(data.hotels)) {
-          throw new Error('API zwróciło nieprawidłowy format dostępności hoteli.')
+          throw new Error(t.invalidFormat)
         }
 
         if (capacityScope === 'selectedHotels') {
@@ -85,8 +88,8 @@ export const EventBannerBlockComponent: React.FC<EventBannerBlockProps> = ({
               .filter(Boolean),
           )
           const hotels = data.hotels.filter((hotel) => ids.has(hotel.id))
-          if (ids.size === 0) throw new Error('Nie wybrano hoteli do wyświetlenia.')
-          if (hotels.length !== ids.size) throw new Error('Nie znaleziono co najmniej jednego wybranego hotelu.')
+          if (ids.size === 0) throw new Error(t.noHotelsSelected)
+          if (hotels.length !== ids.size) throw new Error(t.hotelNotFound)
           setApiCapacity(sumCapacity(hotels.map((hotel) => hotel.availability)))
         } else {
           setApiCapacity(data.overall)
@@ -95,11 +98,11 @@ export const EventBannerBlockComponent: React.FC<EventBannerBlockProps> = ({
       .catch((error: unknown) => {
         if (typeof error === 'object' && error && 'name' in error && error.name === 'AbortError') return
         setApiCapacity(null)
-        setCapacityError(error instanceof Error ? error.message : 'Nie udało się pobrać liczby miejsc.')
+        setCapacityError(error instanceof Error ? error.message : t.fetchError)
       })
 
     return () => controller.abort()
-  }, [usesApiCapacity, capacityApiProtocol, capacityApiDomain, capacityScope, selectedHotelIds])
+  }, [usesApiCapacity, capacityApiProtocol, capacityApiDomain, capacityScope, selectedHotelIds, t])
 
   const displayedCapacity = usesApiCapacity
     ? apiCapacity && {
@@ -110,77 +113,58 @@ export const EventBannerBlockComponent: React.FC<EventBannerBlockProps> = ({
 
   const capacityVisible = showCapacity && displayedCapacity
 
-  return (
-    <div className="container py-8">
-      <div
-        className="relative overflow-hidden rounded-[28px] border-2 border-graphite px-6 py-8 sm:px-10 sm:py-10 flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between"
-        style={{
-          background:
-            'radial-gradient(60% 100% at 0% 100%, rgba(75,0,130,0.5), transparent 60%), linear-gradient(180deg, #ff9a42, #e07a28)',
-          boxShadow: '0 30px 60px -10px rgba(255,154,66,0.4)',
-        }}
-      >
-        <div className="absolute -top-8 -right-8 w-48 h-48 rounded-full bg-red/50 blur-[40px] pointer-events-none" />
+  const capacityText = 'text-[15px] font-semibold uppercase tracking-[0.1em] text-panel-ink/80'
 
-        <div className="relative z-10 flex flex-col gap-3 min-w-0">
+  return (
+    // Full-bleed brand band: the theme's --panel-bg is the section's background, not a card.
+    <section
+      className="relative w-full overflow-hidden"
+      style={{ background: 'var(--panel-bg)' }}
+    >
+      <div className="container flex flex-col gap-8 py-16 md:py-20 lg:flex-row lg:items-center lg:justify-between">
+        <div className="relative flex min-w-0 flex-col gap-3">
           {metaLine && (
-            <p className="font-mono text-xs sm:text-sm uppercase tracking-[0.2em] text-graphite/80">
-              // {metaLine}
+            <p className="text-sm font-semibold uppercase tracking-[0.14em] text-panel-ink/70">
+              <HighlightedText>{metaLine}</HighlightedText>
             </p>
           )}
 
           {heading && (
-            <h2 className="font-rajdhani font-bold text-3xl sm:text-4xl md:text-[2.75rem] leading-[1.05] uppercase tracking-tight text-graphite">
-              <HighlightedText highlightClassName="text-indigo">
-                {heading}
-              </HighlightedText>
+            <h2 className="font-rajdhani text-3xl font-bold uppercase leading-[1.05] tracking-tight text-panel-ink sm:text-4xl md:text-[2.75rem]">
+              <HighlightedText highlightClassName="text-indigo">{heading}</HighlightedText>
             </h2>
           )}
 
           {capacityVisible && (
-            <p className="font-mono text-xs sm:text-sm uppercase tracking-[0.2em] text-graphite">
-              LIMIT MIEJSC: {displayedCapacity.limit} · ZOSTAŁO: {displayedCapacity.remaining}
+            <p className={cn(capacityText, 'mt-1 flex flex-wrap items-center gap-3')}>
+              <span>{t.capacityLimit(displayedCapacity.limit)}</span>
+              <Sticker color="graphite" rotate={-3}>
+                {t.remaining(displayedCapacity.remaining)}
+              </Sticker>
             </p>
           )}
           {showCapacity && usesApiCapacity && !displayedCapacity && !capacityError && (
-            <p className="font-mono text-xs sm:text-sm uppercase tracking-[0.2em] text-graphite">
-              ŁADOWANIE DOSTĘPNOŚCI…
-            </p>
+            <p className={capacityText}>{t.loading}</p>
           )}
-          {showCapacity && capacityError && (
-            <p className="font-mono text-xs sm:text-sm uppercase tracking-[0.12em] text-graphite">
-              {capacityError}
-            </p>
-          )}
+          {showCapacity && capacityError && <p className={capacityText}>{capacityError}</p>}
         </div>
 
         {button?.label && (
-          <div className="relative z-10 flex-shrink-0">
+          <div className="relative flex-shrink-0">
             {(() => {
               const { label, appearance, ...linkProps } = button
-              const resolvedAppearance =
-                appearance === 'disabled'
-                  ? 'disabled'
-                  : appearance === 'outline'
-                    ? 'outline'
-                    : 'default'
-
               return (
                 <CMSLink
                   {...linkProps}
-                  appearance={resolvedAppearance}
+                  appearance={appearance === 'disabled' ? 'disabled' : 'secondary'}
                   size="lg"
                   label={label}
-                  className={cn(
-                    'inline-flex items-center bg-graphite text-cream px-8 py-[18px] rounded-full font-bold uppercase tracking-[0.14em] text-base shadow-none hover:translate-y-0 hover:shadow-none',
-                    resolvedAppearance === 'disabled' && 'pointer-events-none opacity-50',
-                  )}
                 />
               )
             })()}
           </div>
         )}
       </div>
-    </div>
+    </section>
   )
 }

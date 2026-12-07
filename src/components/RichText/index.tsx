@@ -24,6 +24,9 @@ import { CallToActionBlock } from '@/blocks/CallToAction/Component'
 import { GalleryBlock } from '@/blocks/Gallery/Component'
 import { cn } from '@/utilities/ui'
 import { highlightedTextJSXConverter } from '@/components/RichText/highlightedTextConverter'
+import type { Locale } from '@/i18n/config'
+import { docPath } from '@/i18n/paths'
+import { getRequestLocale } from '@/i18n/server'
 
 type NodeTypes =
   | DefaultNodeTypes
@@ -31,19 +34,22 @@ type NodeTypes =
       CTABlockProps | MediaBlockProps | GalleryBlockProps | BannerBlockProps | CodeBlockProps
     >
 
-const internalDocToHref = ({ linkNode }: { linkNode: SerializedLinkNode }) => {
-  const { value, relationTo } = linkNode.fields.doc!
-  if (typeof value !== 'object') {
-    throw new Error('Expected value to be an object')
+const internalDocToHref =
+  (locale: Locale) =>
+  ({ linkNode }: { linkNode: SerializedLinkNode }) => {
+    const { value, relationTo } = linkNode.fields.doc!
+    if (typeof value !== 'object') {
+      throw new Error('Expected value to be an object')
+    }
+    return docPath(locale, relationTo, value.slug as string | null | undefined) ?? `/${locale}`
   }
-  const slug = value.slug
-  return relationTo === 'posts' ? `/posts/${slug}` : `/${slug}`
-}
 
-const jsxConverters: JSXConvertersFunction<NodeTypes> = ({ defaultConverters }) => ({
+const makeConverters =
+  (locale: Locale): JSXConvertersFunction<NodeTypes> =>
+  ({ defaultConverters }) => ({
   ...defaultConverters,
   ...highlightedTextJSXConverter,
-  ...LinkJSXConverter({ internalDocToHref }),
+  ...LinkJSXConverter({ internalDocToHref: internalDocToHref(locale) }),
   blocks: {
     banner: ({ node }) => <BannerBlock className="col-start-2 mb-4" {...node.fields} />,
     mediaBlock: ({ node }) => (
@@ -72,13 +78,18 @@ type Props = {
   data: DefaultTypedEditorState
   enableGutter?: boolean
   enableProse?: boolean
+  /**
+   * Locale for internal links. Server components can omit it (read from the request); client
+   * components must pass `useLocale()`.
+   */
+  locale?: Locale
 } & React.HTMLAttributes<HTMLDivElement>
 
 export default function RichText(props: Props) {
-  const { className, enableProse = true, enableGutter = true, ...rest } = props
+  const { className, enableProse = true, enableGutter = true, locale, ...rest } = props
   return (
     <ConvertRichText
-      converters={jsxConverters}
+      converters={makeConverters(locale ?? getRequestLocale())}
       className={cn(
         'payload-richtext',
         {

@@ -6,7 +6,9 @@ import React from 'react'
 import RichText from '@/components/RichText'
 
 import { CollectionArchive } from '@/components/CollectionArchive'
-import { publishedPostsByCategoriesWhere, publishedPostsWhere } from '@/utilities/publishedPosts'
+import { publishedPostsWhere } from '@/utilities/publishedPosts'
+import { currentPostsWhere } from '@/utilities/seasons'
+import { getRequestLocale } from '@/i18n/server'
 
 export const ArchiveBlock: React.FC<
   ArchiveBlockProps & {
@@ -16,6 +18,7 @@ export const ArchiveBlock: React.FC<
   const { id, categories, introContent, limit: limitFromProps, populateBy, selectedDocs } = props
 
   const limit = limitFromProps || 3
+  const locale = getRequestLocale()
 
   let posts: Post[] = []
 
@@ -31,10 +34,11 @@ export const ArchiveBlock: React.FC<
         collection: 'posts',
         depth: 1,
         limit,
+        locale,
         where:
           flattenedCategories && flattenedCategories.length > 0
-            ? publishedPostsByCategoriesWhere(flattenedCategories)
-            : publishedPostsWhere(),
+            ? currentPostsWhere([{ categories: { in: flattenedCategories } }])
+            : currentPostsWhere(),
       })
 
       posts = fetchedPosts.docs
@@ -55,8 +59,10 @@ export const ArchiveBlock: React.FC<
             collection: 'posts',
             depth: 1,
             limit: selectedPostIDs.length,
+            locale,
             where: {
               and: [
+                // Hand-picked posts show even when their season is archived.
                 ...(publishedPostsWhere().and ?? []),
                 {
                   id: {

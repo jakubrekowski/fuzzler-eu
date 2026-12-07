@@ -3,7 +3,12 @@
 
 @config '../../../tailwind.config.mjs';
 
-@custom-variant dark (&:is([data-theme='dark'] *));
+/* Site themes — each file scopes its tokens to [data-site-theme='<id>'] (see src/themes/registry.ts). */
+@import '../../themes/fuzzler/theme.css';
+@import '../../themes/water/theme.css';
+
+@custom-variant dark (&:is([data-mode='dark'] *));
+@custom-variant light (&:is([data-mode='light'] *));
 @custom-variant sm (@media (width >= theme(--breakpoint-sm)));
 @custom-variant md (@media (width >= theme(--breakpoint-md)));
 @custom-variant lg (@media (width >= theme(--breakpoint-lg)));
@@ -43,23 +48,11 @@
   --breakpoint-lg: 64rem;
   --breakpoint-xl: 80rem;
   --breakpoint-2xl: 86rem;
-  --font-mono: var(--font-geist-mono);
-  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+  --font-sans: var(--font-rajdhani), system-ui, sans-serif;
   --font-rajdhani: var(--font-rajdhani);
   --font-jetbrains: var(--font-jetbrains-mono);
 
-  /* Fuzzler brand colours */
-  --color-orange: #ff9a42;
-  --color-orange-dark: #b5641f;
-  --color-red: #f84949;
-  --color-green: #79e69c;
-  --color-indigo: #4b0082;
-  --color-indigo-deep: #2a0049;
-  --color-graphite: #2d2d2a;
-  --color-graphite-dark: #1b1b19;
-  --color-cream: #fdf9f3;
-  --color-cream-dim: #e8e2d6;
-  --color-line: rgba(253,249,243,0.12);
 }
 
 @layer utilities {
@@ -76,32 +69,33 @@
 }
 
 /* ------------------------------------------------------------------ */
-/* FUZZLER DESIGN SYSTEM — CSS VARIABLES                               */
+/* FUZZLER DESIGN SYSTEM — SEMANTIC VARIABLES                          */
+/* Raw palette tokens (--surface-0, --ink, --accent …) come from the   */
+/* active theme file; everything below only maps roles onto them.      */
 /* ------------------------------------------------------------------ */
 :root {
-  --background: #1b1b19;
-  --foreground: #fdf9f3;
-  --card: #2d2d2a;
-  --card-foreground: #fdf9f3;
-  --popover: #2d2d2a;
-  --popover-foreground: #fdf9f3;
-  --primary: #ff9a42;
-  --primary-foreground: #2d2d2a;
-  --secondary: #2d2d2a;
-  --secondary-foreground: #fdf9f3;
-  --muted: #2d2d2a;
-  --muted-foreground: #e8e2d6;
-  --accent: #ff9a42;
-  --accent-foreground: #2d2d2a;
-  --destructive: #f84949;
-  --destructive-foreground: #fdf9f3;
-  --border: rgba(253,249,243,0.12);
-  --input: rgba(253,249,243,0.12);
-  --ring: #ff9a42;
+  --background: var(--surface-0);
+  --foreground: var(--ink);
+  --card: var(--surface-1);
+  --card-foreground: var(--ink);
+  --popover: var(--surface-1);
+  --popover-foreground: var(--ink);
+  --primary: var(--accent);
+  --primary-foreground: var(--on-accent);
+  --secondary: var(--surface-1);
+  --secondary-foreground: var(--ink);
+  --muted: var(--surface-1);
+  --muted-foreground: var(--ink-dim);
+  --accent-foreground: var(--on-accent);
+  --destructive: var(--signal-red);
+  --destructive-foreground: var(--ink);
+  --border: var(--line);
+  --input: var(--line);
+  --ring: var(--accent);
   --radius: 0.625rem;
-  --success: #79e69c;
-  --warning: #ff9a42;
-  --error: #f84949;
+  --success: var(--signal-green);
+  --warning: var(--accent);
+  --error: var(--signal-red);
 
   /* Fixed header height — updated at runtime by FixedHeaderHeight */
   --header-h: 4rem;
@@ -113,56 +107,6 @@
   :root {
     --header-h: 5.25rem;
   }
-}
-
-[data-theme='dark'] {
-  --background: #1b1b19;
-  --foreground: #fdf9f3;
-  --card: #2d2d2a;
-  --card-foreground: #fdf9f3;
-  --popover: #2d2d2a;
-  --popover-foreground: #fdf9f3;
-  --primary: #ff9a42;
-  --primary-foreground: #2d2d2a;
-  --secondary: #2d2d2a;
-  --secondary-foreground: #fdf9f3;
-  --muted: #2d2d2a;
-  --muted-foreground: #e8e2d6;
-  --accent: #ff9a42;
-  --accent-foreground: #2d2d2a;
-  --destructive: #f84949;
-  --destructive-foreground: #fdf9f3;
-  --border: rgba(253,249,243,0.12);
-  --input: rgba(253,249,243,0.12);
-  --ring: #ff9a42;
-  --success: #79e69c;
-  --warning: #ff9a42;
-  --error: #f84949;
-}
-
-[data-theme='light'] {
-  --background: #1b1b19;
-  --foreground: #fdf9f3;
-  --card: #2d2d2a;
-  --card-foreground: #fdf9f3;
-  --popover: #2d2d2a;
-  --popover-foreground: #fdf9f3;
-  --primary: #ff9a42;
-  --primary-foreground: #2d2d2a;
-  --secondary: #2d2d2a;
-  --secondary-foreground: #fdf9f3;
-  --muted: #2d2d2a;
-  --muted-foreground: #e8e2d6;
-  --accent: #ff9a42;
-  --accent-foreground: #2d2d2a;
-  --destructive: #f84949;
-  --destructive-foreground: #fdf9f3;
-  --border: rgba(253,249,243,0.12);
-  --input: rgba(253,249,243,0.12);
-  --ring: #ff9a42;
-  --success: #79e69c;
-  --warning: #ff9a42;
-  --error: #f84949;
 }
 
 @theme inline {
@@ -192,6 +136,26 @@
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-error: var(--error);
+
+  /* Brand names kept as utility names (text-orange, bg-graphite-dark …) — they now
+     resolve to the active theme's roles, so one class works in every theme. */
+  --color-orange: var(--accent);
+  --color-orange-dark: var(--accent-strong);
+  --color-accent-hover: var(--accent-hover);
+  --color-on-accent: var(--on-accent);
+  --color-red: var(--signal-red);
+  --color-green: var(--signal-green);
+  --color-indigo: var(--signal-indigo);
+  --color-indigo-deep: var(--signal-indigo-deep);
+  --color-on-signal: var(--on-signal);
+  --color-graphite: var(--surface-1);
+  --color-graphite-dark: var(--surface-0);
+  --color-cream: var(--ink);
+  --color-cream-dim: var(--ink-dim);
+  --color-line: var(--line);
+  /* Hairlines and washes: white on dark modes, ink on light modes. */
+  --color-veil: var(--veil);
+  --color-panel-ink: var(--panel-ink);
 }
 
 @layer base {
@@ -199,8 +163,8 @@
     @apply border-border outline-ring/50;
   }
   html {
-    background: #1b1b19;
-    color: #fdf9f3;
+    background: var(--surface-0);
+    color: var(--ink);
     font-family: var(--font-rajdhani, 'Rajdhani'), sans-serif;
     font-size: 17px;
     line-height: 1.5;
@@ -208,8 +172,8 @@
     overflow-x: clip;
   }
   body {
-    background: #1b1b19;
-    color: #fdf9f3;
+    background: var(--surface-0);
+    color: var(--ink);
     font-family: var(--font-rajdhani, 'Rajdhani'), sans-serif;
     font-size: 17px;
     line-height: 1.5;
@@ -242,15 +206,15 @@
 /* PROSE OVERRIDES                                                      */
 /* ------------------------------------------------------------------ */
 .prose {
-  --tw-prose-body: #e8e2d6;
-  --tw-prose-headings: #fdf9f3;
-  --tw-prose-links: #ff9a42;
-  --tw-prose-bold: #fdf9f3;
-  --tw-prose-bullets: #ff9a42;
-  --tw-prose-counters: #ff9a42;
-  --tw-prose-quotes: #e8e2d6;
-  --tw-prose-code: #ff9a42;
-  --tw-prose-pre-bg: #2d2d2a;
+  --tw-prose-body: var(--ink-dim);
+  --tw-prose-headings: var(--ink);
+  --tw-prose-links: var(--accent);
+  --tw-prose-bold: var(--ink);
+  --tw-prose-bullets: var(--accent);
+  --tw-prose-counters: var(--accent);
+  --tw-prose-quotes: var(--ink-dim);
+  --tw-prose-code: var(--accent);
+  --tw-prose-pre-bg: var(--surface-1);
   font-family: var(--font-rajdhani, 'Rajdhani'), sans-serif;
 }
 
@@ -287,12 +251,12 @@
 
 .prose ul > li::marker,
 .fuzz-article-body ul > li::marker {
-  color: #ff9a42;
+  color: var(--accent);
 }
 
 .prose ol > li::marker,
 .fuzz-article-body ol > li::marker {
-  color: #ff9a42;
+  color: var(--accent);
   font-weight: 700;
 }
 
@@ -307,13 +271,13 @@
   position: relative;
   margin: 2rem 0;
   padding: 1.5rem 1.75rem 1.5rem 2rem;
-  background: #2d2d2a;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-inline-start: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--surface-1);
+  border: 1px solid color-mix(in oklab, var(--veil) 8%, transparent);
+  border-inline-start: 1px solid color-mix(in oklab, var(--veil) 8%, transparent);
   border-radius: 14px;
   font-size: 1.125rem;
   line-height: 1.6;
-  color: #e8e2d6;
+  color: var(--ink-dim);
   font-style: normal;
 }
 
@@ -328,7 +292,7 @@
   height: 58%;
   min-height: 2.5rem;
   max-height: calc(100% - 2rem);
-  background: #ff9a42;
+  background: var(--accent);
   border-radius: 2px;
 }
 
@@ -349,7 +313,7 @@
   font-size: 0.75rem;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: rgba(232, 226, 214, 0.85);
+  color: color-mix(in oklab, var(--ink-dim) 85%, transparent);
 }
 
 .prose blockquote cite,
@@ -361,7 +325,7 @@
   font-size: 0.75rem;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: rgba(232, 226, 214, 0.85);
+  color: color-mix(in oklab, var(--ink-dim) 85%, transparent);
 }
 
 /* FuzzNews article body */
@@ -369,7 +333,7 @@
   font-family: var(--font-rajdhani, 'Rajdhani'), sans-serif;
   font-size: 18px;
   line-height: 1.6;
-  color: #fdf9f3;
+  color: var(--ink);
 }
 
 .fuzz-article-body h1 {
@@ -394,7 +358,7 @@
 
 .fuzz-article-body h2 em {
   font-style: normal;
-  color: #ff9a42;
+  color: var(--accent);
 }
 
 .fuzz-article-body h3 {
@@ -411,40 +375,40 @@
   text-transform: uppercase;
   letter-spacing: 0.06em;
   margin: 1.5rem 0 0.5rem;
-  color: #e8e2d6;
+  color: var(--ink-dim);
 }
 
 .fuzz-article-body p {
   margin-bottom: 18px;
-  color: #fdf9f3;
+  color: var(--ink);
   font-size: 18px;
 }
 
 .fuzz-article-body p strong,
 .fuzz-article-body strong {
-  color: #fdf9f3;
+  color: var(--ink);
   font-weight: 700;
 }
 
 .fuzz-article-body em {
-  color: #ff9a42;
+  color: var(--accent);
   font-style: italic;
 }
 
 .fuzz-article-body a {
-  color: #ff9a42;
-  border-bottom: 1px dashed #ff9a42;
+  color: var(--accent);
+  border-bottom: 1px dashed var(--accent);
   text-decoration: none;
 }
 
 .fuzz-article-body a:hover {
-  color: #fdf9f3;
-  border-bottom-color: #fdf9f3;
+  color: var(--ink);
+  border-bottom-color: var(--ink);
 }
 
 .fuzz-article-body :is(ul, ol) {
   font-size: 18px;
-  color: #fdf9f3;
+  color: var(--ink);
 }
 
 .fuzz-article-body li {
@@ -454,14 +418,14 @@
 .fuzz-article-body hr {
   margin: 2.5rem 0;
   border: none;
-  border-top: 1px dashed rgba(253, 249, 243, 0.2);
+  border-top: 1px dashed color-mix(in oklab, var(--ink) 20%, transparent);
 }
 
 .fuzz-article-body code {
   font-family: var(--font-jetbrains, 'JetBrains Mono'), monospace;
   font-size: 0.9em;
-  color: #ff9a42;
-  background: rgba(255, 154, 66, 0.1);
+  color: var(--accent);
+  background: color-mix(in oklab, var(--accent) 12%, transparent);
   padding: 0.1em 0.35em;
   border-radius: 4px;
 }
@@ -469,8 +433,8 @@
 .fuzz-article-body pre {
   margin: 1.5rem 0;
   padding: 1.25rem;
-  background: #2d2d2a;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--surface-1);
+  border: 1px solid color-mix(in oklab, var(--veil) 8%, transparent);
   border-radius: 12px;
   overflow-x: auto;
 }
@@ -489,7 +453,7 @@
   font-family: var(--font-jetbrains, 'JetBrains Mono'), monospace;
   font-size: 12px;
   letter-spacing: 0.16em;
-  color: #e8e2d6;
+  color: var(--ink-dim);
   text-transform: uppercase;
   text-align: center;
 }
@@ -508,8 +472,32 @@
 /* FUZZLER UI COMPONENTS                                              */
 /* ------------------------------------------------------------------ */
 @layer components {
+  /*
+   * Design system primitives — use these instead of one-off label styles.
+   *   .eyebrow  small orange kicker above a heading
+   *   .meta     secondary metadata (dates, counts, captions)
+   *   .h-section / .h-item  the two heading sizes below the hero
+   */
+  .eyebrow {
+    @apply font-rajdhani text-sm font-semibold uppercase tracking-[0.14em] text-orange;
+  }
+  .meta {
+    @apply font-rajdhani text-sm font-semibold uppercase tracking-[0.1em] text-cream-dim/70;
+  }
+  .h-section {
+    @apply font-rajdhani text-5xl font-bold uppercase leading-[0.9] tracking-tight text-cream md:text-7xl;
+  }
+  .h-item {
+    @apply font-rajdhani text-2xl font-bold uppercase leading-none tracking-tight text-cream;
+  }
+
+  /* The brand ground for page heroes — defined per theme (--glow-bg). */
+  .bg-brand-glow {
+    background: var(--glow-bg);
+  }
+
   .btn-ghost {
-    @apply inline-flex items-center gap-[10px] px-5 py-[11px] rounded-full border border-white/10 text-cream font-semibold uppercase tracking-[0.1em] text-sm transition-all duration-200 hover:bg-white/[0.06] hover:border-cream-dim;
+    @apply inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-veil/15 text-cream font-bold uppercase tracking-[0.08em] text-sm transition-colors duration-150 hover:bg-veil/[0.04] hover:border-cream/40;
   }
   
   .mono {
@@ -521,11 +509,267 @@
   }
 }
 
-html {
-  opacity: 0;
+/* ------------------------------------------------------------------ */
+/* COLOUR MODE TOGGLE — the visible icon/label follows data-mode-pref  */
+/* set on <html> before first paint, so nothing swaps on hydration.    */
+/* ------------------------------------------------------------------ */
+.color-mode-toggle [data-pref] {
+  display: none;
+}
+html:not([data-mode-pref]) .color-mode-toggle [data-pref='system'],
+html[data-mode-pref='system'] .color-mode-toggle [data-pref='system'],
+html[data-mode-pref='light'] .color-mode-toggle [data-pref='light'],
+html[data-mode-pref='dark'] .color-mode-toggle [data-pref='dark'] {
+  display: inline-flex;
 }
 
-html[data-theme='dark'],
-html[data-theme='light'] {
-  opacity: initial;
+/* ------------------------------------------------------------------ */
+/* TELEGRAM STICKERS (see components/TelegramSticker)                 */
+/* ------------------------------------------------------------------ */
+/*
+ * Die-cut look built from stacked drop-shadows: each one shadows the previous result, so
+ * four hard white offsets grow into a solid outline that follows the art's alpha. The last
+ * shadow lifts the sticker off the page. Works on <img> and on alpha <video>.
+ */
+.tg-sticker {
+  --tg-cut: 3px;
+  --tg-lift: 0 8px 14px rgba(0, 0, 0, 0.32);
+  filter: drop-shadow(var(--tg-lift));
+  transition:
+    rotate 220ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    translate 220ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    scale 220ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    filter 220ms ease-out;
+}
+.tg-sticker[data-outline='true'] {
+  filter: drop-shadow(var(--tg-cut) 0 0 #fff) drop-shadow(calc(var(--tg-cut) * -1) 0 0 #fff)
+    drop-shadow(0 var(--tg-cut) 0 #fff) drop-shadow(0 calc(var(--tg-cut) * -1) 0 #fff)
+    drop-shadow(var(--tg-lift));
+}
+.tg-sticker[data-size='sm'] {
+  --tg-cut: 2px;
+}
+@media (hover: hover) {
+  .tg-sticker:hover {
+    --tg-lift: 0 16px 22px rgba(0, 0, 0, 0.38);
+    rotate: 0deg !important;
+    translate: 0 -6px;
+    scale: 1.06;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tg-sticker {
+    transition: none;
+  }
+}
+
+/* ── Interactive map (Dashboard block, Leaflet) ─────────────────────────── */
+.fz-map .leaflet-container {
+  background: var(--surface-1);
+  font-family: inherit;
+}
+.fz-map .leaflet-tile-pane {
+  filter: saturate(0.55) contrast(0.95);
+}
+:is([data-mode='dark'] *).fz-map .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) saturate(0.4) brightness(0.85) contrast(0.9);
+}
+.fz-map .leaflet-control-zoom a {
+  background: var(--surface-0);
+  color: var(--ink);
+  border-color: var(--line);
+}
+.fz-map .leaflet-control-zoom a:hover {
+  background: var(--surface-1);
+  color: var(--accent);
+}
+.fz-map .leaflet-container .leaflet-control-attribution {
+  background: color-mix(in srgb, var(--surface-0) 80%, transparent);
+  color: var(--ink-dim);
+  font-size: 10px;
+}
+.fz-map .leaflet-container .leaflet-control-attribution a {
+  color: inherit;
+  text-decoration: underline;
+}
+.fz-map .fz-map-title {
+  margin: 16px 0 0 16px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--surface-0);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+.fz-map .leaflet-top.leaflet-right .leaflet-control {
+  margin: 16px 16px 0 0;
+}
+.fz-map-marker {
+  background: none;
+  border: 0;
+}
+.fz-map-marker:focus-visible {
+  outline: none;
+}
+.fz-map-marker:focus-visible .fz-pin {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+.fz-pin {
+  --pin-bg: var(--surface-0);
+  --pin-fg: var(--ink);
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  background: var(--pin-bg);
+  color: var(--pin-fg);
+  border: 2px solid var(--pin-fg);
+  box-shadow: 0 3px 10px rgb(0 0 0 / 0.35);
+  transition: transform 150ms ease;
+}
+.fz-pin::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -8px;
+  translate: -50% 0;
+  border: 6px solid transparent;
+  border-top: 7px solid var(--pin-fg);
+  border-bottom: 0;
+}
+.fz-pin svg {
+  width: 20px;
+  height: 20px;
+}
+.fz-map-marker:hover .fz-pin {
+  transform: translateY(-2px);
+}
+.fz-pin[data-tone='transit'] {
+  --pin-bg: var(--signal-indigo);
+  --pin-fg: #fff;
+}
+.fz-pin[data-tone='parking'] {
+  --pin-bg: #2563eb;
+  --pin-fg: #fff;
+}
+.fz-pin[data-tone='accent'] {
+  --pin-bg: var(--accent);
+  --pin-fg: var(--on-accent);
+}
+.fz-pin[data-venue] {
+  width: 48px;
+  height: 48px;
+  box-shadow:
+    0 0 0 6px var(--accent-glow, rgb(255 154 66 / 0.35)),
+    0 4px 14px rgb(0 0 0 / 0.4);
+}
+.fz-pin[data-venue] svg {
+  width: 24px;
+  height: 24px;
+}
+
+.fz-map-tooltip.leaflet-tooltip,
+.fz-map-popup .leaflet-popup-content-wrapper,
+.fz-map-popup .leaflet-popup-tip {
+  background: var(--surface-0);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.35);
+}
+.fz-map-tooltip.leaflet-tooltip {
+  padding: 8px 10px;
+  border-radius: 10px;
+  white-space: normal;
+  font-family: inherit;
+}
+.fz-map-tooltip.leaflet-tooltip-top::before {
+  border-top-color: var(--surface-0);
+}
+.fz-map-popup .leaflet-popup-content-wrapper {
+  border-radius: 14px;
+}
+.fz-map-popup .leaflet-popup-content {
+  margin: 14px 16px;
+  font-family: inherit;
+  font-size: 15px;
+  line-height: 1.4;
+}
+.fz-map-popup .leaflet-popup-content p {
+  margin: 0;
+}
+.fz-map-popup a.leaflet-popup-close-button {
+  color: var(--ink-dim);
+}
+.fz-map-kicker {
+  font-family: var(--font-jetbrains, ui-monospace), monospace;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.fz-map-name {
+  font-weight: 700;
+  line-height: 1.2;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+.fz-map-dim {
+  color: var(--ink-dim);
+}
+.fz-line {
+  display: inline-grid;
+  place-items: center;
+  min-width: 2.1em;
+  padding: 1px 6px;
+  border-radius: 6px;
+  font-family: var(--font-jetbrains, ui-monospace), monospace;
+  font-size: 13px;
+  font-weight: 700;
+  background: var(--ink);
+  color: var(--surface-0);
+}
+.fz-line[data-type='night'] {
+  background: var(--signal-indigo);
+  color: #fff;
+}
+.fz-line[data-type='express'] {
+  background: var(--signal-red);
+  color: var(--on-signal);
+}
+.fz-line[data-type='regional'] {
+  background: var(--signal-green);
+  color: var(--on-signal);
+}
+.fz-map-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink) !important;
+  transition: border-color 150ms ease, color 150ms ease;
+}
+.fz-map-btn:hover {
+  border-color: var(--accent);
+}
+.fz-map-btn[data-primary] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent) !important;
+}
+.fz-map-btn[data-primary]:hover {
+  background: var(--accent-hover);
+}
+.fz-map-btn svg {
+  width: 15px;
+  height: 15px;
 }

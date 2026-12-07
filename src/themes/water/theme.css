@@ -1,0 +1,177 @@
+/*
+ * Woda — "Low tide".
+ * Palette: #C8D5C7 · #86B1AC · #3E767E · #173C4A · #0A1A24 (0 → 100 %).
+ * Two modes: deep water (dark) and shallows (light). `data-mode` is set before first paint
+ * by the inline script in the root layout; without it the theme falls back to dark.
+ */
+[data-site-theme='water'] {
+  color-scheme: dark;
+
+  --tide-0: #c8d5c7;
+  --tide-25: #86b1ac;
+  --tide-50: #3e767e;
+  --tide-75: #173c4a;
+  --tide-100: #0a1a24;
+  --gradient-low-tide: linear-gradient(
+    180deg,
+    var(--tide-0) 0%,
+    var(--tide-25) 25%,
+    var(--tide-50) 50%,
+    var(--tide-75) 75%,
+    var(--tide-100) 100%
+  );
+
+  /* Deep water */
+  --surface-0: #0a1a24;
+  --surface-1: #11303b;
+  --ink: #dfe8de;
+  --ink-dim: #a9c3bf;
+  --line: rgba(200, 213, 199, 0.14);
+  --veil: #c8d5c7;
+
+  --accent: #86b1ac;
+  --accent-strong: #3e767e;
+  --accent-hover: #a2c6c1;
+  --accent-glow: rgba(134, 177, 172, 0.45);
+  --on-accent: #0a1a24;
+
+  --signal-red: #e8907f;
+  --signal-green: #a8dcbd;
+  --signal-indigo: #173c4a;
+  --signal-indigo-deep: #0a1a24;
+  --on-signal: #0a1a24;
+
+  --panel-bg:
+    radial-gradient(60% 140% at 100% 0%, rgba(255, 255, 255, 0.28), transparent 65%),
+    linear-gradient(180deg, var(--tide-0) 0%, var(--tide-25) 100%);
+  --panel-ink: #0a1a24;
+
+  --glow-bg: linear-gradient(180deg, #1f4a57 0%, var(--tide-75) 38%, var(--tide-100) 100%);
+  --glow-strong-bg:
+    radial-gradient(80% 60% at 25% 15%, rgba(62, 118, 126, 0.45) 0%, transparent 60%),
+    linear-gradient(180deg, #0f2833 0%, var(--tide-100) 85%);
+
+  --hero-art-bg: var(--gradient-low-tide);
+  --hero-art-shadow: rgba(10, 26, 36, 0.8);
+
+  /* Wave-lines decor */
+  --wave-stroke: var(--tide-0);
+  --wave-opacity: 0.26;
+}
+
+/* Shallows */
+[data-site-theme='water'][data-mode='light'] {
+  color-scheme: light;
+
+  --surface-0: #eef2ec;
+  --surface-1: #dfe7dd;
+  --ink: #0a1a24;
+  --ink-dim: #2e4c54;
+  --line: rgba(10, 26, 36, 0.12);
+  --veil: #0a1a24;
+
+  --accent: #3e767e;
+  --accent-strong: #173c4a;
+  --accent-hover: #336870;
+  --accent-glow: rgba(62, 118, 126, 0.35);
+  --on-accent: #f4f7f2;
+
+  --signal-red: #b4473a;
+  --signal-green: #2c7550;
+  --signal-indigo: #86b1ac;
+  --signal-indigo-deep: #3e767e;
+  --on-signal: #f4f7f2;
+
+  --panel-bg:
+    radial-gradient(60% 140% at 100% 0%, rgba(134, 177, 172, 0.3), transparent 65%),
+    linear-gradient(180deg, var(--tide-75) 0%, var(--tide-100) 100%);
+  --panel-ink: #dfe8de;
+
+  --glow-bg: linear-gradient(180deg, var(--tide-0) 0%, #a9c6c0 70%, var(--tide-25) 100%);
+  --glow-strong-bg: linear-gradient(180deg, #dbe5d9 0%, #eef2ec 85%);
+
+  --hero-art-shadow: rgba(23, 60, 74, 0.45);
+
+  --wave-stroke: #f4f7f2;
+  --wave-opacity: 0.55;
+}
+
+/* ------------------------------------------------------------------ */
+/* Wave lines decor (src/themes/water/WaterWaves.tsx)                  */
+/* One 320 px period, a single line per 28 px tile; layer b is offset  */
+/* by 14 px, so together the lines sit on a 14 px pitch.               */
+/* ------------------------------------------------------------------ */
+.water-waves {
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.55) 55%, rgba(0, 0, 0, 0.12) 100%);
+  mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.55) 55%, rgba(0, 0, 0, 0.12) 100%);
+}
+
+.water-waves--ground {
+  background: var(--glow-bg);
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+.water-waves__layer {
+  --wave-tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='28' viewBox='0 0 320 28'%3E%3Cpath d='M0 7C26 3.5 54 3.5 80 7S134 10.5 160 7S214 4.5 240 7S294 10.5 320 7' fill='none' stroke='%23000' stroke-width='1.1'/%3E%3C/svg%3E");
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: calc(100% + 320px);
+  background-color: var(--wave-stroke);
+  opacity: var(--wave-opacity);
+  -webkit-mask-image: var(--wave-tile);
+  mask-image: var(--wave-tile);
+  -webkit-mask-size: 320px 28px;
+  mask-size: 320px 28px;
+  -webkit-mask-repeat: repeat;
+  mask-repeat: repeat;
+  will-change: transform;
+}
+
+.water-waves--ground .water-waves__layer {
+  -webkit-mask-image: var(--wave-tile), linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.5) 60%, rgba(0, 0, 0, 0.1) 100%);
+  mask-image: var(--wave-tile), linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.5) 60%, rgba(0, 0, 0, 0.1) 100%);
+  -webkit-mask-size: 320px 28px, 100% 100%;
+  mask-size: 320px 28px, 100% 100%;
+  -webkit-mask-repeat: repeat, no-repeat;
+  mask-repeat: repeat, no-repeat;
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+
+.water-waves__layer--a {
+  animation: water-drift-left 22s linear infinite;
+}
+
+.water-waves__layer--b {
+  left: -320px;
+  -webkit-mask-position: 0 14px;
+  mask-position: 0 14px;
+  animation: water-drift-right 31s linear infinite;
+}
+
+.water-waves--ground .water-waves__layer--b {
+  -webkit-mask-position: 0 14px, 0 0;
+  mask-position: 0 14px, 0 0;
+}
+
+@keyframes water-drift-left {
+  to {
+    transform: translate3d(-320px, 0, 0);
+  }
+}
+
+@keyframes water-drift-right {
+  to {
+    transform: translate3d(320px, 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .water-waves__layer {
+    animation: none;
+  }
+}

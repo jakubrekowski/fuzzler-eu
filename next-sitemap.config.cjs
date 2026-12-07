@@ -7,7 +7,8 @@ const SITE_URL =
 module.exports = {
   siteUrl: SITE_URL,
   generateRobotsTxt: true,
-  exclude: ['/posts-sitemap.xml', '/pages-sitemap.xml', '/*', '/posts/*'],
+  // Pages and posts (in every locale) come from the dynamic sitemaps below.
+  exclude: ['/posts-sitemap.xml', '/pages-sitemap.xml', '/*', '/*/*', '/*/posts/*'],
   robotsTxtOptions: {
     policies: [
       {

@@ -2,41 +2,45 @@ import type { CollectionAfterChangeHook, CollectionAfterDeleteHook } from 'paylo
 
 import { revalidateTag } from 'next/cache'
 import { invalidatePublicCache } from '@/utilities/cache/invalidatePublicCache'
+import { localizedDocPaths } from '@/utilities/cache/localizedPaths'
 
 import type { Page } from '../../../payload-types'
 
 export const revalidatePage: CollectionAfterChangeHook<Page> = async ({
   doc,
   previousDoc,
-  req: { payload, context },
+  req,
 }) => {
+  const { payload, context } = req
   if (!context.disableRevalidate) {
-    if (doc._status === 'published') {
-      const path = doc.slug === 'home' ? '/' : `/${doc.slug}`
+    const wasPublished = previousDoc?._status === 'published'
+    if (doc._status === 'published' || wasPublished) {
+      // Slugs are localized: refresh the page in every language (and its old URL, if renamed).
+      const paths = await localizedDocPaths({
+        collection: 'pages',
+        id: doc.id,
+        req,
+        extraSlugs: [doc.slug, previousDoc?.slug],
+      })
 
-      payload.logger.info(`Revalidating page at path: ${path}`)
+      payload.logger.info(`Revalidating page at paths: ${paths.join(', ')}`)
 
-      await invalidatePublicCache({ paths: [path] })
-      revalidateTag('pages-sitemap', 'max')
-    }
-
-    // If the page was previously published, we need to revalidate the old path
-    if (previousDoc?._status === 'published' && doc._status !== 'published') {
-      const oldPath = previousDoc.slug === 'home' ? '/' : `/${previousDoc.slug}`
-
-      payload.logger.info(`Revalidating old page at path: ${oldPath}`)
-
-      await invalidatePublicCache({ paths: [oldPath] })
+      await invalidatePublicCache({ paths })
       revalidateTag('pages-sitemap', 'max')
     }
   }
   return doc
 }
 
-export const revalidateDelete: CollectionAfterDeleteHook<Page> = async ({ doc, req: { context } }) => {
-  if (!context.disableRevalidate) {
-    const path = doc?.slug === 'home' ? '/' : `/${doc?.slug}`
-    await invalidatePublicCache({ paths: [path] })
+export const revalidateDelete: CollectionAfterDeleteHook<Page> = async ({ doc, req }) => {
+  if (!req.context.disableRevalidate) {
+    const paths = await localizedDocPaths({
+      collection: 'pages',
+      id: doc.id,
+      req,
+      extraSlugs: [doc?.slug],
+    })
+    await invalidatePublicCache({ paths })
     revalidateTag('pages-sitemap', 'max')
   }
 

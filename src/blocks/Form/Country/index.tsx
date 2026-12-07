@@ -13,6 +13,7 @@ import React from 'react'
 import { Controller } from 'react-hook-form'
 
 import { Error } from '../Error'
+import { RequiredHint } from '../RequiredMark'
 import { Width } from '../Width'
 import { countryOptions } from './options'
 
@@ -29,7 +30,7 @@ export const Country: React.FC<
 
         {required && (
           <span className="required">
-            * <span className="sr-only">(required)</span>
+            * <RequiredHint />
           </span>
         )}
       </Label>

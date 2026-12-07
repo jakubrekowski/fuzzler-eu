@@ -25,6 +25,7 @@ export const Header: GlobalConfig = {
     {
       name: 'logoText',
       type: 'text',
+      localized: true,
       admin: {
         condition: (_, { logoType } = {}) => logoType === 'text',
       },
@@ -40,6 +41,7 @@ export const Header: GlobalConfig = {
     {
       name: 'navItems',
       type: 'array',
+      localized: true,
       fields: [
         link({
           appearances: false,
@@ -56,6 +58,7 @@ export const Header: GlobalConfig = {
     {
       name: 'cta',
       type: 'group',
+      localized: true,
       label: 'Przycisk CTA',
       admin: {
         description: 'Pomarańczowy przycisk w menu (desktop i mobile), np. „Zapisz się”.',

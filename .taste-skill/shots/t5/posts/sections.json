@@ -1,0 +1,86 @@
+{
+ "url": "http://localhost:3100/posts",
+ "views": {
+  "desktop": {
+   "width": 1440,
+   "height": 900,
+   "navH": 0,
+   "scrollHeight": 2149,
+   "screens": 2.39,
+   "sections": [
+    {
+     "n": 1,
+     "tag": "section",
+     "id": "",
+     "cls": "bg-brand-glow relative overflow-hidden border-b border-white",
+     "top": 0,
+     "h": 533,
+     "hScreens": 0.59,
+     "offGrid": 533,
+     "tiles": [
+      {
+       "file": "desktop-sec-01-a.jpg",
+       "scrollY": 0
+      }
+     ]
+    },
+    {
+     "n": 2,
+     "tag": "div",
+     "id": "",
+     "cls": "sticky top-[var(--header-h,64px)] z-20 border-b border-white",
+     "top": 533,
+     "h": 81,
+     "hScreens": 0.09,
+     "offGrid": 81,
+     "tiles": [
+      {
+       "file": "desktop-sec-02-a.jpg",
+       "scrollY": 533
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "tag": "div",
+     "id": "",
+     "cls": "container py-14 md:py-20",
+     "top": 614,
+     "h": 1144,
+     "hScreens": 1.27,
+     "offGrid": 244,
+     "tiles": [
+      {
+       "file": "desktop-sec-03-a.jpg",
+       "scrollY": 614
+      },
+      {
+       "file": "desktop-sec-03-b.jpg",
+       "scrollY": 858
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "tag": "footer",
+     "id": "",
+     "cls": "bg-graphite-dark pt-12 pb-8 px-5 border-t border-white/[0.05",
+     "top": 1758,
+     "h": 391,
+     "hScreens": 0.43,
+     "offGrid": 391,
+     "tiles": [
+      {
+       "file": "desktop-sec-04-a.jpg",
+       "scrollY": 1223,
+       "cutTop": 535,
+       "height": 365
+      }
+     ]
+    }
+   ],
+   "consoleErrors": []
+  }
+ },
+ "at": "2026-12-05T22:28:09.853Z"
+}

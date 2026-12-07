@@ -3,6 +3,7 @@ import { cn } from '@/utilities/ui'
 import { HighlightedText } from '@/components/HighlightedText'
 
 interface SectionHeaderProps {
+  /** Not rendered: the design has no kicker labels above headings. Kept for CMS compatibility. */
   tagline?: string | null
   title: string
   description?: string | null
@@ -10,7 +11,6 @@ interface SectionHeaderProps {
 }
 
 export const SectionHeader: React.FC<SectionHeaderProps> = ({
-  tagline,
   title,
   description,
   className,
@@ -18,27 +18,20 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({
   return (
     <div
       className={cn(
-        'flex flex-col lg:flex-row lg:items-end justify-between gap-12 mb-20',
+        'flex flex-col lg:flex-row lg:items-end justify-between gap-6 lg:gap-12 mb-14 md:mb-16',
         className,
       )}
     >
       <div className="max-w-2xl">
-        {tagline && (
-          <p className="font-mono text-xs uppercase tracking-[0.3em] text-[#ff9000] mb-6">
-            <HighlightedText>{tagline}</HighlightedText>
-          </p>
-        )}
-        <h2 className="text-5xl md:text-7xl font-bold uppercase tracking-tight font-rajdhani leading-[0.9] text-cream">
+        <h2 className="h-section">
           <HighlightedText>{title}</HighlightedText>
         </h2>
       </div>
-      <div className="lg:max-w-md lg:mb-1">
-        {description && (
-          <p className="text-zinc-400 text-lg leading-relaxed lg:text-right">
-            <HighlightedText>{description}</HighlightedText>
-          </p>
-        )}
-      </div>
+      {description && (
+        <p className="text-cream-dim text-lg leading-relaxed lg:max-w-md lg:mb-1">
+          <HighlightedText>{description}</HighlightedText>
+        </p>
+      )}
     </div>
   )
 }

@@ -2,7 +2,13 @@ import { revalidatePath } from 'next/cache'
 
 type InvalidatePublicCacheOptions = {
   paths: string[]
+  /** Also purge the whole Cloudflare zone (header/footer/settings changes). Implies `revalidateLayout`. */
   purgeEverything?: boolean
+  /**
+   * Re-render every statically cached page on its next visit. Pages are prerendered, so content
+   * shown on many routes (header, footer, posts listed in archive blocks) needs this.
+   */
+  revalidateLayout?: boolean
 }
 
 const getPublicURL = (path: string) => {
@@ -14,9 +20,14 @@ const getPublicURL = (path: string) => {
 export const invalidatePublicCache = async ({
   paths,
   purgeEverything = false,
+  revalidateLayout = false,
 }: InvalidatePublicCacheOptions): Promise<void> => {
   const uniquePaths = [...new Set(paths)]
-  uniquePaths.forEach((path) => revalidatePath(path))
+  if (purgeEverything || revalidateLayout) {
+    revalidatePath('/', 'layout')
+  } else {
+    uniquePaths.forEach((path) => revalidatePath(path))
+  }
 
   const zoneID = process.env.CLOUDFLARE_ZONE_ID
   const token = process.env.CLOUDFLARE_API_TOKEN

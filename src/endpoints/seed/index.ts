@@ -9,6 +9,7 @@ import { imageHero1 } from './image-hero-1'
 import { post1 } from './post-1'
 import { post2 } from './post-2'
 import { post3 } from './post-3'
+import { exampleScheduleFile } from './schedule'
 
 const collections: CollectionSlug[] = [
   'categories',
@@ -35,7 +36,8 @@ const categories: { title: string; badgeColor: 'orange' | 'red' | 'purple' | 'gr
 // i.e. running `yarn seed` locally instead of using the admin UI within an active app
 // The app is not running to revalidate the pages and so the API routes are not available
 // These error messages can be ignored: `Error hitting revalidate route for...`
-export const seed = async ({
+/** Demo content (the original template seed). The default seed is the fuzzler.social snapshot. */
+export const seedDemo = async ({
   payload,
   req,
 }: {
@@ -55,7 +57,8 @@ export const seed = async ({
     globals.map((global) =>
       payload.updateGlobal({
         slug: global,
-        data: {},
+        // The header CTA is enabled by default and then requires a link.
+        data: (global === 'header' ? { cta: { enabled: false } } : {}) as Record<string, never>,
         depth: 0,
         context: {
           disableRevalidate: true,
@@ -64,15 +67,16 @@ export const seed = async ({
     ),
   )
 
-  await Promise.all(
-    collections.map((collection) => payload.db.deleteMany({ collection, req, where: {} })),
-  )
+  // Sequential: clearing related tables in parallel deadlocks on their foreign keys.
+  for (const collection of collections) {
+    await payload.db.deleteMany({ collection, req, where: {} })
+  }
 
-  await Promise.all(
-    collections
-      .filter((collection) => Boolean(payload.collections[collection].config.versions))
-      .map((collection) => payload.db.deleteVersions({ collection, req, where: {} })),
-  )
+  for (const collection of collections) {
+    if (payload.collections[collection].config.versions) {
+      await payload.db.deleteVersions({ collection, req, where: {} })
+    }
+  }
 
   payload.logger.info(`— Seeding demo author and user...`)
 
@@ -144,6 +148,12 @@ export const seed = async ({
     ),
   ])
 
+  const scheduleDoc = await payload.create({
+    collection: 'media',
+    data: { alt: 'Przykładowy program Fuzzlera (JSON)' },
+    file: exampleScheduleFile(),
+  })
+
   payload.logger.info(`— Seeding posts...`)
 
   // Do not create posts with `Promise.all` because we want the posts to be created in order
@@ -212,7 +222,7 @@ export const seed = async ({
     payload.create({
       collection: 'pages',
       depth: 0,
-      data: home({ heroImage: imageHomeDoc, metaImage: image2Doc }),
+      data: home({ heroImage: imageHomeDoc, metaImage: image2Doc, scheduleFile: scheduleDoc }),
     }),
     payload.create({
       collection: 'pages',
@@ -246,6 +256,10 @@ export const seed = async ({
             },
           },
         ],
+        cta: {
+          enabled: true,
+          link: { type: 'custom', label: 'Zapisz się', url: '#zapis' },
+        },
       },
     }),
     payload.updateGlobal({
@@ -338,3 +352,5 @@ async function fetchFileByURL(url: string): Promise<File> {
     size: data.byteLength,
   }
 }
+
+export { seedFuzzlerSocial as seed } from './fuzzler-social'
