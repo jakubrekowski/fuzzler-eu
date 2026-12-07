@@ -1,23 +1,17 @@
-import configPromise from '@payload-config'
-import { getPayload } from 'payload'
-
 import type { Page } from '@/payload-types'
 import { homeStatic } from '@/endpoints/seed/home-static'
 import { getOgBranding } from '@/utilities/og/branding'
 import { getMediaUrl } from '@/utilities/og/getMediaUrl'
 import { prepareOgBackgroundImage } from '@/utilities/og/resolveImageDataUri'
 import type { RenderOgImageOptions } from '@/utilities/og/render'
+import { toLocale, type Locale } from '@/i18n/config'
+import { findBySlug } from '@/i18n/cms'
+import { getDictionary } from '@/i18n/dictionaries'
 
 async function resolveBackgroundImage(url: string | null): Promise<string | null> {
   if (!url) return null
   return prepareOgBackgroundImage(url)
 }
-
-const siteDescription =
-  'Fuzzler — wydarzenie, społeczność i aktualności ze świata fuzzingu i bezpieczeństwa.'
-
-const postsListDescription =
-  'Co u nas piszczy. Aktualizacje programu, nowi prowadzący, kulisy organizacji i fotorelacje z poprzednich edycji.'
 
 async function withBranding(
   data: Omit<RenderOgImageOptions, 'branding'>,
@@ -26,22 +20,15 @@ async function withBranding(
   return { ...data, branding }
 }
 
-export async function getSiteOgData(): Promise<RenderOgImageOptions> {
+export async function getSiteOgData(localeParam?: string | null): Promise<RenderOgImageOptions> {
+  const locale = toLocale(localeParam)
+  const siteDescription = getDictionary(locale).meta.siteDescription
   let title = 'Fuzzler'
   let description = siteDescription
 
   try {
-    const payload = await getPayload({ config: configPromise })
-    const result = await payload.find({
-      collection: 'pages',
-      draft: false,
-      limit: 1,
-      pagination: false,
-      overrideAccess: false,
-      where: { slug: { equals: 'home' } },
-    })
-
-    const page = result.docs?.[0] ?? homeStatic
+    const { doc } = await findBySlug('pages', { locale, slug: 'home', draft: false })
+    const page = doc ?? homeStatic
     title = page.meta?.title || page.title || title
     description = page.meta?.description || siteDescription
   } catch {
@@ -51,7 +38,11 @@ export async function getSiteOgData(): Promise<RenderOgImageOptions> {
   return withBranding({ title, description, kind: 'site' })
 }
 
-export async function getPageOgData(slug: string): Promise<RenderOgImageOptions> {
+export async function getPageOgData(
+  slug: string,
+  localeParam?: string | null,
+): Promise<RenderOgImageOptions> {
+  const locale = toLocale(localeParam)
   const decodedSlug = decodeURIComponent(slug)
 
   let title = 'Fuzzler'
@@ -59,17 +50,8 @@ export async function getPageOgData(slug: string): Promise<RenderOgImageOptions>
   let backgroundImageUrl: string | null = null
 
   try {
-    const payload = await getPayload({ config: configPromise })
-    const result = await payload.find({
-      collection: 'pages',
-      draft: false,
-      limit: 1,
-      pagination: false,
-      overrideAccess: false,
-      where: { slug: { equals: decodedSlug } },
-    })
-
-    let page: Page | null = result.docs?.[0] ?? null
+    const { doc } = await findBySlug('pages', { locale, slug: decodedSlug, draft: false })
+    let page: Page | null = doc
 
     if (!page && decodedSlug === 'home') {
       page = homeStatic as Page
@@ -92,7 +74,11 @@ export async function getPageOgData(slug: string): Promise<RenderOgImageOptions>
   })
 }
 
-export async function getPostOgData(slug: string): Promise<RenderOgImageOptions> {
+export async function getPostOgData(
+  slug: string,
+  localeParam?: string | null,
+): Promise<RenderOgImageOptions> {
+  const locale = toLocale(localeParam)
   const decodedSlug = decodeURIComponent(slug)
 
   let title = 'Fuzzler'
@@ -100,18 +86,12 @@ export async function getPostOgData(slug: string): Promise<RenderOgImageOptions>
   let backgroundImageUrl: string | null = null
 
   try {
-    const payload = await getPayload({ config: configPromise })
-    const result = await payload.find({
-      collection: 'posts',
+    const { doc: post } = await findBySlug('posts', {
+      locale,
+      slug: decodedSlug,
       draft: false,
-      limit: 1,
-      pagination: false,
-      overrideAccess: false,
       depth: 1,
-      where: { slug: { equals: decodedSlug } },
     })
-
-    const post = result.docs?.[0]
 
     if (post) {
       title = post.meta?.title || post.title || title
@@ -133,10 +113,11 @@ export async function getPostOgData(slug: string): Promise<RenderOgImageOptions>
   })
 }
 
-export async function getPostsListOgData(): Promise<RenderOgImageOptions> {
+export async function getPostsListOgData(localeParam?: string | null): Promise<RenderOgImageOptions> {
+  const locale: Locale = toLocale(localeParam)
   return withBranding({
     title: 'Fuzz News',
-    description: postsListDescription,
+    description: getDictionary(locale).meta.postsDescription,
     kind: 'post',
   })
 }

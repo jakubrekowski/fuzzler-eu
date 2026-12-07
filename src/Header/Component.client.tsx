@@ -11,6 +11,8 @@ import { HeaderNav } from './Nav'
 import { HeaderMobileMenu } from './Nav/MobileMenu'
 import { Media } from '@/components/Media'
 import { FuzzlerWordmark } from '@/components/FuzzlerWordmark'
+import { useLocale } from '@/i18n/client'
+import { routes } from '@/i18n/paths'
 
 interface HeaderClientProps {
   data: Header
@@ -22,6 +24,7 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({ data }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const { headerTheme, setHeaderTheme } = useHeaderTheme()
   const pathname = usePathname()
+  const locale = useLocale()
 
   useEffect(() => {
     const handleScroll = () => {
@@ -73,7 +76,7 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({ data }) => {
     >
       <div className="container flex min-w-0 max-w-full flex-col">
         <div className="flex min-w-0 w-full max-w-full items-center justify-between gap-3">
-          <Link href="/" className="flex min-w-0 flex-1 shrink items-center gap-2.5 sm:gap-3.5">
+          <Link href={routes.home(locale)} className="flex min-w-0 flex-1 shrink items-center gap-2.5 sm:gap-3.5">
             {logoType === 'media' && logoMedia ? (
               <span className="block min-w-0 max-w-[min(8.5rem,42vw)] sm:max-w-[min(10rem,48vw)] overflow-hidden">
                 <Media

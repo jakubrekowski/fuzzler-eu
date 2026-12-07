@@ -34,6 +34,7 @@ export const Seasons: CollectionConfig<'seasons'> = {
       type: 'text',
       label: 'Nazwa',
       required: true,
+      localized: true,
       admin: { placeholder: 'Sezon 1' },
     },
     {

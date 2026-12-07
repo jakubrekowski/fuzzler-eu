@@ -6,10 +6,16 @@ import { redirect } from 'next/navigation'
 import { NextRequest } from 'next/server'
 
 import configPromise from '@payload-config'
+import { toLocale } from '@/i18n/config'
+import { getDocAlternates } from '@/i18n/cms'
 
 export type PreviewSearchParams = {
   path: string
   previewSecret: string
+  /** With `id` + `locale`: the URL is resolved here (works for untranslated slugs too). */
+  collection?: 'pages' | 'posts'
+  id?: string
+  locale?: string
 }
 
 export async function GET(req: NextRequest): Promise<Response> {
@@ -17,11 +23,18 @@ export async function GET(req: NextRequest): Promise<Response> {
 
   const { searchParams } = new URL(req.url)
 
-  const path = searchParams.get('path')
   const previewSecret = searchParams.get('previewSecret')
+  const collection = searchParams.get('collection')
+  const id = searchParams.get('id')
+  let path = searchParams.get('path')
 
   if (previewSecret !== process.env.PREVIEW_SECRET) {
     return new Response('You are not allowed to preview this page', { status: 403 })
+  }
+
+  if (id && (collection === 'pages' || collection === 'posts')) {
+    const alternates = await getDocAlternates(collection, id, true).catch(() => null)
+    path = alternates?.[toLocale(searchParams.get('locale'))] ?? path
   }
 
   if (!path) {

@@ -6,6 +6,7 @@ import { Label } from '@/components/ui/label'
 import React from 'react'
 
 import { Error } from '../Error'
+import { RequiredHint } from '../RequiredMark'
 import { Width } from '../Width'
 
 export const Email: React.FC<
@@ -21,7 +22,7 @@ export const Email: React.FC<
 
         {required && (
           <span className="required">
-            * <span className="sr-only">(required)</span>
+            * <RequiredHint />
           </span>
         )}
       </Label>

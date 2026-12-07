@@ -4,6 +4,7 @@ import { PayloadRedirects } from '@/components/PayloadRedirects'
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 import { draftMode } from 'next/headers'
+import { redirect } from 'next/navigation'
 import React, { cache } from 'react'
 import type { Post } from '@/payload-types'
 import { generateMeta } from '@/utilities/generateMeta'
@@ -13,34 +14,43 @@ import { FuzzArticleClient } from './FuzzArticleClient'
 import RichText from '@/components/RichText'
 import { publishedPostsWhere } from '@/utilities/publishedPosts'
 import { currentPostsWhere } from '@/utilities/seasons'
+import { isLocale, type Locale } from '@/i18n/config'
+import { findBySlug, getDocAlternates } from '@/i18n/cms'
+import { SetLocaleAlternates } from '@/i18n/client'
+import { routes } from '@/i18n/paths'
+import { setRequestLocale } from '@/i18n/server'
 
-export async function generateStaticParams() {
+export async function generateStaticParams({ params }: { params: { locale: string } }) {
+  if (!isLocale(params.locale)) return []
   try {
     const payload = await getPayload({ config: configPromise })
     const posts = await payload.find({
       collection: 'posts',
       draft: false,
       limit: 1000,
+      locale: params.locale,
       overrideAccess: false,
       pagination: false,
       select: { slug: true },
     })
-    return posts.docs.map(({ slug }) => ({ slug }))
+    return posts.docs.filter(({ slug }) => slug).map(({ slug }) => ({ slug }))
   } catch (error) {
     return []
   }
 }
 
-type Args = { params: Promise<{ slug?: string }> }
+type Args = { params: Promise<{ locale: string; slug?: string }> }
 
 export default async function Page({ params: paramsPromise }: Args) {
   const { isEnabled: draft } = await draftMode()
-  const { slug = '' } = await paramsPromise
+  const { locale: localeParam, slug = '' } = await paramsPromise
+  const locale = setRequestLocale(localeParam)
   const decodedSlug = decodeURIComponent(slug)
-  const url = '/posts/' + decodedSlug
-  const post = await queryPostBySlug({ slug: decodedSlug })
+  const url = routes.post(locale, decodedSlug)
+  const { doc: post, redirectTo } = await queryPostBySlug({ locale, slug: decodedSlug })
 
-  if (!post) return <PayloadRedirects url={url} />
+  if (redirectTo) redirect(redirectTo)
+  if (!post) return <PayloadRedirects url={url} legacyUrl={`/posts/${decodedSlug}`} />
 
   // Fetch related posts as full Post objects
   const relatedPostObjects: Post[] = (post.relatedPosts ?? [])
@@ -55,10 +65,11 @@ export default async function Page({ params: paramsPromise }: Args) {
         collection: 'posts',
         depth: 1,
         limit: 3,
+        locale,
         sort: '-publishedAt',
         overrideAccess: false,
         where: {
-          and: [...(currentPostsWhere().and ?? []), { slug: { not_equals: decodedSlug } }],
+          and: [...(currentPostsWhere().and ?? []), { id: { not_equals: post.id } }],
         },
       })
       recentPosts = result.docs as Post[]
@@ -67,9 +78,12 @@ export default async function Page({ params: paramsPromise }: Args) {
     }
   }
 
+  const alternates = await getDocAlternates('posts', post.id, draft)
+
   return (
     <>
       <PageClient />
+      <SetLocaleAlternates alternates={alternates} />
       <PayloadRedirects disableNotFound url={url} />
       {draft && <LivePreviewListener />}
       <FuzzArticleClient
@@ -82,27 +96,24 @@ export default async function Page({ params: paramsPromise }: Args) {
 }
 
 export async function generateMetadata({ params: paramsPromise }: Args): Promise<Metadata> {
-  const { slug = '' } = await paramsPromise
-  const post = await queryPostBySlug({ slug: decodeURIComponent(slug) })
-  return generateMeta({ doc: post, collection: 'posts' })
+  const { locale: localeParam, slug = '' } = await paramsPromise
+  const locale = setRequestLocale(localeParam)
+  const { isEnabled: draft } = await draftMode()
+  const { doc: post } = await queryPostBySlug({ locale, slug: decodeURIComponent(slug) })
+  const alternates = post ? await getDocAlternates('posts', post.id, draft) : undefined
+  return generateMeta({ doc: post, collection: 'posts', locale, alternates })
 }
 
-const queryPostBySlug = cache(async ({ slug }: { slug: string }) => {
+const queryPostBySlug = cache(async ({ locale, slug }: { locale: Locale; slug: string }) => {
   const { isEnabled: draft } = await draftMode()
   try {
-    const payload = await getPayload({ config: configPromise })
-    const result = await payload.find({
-      collection: 'posts',
+    return await findBySlug('posts', {
+      locale,
+      slug,
       draft,
-      limit: 1,
-      overrideAccess: draft,
-      pagination: false,
-      where: draft
-        ? { slug: { equals: slug } }
-        : { and: [...(publishedPostsWhere().and ?? []), { slug: { equals: slug } }] },
+      where: draft ? undefined : publishedPostsWhere(),
     })
-    return result.docs?.[0] || null
   } catch (error) {
-    return null
+    return { doc: null }
   }
 })

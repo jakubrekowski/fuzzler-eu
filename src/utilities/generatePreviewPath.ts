@@ -1,31 +1,34 @@
-import { PreviewSearchParams } from '@/app/(frontend)/next/preview/route'
-import { PayloadRequest, CollectionSlug } from 'payload'
+import type { PreviewSearchParams } from '@/app/(frontend)/next/preview/route'
+import type { CollectionSlug, PayloadRequest } from 'payload'
 
-const collectionPrefixMap: Partial<Record<CollectionSlug, string>> = {
-  posts: '/posts',
-  pages: '',
-}
+import { toLocale } from '@/i18n/config'
+import { docPath } from '@/i18n/paths'
 
 type Props = {
-  collection: keyof typeof collectionPrefixMap
-  slug: string
+  collection: Extract<CollectionSlug, 'pages' | 'posts'>
+  slug?: string | null
+  /** Document id: lets the preview route resolve the URL when this locale has no slug yet. */
+  id?: number | string | null
+  /** Content locale being edited in the admin. */
+  locale?: string | null
   req: PayloadRequest
 }
 
-export const generatePreviewPath = ({ collection, slug }: Props) => {
-  if (slug === undefined || slug === null) {
+export const generatePreviewPath = ({ collection, slug, id, locale: localeParam }: Props) => {
+  const locale = toLocale(localeParam)
+  const path = slug ? docPath(locale, collection, slug) : null
+
+  if (!path && (id === undefined || id === null)) {
     return null
   }
 
-  // Encode to support slugs with special characters
-  const encodedSlug = encodeURIComponent(slug)
-
-  const encodedParams = new URLSearchParams({
-    path: `${collectionPrefixMap[collection]}/${encodedSlug}`,
+  const params: PreviewSearchParams = {
+    path: path ?? '',
     previewSecret: process.env.PREVIEW_SECRET || '',
-  } satisfies PreviewSearchParams)
+    ...(id !== undefined && id !== null
+      ? { collection, id: String(id), locale }
+      : {}),
+  }
 
-  const url = `/next/preview?${encodedParams.toString()}`
-
-  return url
+  return `/next/preview?${new URLSearchParams(params).toString()}`
 }

@@ -30,6 +30,11 @@ import { getMetadataBase } from '@/utilities/getMetadataBase'
 import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
 import { getSiteOgImageUrl } from '@/utilities/og/url'
 import { draftMode } from 'next/headers'
+import { notFound } from 'next/navigation'
+import { isLocale, locales, ogLocales } from '@/i18n/config'
+import { LocaleProvider } from '@/i18n/client'
+import { getDictionary } from '@/i18n/dictionaries'
+import { setRequestLocale } from '@/i18n/server'
 import { getCachedGlobal } from '@/utilities/getGlobals'
 import {
   getColorModeInitScript,
@@ -38,9 +43,18 @@ import {
   themeHasModeSwitch,
 } from '@/themes/registry'
 
-import './globals.css'
+import '../globals.css'
 
-export default async function RootLayout({ children }: { children: React.ReactNode }) {
+type LayoutProps = { children: React.ReactNode; params: Promise<{ locale: string }> }
+
+export function generateStaticParams() {
+  return locales.map((locale) => ({ locale }))
+}
+
+export default async function RootLayout({ children, params }: LayoutProps) {
+  const { locale: localeParam } = await params
+  if (!isLocale(localeParam)) notFound()
+  const locale = setRequestLocale(localeParam)
   const { isEnabled } = await draftMode()
   const siteSettings = await getCachedGlobal('site-settings', 0)()
   const themeId = resolveSiteTheme(siteSettings?.theme)
@@ -56,7 +70,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       // below before first paint (stored choice, else the OS preference).
       data-site-theme={themeId}
       {...(modeSwitch ? { 'data-mode-switch': '1' } : { 'data-mode': baseMode })}
-      lang="pl"
+      lang={locale}
       suppressHydrationWarning
     >
       <head>
@@ -71,6 +85,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <meta name="theme-color" content={theme.themeColor[baseMode]} />
       </head>
       <body>
+        <LocaleProvider locale={locale}>
         <Providers themeId={themeId}>
           <div className="fixed top-0 left-0 right-0 z-[100] w-full max-w-full overflow-x-hidden pointer-events-none">
             <FixedHeaderHeight className="pointer-events-auto flex min-w-0 w-full max-w-full flex-col overflow-x-hidden">
@@ -86,20 +101,27 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <main>{children}</main>
           <Footer />
         </Providers>
+        </LocaleProvider>
       </body>
     </html>
   )
 }
 
-export async function generateMetadata(): Promise<Metadata> {
+export async function generateMetadata({ params }: Pick<LayoutProps, 'params'>): Promise<Metadata> {
+  const { locale: localeParam } = await params
+  const locale = isLocale(localeParam) ? localeParam : locales[0]
   return {
     metadataBase: await getMetadataBase(),
+    description: getDictionary(locale).meta.siteDescription,
     openGraph: mergeOpenGraph({
-      images: [{ url: getSiteOgImageUrl() }],
+      description: getDictionary(locale).meta.siteDescription,
+      locale: ogLocales[locale],
+      alternateLocale: locales.filter((l) => l !== locale).map((l) => ogLocales[l]),
+      images: [{ url: getSiteOgImageUrl(locale) }],
     }),
     twitter: {
       card: 'summary_large_image',
-      images: [getSiteOgImageUrl()],
+      images: [getSiteOgImageUrl(locale)],
     },
   }
 }

@@ -7,6 +7,7 @@ import { Check, ChevronDown, Minus } from 'lucide-react'
 import { Media } from '@/components/Media'
 import { ActionButton } from '@/components/ActionButton'
 import { Sticker } from '@/components/ui/sticker'
+import { getServerDictionary } from '@/i18n/server'
 
 const splitPrice = (price: string) => {
   const [amount, ...rest] = price.trim().split(' ')
@@ -14,6 +15,7 @@ const splitPrice = (price: string) => {
 }
 
 export const PricingBlockComponent: React.FC<PricingBlockProps> = (props) => {
+  const t = getServerDictionary().pricing
   const {
     tagline,
     title,
@@ -105,9 +107,9 @@ export const PricingBlockComponent: React.FC<PricingBlockProps> = (props) => {
                   return (
                     <div role="cell" key={planIndex} className="flex justify-center px-2 pt-0.5 md:pt-1">
                       {isChecked ? (
-                        <Check aria-label="W pakiecie" className="size-5 text-orange" strokeWidth={2.5} />
+                        <Check aria-label={t.included} className="size-5 text-orange" strokeWidth={2.5} />
                       ) : (
-                        <Minus aria-label="Brak" className="size-5 text-cream-dim/30" />
+                        <Minus aria-label={t.notIncluded} className="size-5 text-cream-dim/30" />
                       )}
                     </div>
                   )

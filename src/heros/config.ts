@@ -13,6 +13,8 @@ import { stickersField } from '@/fields/stickers'
 export const hero: Field = {
   name: 'hero',
   type: 'group',
+  // Each language has its own hero (copy it across with "Copy to locale").
+  localized: true,
   fields: [
     {
       name: 'type',

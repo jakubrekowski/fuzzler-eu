@@ -1,20 +1,13 @@
+'use client'
+
 import React from 'react'
 
-const defaultLabels = {
-  plural: 'wyników',
-  singular: 'wynik',
-}
-
-const defaultCollectionLabels = {
-  posts: {
-    plural: 'wpisów',
-    singular: 'wpis',
-  },
-}
+import { useDictionary } from '@/i18n/client'
 
 export const PageRange: React.FC<{
   className?: string
-  collection?: keyof typeof defaultCollectionLabels
+  collection?: 'posts'
+  /** Overrides the noun after the total (e.g. a custom collection name). */
   collectionLabels?: {
     plural?: string
     singular?: string
@@ -23,14 +16,8 @@ export const PageRange: React.FC<{
   limit?: number
   totalDocs?: number
 }> = (props) => {
-  const {
-    className,
-    collection,
-    collectionLabels: collectionLabelsFromProps,
-    currentPage,
-    limit,
-    totalDocs,
-  } = props
+  const { className, collection, collectionLabels, currentPage, limit, totalDocs } = props
+  const t = useDictionary().pageRange
 
   let indexStart = (currentPage ? currentPage - 1 : 1) * (limit || 1) + 1
   if (totalDocs && indexStart > totalDocs) indexStart = 0
@@ -38,20 +25,17 @@ export const PageRange: React.FC<{
   let indexEnd = (currentPage || 1) * (limit || 1)
   if (totalDocs && indexEnd > totalDocs) indexEnd = totalDocs
 
-  const { plural, singular } =
-    collectionLabelsFromProps ||
-    (collection ? defaultCollectionLabels[collection] : undefined) ||
-    defaultLabels ||
-    {}
+  const noun = (n: number) => {
+    if (collectionLabels) return (n > 1 ? collectionLabels.plural : collectionLabels.singular) ?? ''
+    return collection === 'posts' ? t.postsNoun(n) : t.resultsNoun(n)
+  }
 
   return (
     <div className={['meta', className].filter(Boolean).join(' ')}>
-      {(typeof totalDocs === 'undefined' || totalDocs === 0) && 'Brak wyników'}
+      {(typeof totalDocs === 'undefined' || totalDocs === 0) && t.noResults}
       {typeof totalDocs !== 'undefined' &&
         totalDocs > 0 &&
-        `${indexStart}${indexStart > 0 ? `–${indexEnd}` : ''} z ${totalDocs} ${
-          totalDocs > 1 ? plural : singular
-        }`}
+        t.range(`${indexStart}${indexStart > 0 ? `–${indexEnd}` : ''}`, totalDocs, noun(totalDocs))}
     </div>
   )
 }

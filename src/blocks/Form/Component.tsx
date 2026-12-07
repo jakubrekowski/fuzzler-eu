@@ -10,6 +10,9 @@ import type { DefaultTypedEditorState } from '@payloadcms/richtext-lexical'
 
 import { fields } from './fields'
 import { getClientSideURL } from '@/utilities/getURL'
+import { useDictionary, useLocale } from '@/i18n/client'
+import { localizePath } from '@/i18n/paths'
+import { isLocale } from '@/i18n/config'
 
 export type FormBlockType = {
   blockName?: string
@@ -45,6 +48,8 @@ export const FormBlock: React.FC<
   const [hasSubmitted, setHasSubmitted] = useState<boolean>()
   const [error, setError] = useState<{ message: string; status?: string } | undefined>()
   const router = useRouter()
+  const locale = useLocale()
+  const t = useDictionary().form
 
   const onSubmit = useCallback(
     (data: FormFieldBlock[]) => {
@@ -82,7 +87,7 @@ export const FormBlock: React.FC<
             setIsLoading(false)
 
             setError({
-              message: res.errors?.[0]?.message || 'Internal Server Error',
+              message: res.errors?.[0]?.message || t.serverError,
               status: res.status,
             })
 
@@ -95,7 +100,10 @@ export const FormBlock: React.FC<
           if (confirmationType === 'redirect' && redirect) {
             const { url } = redirect
 
-            const redirectUrl = url
+            // Relative URLs without a language prefix stay in the current language.
+            const isRelative = url?.startsWith('/') && !url.startsWith('//')
+            const redirectUrl =
+              url && isRelative && !isLocale(url.split('/')[1]) ? localizePath(locale, url) : url
 
             if (redirectUrl) router.push(redirectUrl)
           }
@@ -103,27 +111,27 @@ export const FormBlock: React.FC<
           console.warn(err)
           setIsLoading(false)
           setError({
-            message: 'Something went wrong.',
+            message: t.genericError,
           })
         }
       }
 
       void submitForm()
     },
-    [router, formID, redirect, confirmationType],
+    [router, formID, redirect, confirmationType, locale, t],
   )
 
   return (
     <div className="container lg:max-w-[48rem]">
       {enableIntro && introContent && !hasSubmitted && (
-        <RichText className="mb-8 lg:mb-12" data={introContent} enableGutter={false} />
+        <RichText className="mb-8 lg:mb-12" data={introContent} enableGutter={false} locale={locale} />
       )}
       <div className="rounded-2xl bg-graphite p-6 lg:p-8">
         <FormProvider {...formMethods}>
           {!isLoading && hasSubmitted && confirmationType === 'message' && (
-            <RichText data={confirmationMessage} />
+            <RichText data={confirmationMessage} locale={locale} />
           )}
-          {isLoading && !hasSubmitted && <p>Loading, please wait...</p>}
+          {isLoading && !hasSubmitted && <p>{t.loading}</p>}
           {error && <div>{`${error.status || '500'}: ${error.message || ''}`}</div>}
           {!hasSubmitted && (
             <form id={formID} onSubmit={handleSubmit(onSubmit)}>

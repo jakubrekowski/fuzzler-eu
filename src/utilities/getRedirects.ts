@@ -2,7 +2,8 @@ import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 import { unstable_cache } from 'next/cache'
 
-export async function getRedirects(depth = 1) {
+// depth 0: references are resolved per locale in PayloadRedirects (slugs are localized).
+export async function getRedirects(depth = 0) {
   try {
     const payload = await getPayload({ config: configPromise })
     const { docs: redirects } = await payload.find({

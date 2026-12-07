@@ -11,30 +11,32 @@ import { Media } from '@/components/Media'
 import { HighlightedText } from '@/components/HighlightedText'
 import { FuzzlerWordmark } from '@/components/FuzzlerWordmark'
 import { ThemeDecor } from '@/themes/decor'
+import { routes } from '@/i18n/paths'
+import { getRequestLocale, getServerDictionary } from '@/i18n/server'
 
 export const HomeHero: React.FC<Page['hero']> = (props) => {
   const { eyebrow, titleType, homeTitle, titleMedia, richText, meta, links, stats, homeArt } = props
 
+  const locale = getRequestLocale()
+  // Placeholder content until the hero is filled in the CMS.
+  const t = getServerDictionary().homeHero
+
   const displayTitle = homeTitle || 'FUZZLER'
 
-  const displayEyebrow = eyebrow || 'Furr MeetUp · Edycja 03 · Wrzesień 2026'
+  const displayEyebrow = eyebrow || t.eyebrow
 
-  const displayMeta = meta || [
-    { label: '4–6 września' },
-    { label: 'Hotel Ameliówka' },
-    { label: 'Mąchocice Kapitulne' },
-  ]
+  const displayMeta = meta || [t.meta.dates, t.meta.venue, t.meta.place].map((label) => ({ label }))
 
   const displayStats = stats || [
-    { label: 'Dni', value: '3' },
-    { label: 'Paneli', value: '12' },
-    { label: 'Uczestników', value: '120' },
+    { label: t.stats.days, value: '3' },
+    { label: t.stats.panels, value: '12' },
+    { label: t.stats.attendees, value: '120' },
   ]
 
   const displayTags = homeArt?.tags || [
-    { label: 'Edycja 2026', color: 'green', rotation: -6 },
-    { label: 'Hotel Ameliówka', color: 'orange', rotation: 5 },
-    { label: '3 dni / 2 noce', color: 'white', rotation: -3 },
+    { label: t.tags.edition, color: 'green', rotation: -6 },
+    { label: t.tags.venue, color: 'orange', rotation: 5 },
+    { label: t.tags.duration, color: 'white', rotation: -3 },
   ]
 
   return (
@@ -76,7 +78,7 @@ export const HomeHero: React.FC<Page['hero']> = (props) => {
             {richText ? (
               <RichText data={richText} enableGutter={false} className="prose-invert" />
             ) : (
-              'Chill, integracja i futrzaki. Trzy dni offline z ludźmi, których kojarzysz tylko z nicków na Telegramie.'
+              t.intro
             )}
           </div>
 
@@ -97,11 +99,14 @@ export const HomeHero: React.FC<Page['hero']> = (props) => {
               links.map(({ link }, i) => <ActionButton key={i} link={link} size="lg" />)
             ) : (
               <>
-                <Link href="/#cennik" className={buttonVariants({ size: 'lg' })}>
-                  Zapisz się
+                <Link href={`${routes.home(locale)}#cennik`} className={buttonVariants({ size: 'lg' })}>
+                  {t.signUp}
                 </Link>
-                <Link href="/#program" className={buttonVariants({ variant: 'outline', size: 'lg' })}>
-                  Zobacz program
+                <Link
+                  href={`${routes.home(locale)}#program`}
+                  className={buttonVariants({ variant: 'outline', size: 'lg' })}
+                >
+                  {t.seeProgram}
                 </Link>
               </>
             )}

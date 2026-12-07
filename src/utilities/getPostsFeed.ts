@@ -2,6 +2,9 @@ import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 
 import type { Category, Post } from '@/payload-types'
+import { defaultLocale, type Locale } from '@/i18n/config'
+import { getDictionary } from '@/i18n/dictionaries'
+import { formatDate } from '@/i18n/format'
 import { currentPostsWhere, seasonPostsWhere } from './seasons'
 
 export const POSTS_PER_PAGE = 9
@@ -42,13 +45,17 @@ export type PostsFeed = {
  * The /posts feed: the newest current post as the lead, then `POSTS_PER_PAGE` posts per page
  * without it, plus the archived seasons. Posts from archived seasons never appear here.
  */
-export const getPostsFeed = async (page = 1): Promise<PostsFeed> => {
+export const getPostsFeed = async (
+  page = 1,
+  locale: Locale = defaultLocale,
+): Promise<PostsFeed> => {
   const payload = await getPayload({ config: configPromise })
 
   const leadResult = await payload.find({
     collection: 'posts',
     depth: 1,
     limit: 1,
+    locale,
     sort: '-publishedAt',
     overrideAccess: false,
     where: currentPostsWhere(),
@@ -61,17 +68,19 @@ export const getPostsFeed = async (page = 1): Promise<PostsFeed> => {
       collection: 'posts',
       depth: 1,
       limit: POSTS_PER_PAGE,
+      locale,
       page,
       sort: '-publishedAt',
       overrideAccess: false,
       where: currentPostsWhere(lead ? [{ id: { not_equals: lead.id } }] : []),
       select: teaserSelect,
     }),
-    payload.find({ collection: 'categories', depth: 0, limit: 50 }),
+    payload.find({ collection: 'categories', depth: 0, limit: 50, locale }),
     payload.find({
       collection: 'seasons',
       depth: 0,
       limit: 50,
+      locale,
       sort: '-startDate',
       where: { archived: { equals: true } },
     }),
@@ -83,7 +92,7 @@ export const getPostsFeed = async (page = 1): Promise<PostsFeed> => {
         id: s.id,
         title: s.title,
         slug: s.slug,
-        range: formatSeasonRange(s),
+        range: formatSeasonRange(s, locale),
         count: (
           await payload.count({ collection: 'posts', overrideAccess: false, where: seasonPostsWhere(s.id) })
         ).totalDocs,
@@ -102,12 +111,13 @@ export const getPostsFeed = async (page = 1): Promise<PostsFeed> => {
   }
 }
 
-export const getSeasonFeed = async (slug: string) => {
+export const getSeasonFeed = async (slug: string, locale: Locale = defaultLocale) => {
   const payload = await getPayload({ config: configPromise })
   const { docs } = await payload.find({
     collection: 'seasons',
     depth: 0,
     limit: 1,
+    locale,
     where: { slug: { equals: slug } },
   })
   const season = docs[0]
@@ -117,6 +127,7 @@ export const getSeasonFeed = async (slug: string) => {
     collection: 'posts',
     depth: 1,
     limit: 0,
+    locale,
     pagination: false,
     sort: '-publishedAt',
     overrideAccess: false,
@@ -127,16 +138,20 @@ export const getSeasonFeed = async (slug: string) => {
 }
 
 /** "4 września 2025 – 3 lipca 2026"; a full date keeps the month in the right case after "do"/"od". */
-export const formatSeasonRange = (s: { startDate?: string | null; endDate?: string | null }) => {
+export const formatSeasonRange = (
+  s: { startDate?: string | null; endDate?: string | null },
+  locale: Locale = defaultLocale,
+) => {
+  const t = getDictionary(locale).seasons
   const fmt = (iso: string) =>
-    new Date(iso).toLocaleDateString('pl-PL', {
+    formatDate(locale, iso, {
       day: 'numeric',
       month: 'long',
       year: 'numeric',
       timeZone: 'Europe/Warsaw',
     })
   if (s.startDate && s.endDate) return `${fmt(s.startDate)} – ${fmt(s.endDate)}`
-  if (s.endDate) return `do ${fmt(s.endDate)}`
-  if (s.startDate) return `od ${fmt(s.startDate)}`
+  if (s.endDate) return t.until(fmt(s.endDate))
+  if (s.startDate) return t.since(fmt(s.startDate))
   return ''
 }

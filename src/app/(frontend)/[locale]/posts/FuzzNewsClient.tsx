@@ -9,7 +9,9 @@ import { useHeaderTheme } from '@/providers/HeaderTheme'
 import { HighlightedText } from '@/components/HighlightedText'
 import { POST_GRID_CLASS, PostTeaser } from '@/components/PostTeaser'
 import { cn } from '@/utilities/ui'
-import { postsCountPl } from '@/utilities/plural'
+import { useDictionary, useLocale } from '@/i18n/client'
+import { formatDate } from '@/i18n/format'
+import { routes } from '@/i18n/paths'
 import { ThemeDecor } from '@/themes/decor'
 
 export const FuzzNewsClient: React.FC<PostsFeed> = ({
@@ -22,6 +24,8 @@ export const FuzzNewsClient: React.FC<PostsFeed> = ({
   page: currentPage,
 }) => {
   const { setHeaderTheme } = useHeaderTheme()
+  const locale = useLocale()
+  const t = useDictionary()
 
   useEffect(() => {
     setHeaderTheme('dark')
@@ -57,11 +61,11 @@ export const FuzzNewsClient: React.FC<PostsFeed> = ({
     }
 
     if (sortKey === 'title') {
-      list = [...list].sort((a, b) => a.title.localeCompare(b.title, 'pl'))
+      list = [...list].sort((a, b) => a.title.localeCompare(b.title, locale))
     }
 
     return list
-  }, [posts, pageLead, isFiltering, activeCategory, search, sortKey])
+  }, [posts, pageLead, isFiltering, activeCategory, search, sortKey, locale])
 
   return (
     <>
@@ -71,12 +75,12 @@ export const FuzzNewsClient: React.FC<PostsFeed> = ({
       >
         <ThemeDecor slot="hero" />
         <div className="container">
-          <nav className="meta mb-6 flex items-center gap-2" aria-label="Okruszki">
-            <Link href="/" className="transition-colors hover:text-orange">
+          <nav className="meta mb-6 flex items-center gap-2" aria-label={t.common.breadcrumbs}>
+            <Link href={routes.home(locale)} className="transition-colors hover:text-orange">
               Fuzzler
             </Link>
             <span aria-hidden>/</span>
-            <span className="text-cream">Wieści</span>
+            <span className="text-cream">{t.common.news}</span>
           </nav>
 
           <div className="grid grid-cols-1 items-end gap-8 md:grid-cols-[1.4fr_1fr]">
@@ -87,12 +91,14 @@ export const FuzzNewsClient: React.FC<PostsFeed> = ({
             </h1>
             <div>
               <p className="max-w-[42ch] text-lg leading-relaxed text-cream-dim">
-                Co u nas piszczy. Aktualizacje programu, nowi prowadzący, kulisy organizacji i
-                fotorelacje z poprzednich edycji.
+                {t.meta.postsDescription}
               </p>
               <ul className="meta mt-5 flex flex-wrap gap-y-1">
-                <li className="mr-4 border-r border-veil/15 pr-4">{postsCountPl(totalDocs)}</li>
-                <li>Aktualizacja: {new Date().toLocaleDateString('pl-PL')}</li>
+                <li className="mr-4 border-r border-veil/15 pr-4">{t.posts.count(totalDocs)}</li>
+                <li>
+                  {t.newsList.updated}{' '}
+                  {formatDate(locale, new Date(), { day: '2-digit', month: '2-digit', year: 'numeric' })}
+                </li>
               </ul>
             </div>
           </div>
@@ -104,7 +110,7 @@ export const FuzzNewsClient: React.FC<PostsFeed> = ({
         <div className="container flex items-center justify-between gap-4 py-3 sm:py-4">
           <div className="-mx-7 flex min-w-0 gap-2 overflow-x-auto px-7 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden">
             <FilterChip
-              label="Wszystko"
+              label={t.newsList.all}
               count={totalDocs}
               active={activeCategory === null}
               onClick={() => setActiveCategory(null)}
@@ -121,10 +127,10 @@ export const FuzzNewsClient: React.FC<PostsFeed> = ({
 
           <label className="hidden items-center gap-2 rounded-full border border-veil/15 px-4 py-2.5 text-cream-dim transition-colors focus-within:border-orange sm:flex">
             <Search aria-hidden className="size-4 shrink-0" />
-            <span className="sr-only">Szukaj we wpisach</span>
+            <span className="sr-only">{t.newsList.searchPosts}</span>
             <input
               type="search"
-              placeholder="Szukaj we wpisach"
+              placeholder={t.newsList.searchPosts}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="w-48 border-0 bg-transparent text-[15px] text-cream outline-none placeholder:text-cream-dim/50"
@@ -136,8 +142,8 @@ export const FuzzNewsClient: React.FC<PostsFeed> = ({
       <div className="container py-14 md:py-20">
         {/* ── FEATURED: the newest post alone, desktop only (phones get a plain list) ── */}
         {showFeatured && pageLead && (
-          <section aria-label="Najnowszy wpis" className="mb-24 hidden lg:block">
-            <PostTeaser post={pageLead} variant="lead" />
+          <section aria-label={t.newsList.latest} className="mb-24 hidden lg:block">
+            <PostTeaser post={pageLead} variant="lead" locale={locale} />
           </section>
         )}
 
@@ -150,15 +156,15 @@ export const FuzzNewsClient: React.FC<PostsFeed> = ({
           )}
         >
           <h2 className="h-section text-4xl md:text-5xl">
-            Wszystkie <span className="text-orange">wpisy</span>
+            {t.newsList.allPostsLead} <span className="text-orange">{t.newsList.allPostsAccent}</span>
           </h2>
 
           <div className="meta flex items-center gap-4">
-            <span>Sortuj:</span>
+            <span>{t.newsList.sort}</span>
             {(
               [
-                ['newest', 'Najnowsze'],
-                ['title', 'A–Z'],
+                ['newest', t.newsList.sortNewest],
+                ['title', t.newsList.sortTitle],
               ] as const
             ).map(([key, label]) => (
               <button
@@ -183,16 +189,16 @@ export const FuzzNewsClient: React.FC<PostsFeed> = ({
         {filtered.length > 0 || (showFeatured && pageLead) ? (
           <div className={POST_GRID_CLASS}>
             {showFeatured && pageLead && (
-              <PostTeaser post={pageLead} className="lg:hidden" />
+              <PostTeaser post={pageLead} className="lg:hidden" locale={locale} />
             )}
             {filtered.map((post) => (
-              <PostTeaser key={post.id} post={post} />
+              <PostTeaser key={post.id} post={post} locale={locale} />
             ))}
           </div>
         ) : (
           <div className="border-y border-veil/10 py-20 text-center">
-            <p className="h-item">Nic nie znaleźliśmy</p>
-            <p className="mt-3 text-cream-dim">Spróbuj innej frazy albo wyczyść filtr kategorii.</p>
+            <p className="h-item">{t.newsList.emptyTitle}</p>
+            <p className="mt-3 text-cream-dim">{t.newsList.emptyHint}</p>
           </div>
         )}
 
@@ -200,7 +206,7 @@ export const FuzzNewsClient: React.FC<PostsFeed> = ({
           <FuzzPagination
             currentPage={currentPage}
             totalPages={totalPages}
-            onNavigate={(p) => router.push(p === 1 ? '/posts' : `/posts/page/${p}`)}
+            onNavigate={(p) => router.push(routes.postsPage(locale, p))}
           />
         )}
 
@@ -208,23 +214,21 @@ export const FuzzNewsClient: React.FC<PostsFeed> = ({
         {archivedSeasons.length > 0 && (
           <section aria-labelledby="archiwum" className="mt-28">
             <h2 id="archiwum" className="h-section text-4xl md:text-5xl">
-              Archiwum
+              {t.seasons.archive}
             </h2>
-            <p className="mt-3 max-w-[48ch] text-cream-dim">
-              Wpisy z poprzednich edycji. Zostają w sieci, ale nie zaśmiecają bieżących wieści.
-            </p>
+            <p className="mt-3 max-w-[48ch] text-cream-dim">{t.newsList.archiveDescription}</p>
             <ul className="mt-10 divide-y divide-veil/10 border-y border-veil/10">
               {archivedSeasons.map((season) => (
                 <li key={season.id}>
                   <Link
-                    href={`/posts/archiwum/${season.slug}`}
+                    href={routes.seasonArchive(locale, season.slug)}
                     className="group flex min-h-11 flex-wrap items-baseline justify-between gap-x-6 gap-y-1 py-6"
                   >
                     <span className="font-rajdhani text-3xl font-bold uppercase tracking-tight text-cream transition-colors group-hover:text-orange md:text-4xl">
                       <HighlightedText>{season.title}</HighlightedText>
                     </span>
                     <span className="meta">
-                      {[season.range, postsCountPl(season.count)].filter(Boolean).join(' · ')}
+                      {[season.range, t.posts.count(season.count)].filter(Boolean).join(' · ')}
                     </span>
                   </Link>
                 </li>
@@ -272,12 +276,13 @@ const FuzzPagination: React.FC<{
   totalPages: number
   onNavigate: (page: number) => void
 }> = ({ currentPage, totalPages, onNavigate }) => {
+  const t = useDictionary()
   const pages = Array.from({ length: totalPages }, (_, i) => i + 1)
   const hasPrev = currentPage > 1
   const hasNext = currentPage < totalPages
 
   return (
-    <nav className="flex items-center justify-center gap-2.5 mt-14" aria-label="Paginacja">
+    <nav className="flex items-center justify-center gap-2.5 mt-14" aria-label={t.common.pagination}>
       <button
         disabled={!hasPrev}
         onClick={() => hasPrev && onNavigate(currentPage - 1)}
@@ -288,7 +293,7 @@ const FuzzPagination: React.FC<{
             : 'border-veil/[0.04] text-cream/20 cursor-not-allowed',
         ].join(' ')}
       >
-        Poprzednia
+        {t.common.previous}
       </button>
 
       {pages.map((p) => (
@@ -316,7 +321,7 @@ const FuzzPagination: React.FC<{
             : 'border-veil/[0.04] text-cream/20 cursor-not-allowed',
         ].join(' ')}
       >
-        Następna
+        {t.common.next}
       </button>
     </nav>
   )

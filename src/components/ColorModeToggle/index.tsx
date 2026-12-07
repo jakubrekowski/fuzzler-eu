@@ -6,14 +6,9 @@ import React from 'react'
 import type { ModePreference } from '@/themes/registry'
 import { useSiteTheme } from '@/providers/SiteTheme'
 import { cn } from '@/utilities/ui'
+import { useDictionary } from '@/i18n/client'
 
 const order: ModePreference[] = ['system', 'light', 'dark']
-
-const names: Record<ModePreference, string> = {
-  system: 'jak w systemie',
-  light: 'jasny',
-  dark: 'ciemny',
-}
 
 const icons: Record<ModePreference, React.ComponentType<{ className?: string }>> = {
   system: Monitor,
@@ -31,6 +26,8 @@ export const ColorModeToggle: React.FC<{ className?: string; withLabel?: boolean
   withLabel,
 }) => {
   const { canSwitchMode, preference, setPreference } = useSiteTheme()
+  const t = useDictionary().colorMode
+  const names = t.modes
   if (!canSwitchMode) return null
 
   const next = order[(order.indexOf(preference) + 1) % order.length] ?? 'system'
@@ -40,8 +37,8 @@ export const ColorModeToggle: React.FC<{ className?: string; withLabel?: boolean
       type="button"
       onClick={() => setPreference(next)}
       className={cn('color-mode-toggle', className)}
-      aria-label={`Tryb kolorów: ${names[preference]}. Przełącz na: ${names[next]}`}
-      title={`Tryb kolorów: ${names[preference]}`}
+      aria-label={t.toggleLabel(names[preference], names[next])}
+      title={t.current(names[preference])}
     >
       {order.map((pref) => {
         const Icon = icons[pref]
@@ -55,7 +52,7 @@ export const ColorModeToggle: React.FC<{ className?: string; withLabel?: boolean
         <span>
           {order.map((pref) => (
             <span key={pref} data-pref={pref}>
-              Tryb: {names[pref]}
+              {t.mode(names[pref])}
             </span>
           ))}
         </span>

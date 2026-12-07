@@ -2,15 +2,17 @@
 import { Button } from '@/components/ui/button'
 import { CopyIcon } from '@payloadcms/ui/icons/Copy'
 import { useState } from 'react'
+import { useDictionary } from '@/i18n/client'
 
 export function CopyButton({ code }: { code: string }) {
-  const [text, setText] = useState('Copy')
+  const t = useDictionary().code
+  const [copied, setCopied] = useState(false)
 
   function updateCopyStatus() {
-    if (text === 'Copy') {
-      setText(() => 'Copied!')
+    if (!copied) {
+      setCopied(true)
       setTimeout(() => {
-        setText(() => 'Copy')
+        setCopied(false)
       }, 1000)
     }
   }
@@ -25,7 +27,7 @@ export function CopyButton({ code }: { code: string }) {
           updateCopyStatus()
         }}
       >
-        <p>{text}</p>
+        <p>{copied ? t.copied : t.copy}</p>
         <CopyIcon />
       </Button>
     </div>

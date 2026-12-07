@@ -3,6 +3,9 @@ import { revalidateTag } from 'next/cache'
 
 import type { Season } from '@/payload-types'
 import { invalidatePublicCache } from '@/utilities/cache/invalidatePublicCache'
+import { inAllLocales } from '@/utilities/cache/localizedPaths'
+import { locales } from '@/i18n/config'
+import { routes } from '@/i18n/paths'
 import { seasonDateWhere } from '@/utilities/seasons'
 
 /**
@@ -59,8 +62,13 @@ export const labelPostsInSeason: CollectionAfterChangeHook<Season> = async ({ do
 }
 
 const flush = async (slugs: (string | null | undefined)[]) => {
-  const paths = slugs.filter(Boolean).map((s) => `/posts/archiwum/${s}`)
-  await invalidatePublicCache({ paths: ['/', '/posts', ...paths], revalidateLayout: true })
+  const paths = slugs
+    .filter((s): s is string => Boolean(s))
+    .flatMap((s) => locales.map((l) => routes.seasonArchive(l, s)))
+  await invalidatePublicCache({
+    paths: [...inAllLocales('/'), ...inAllLocales('/posts'), ...paths],
+    revalidateLayout: true,
+  })
   revalidateTag('posts-sitemap', 'max')
 }
 

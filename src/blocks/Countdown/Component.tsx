@@ -6,6 +6,7 @@ import { ActionButton } from '@/components/ActionButton'
 import { HighlightedText } from '@/components/HighlightedText'
 import { Sticker } from '@/components/ui/sticker'
 import { cn } from '@/utilities/ui'
+import { useDictionary } from '@/i18n/client'
 
 export const CountdownBlockComponent: React.FC<CountdownBlockProps> = (props) => {
   const {
@@ -54,14 +55,15 @@ export const CountdownBlockComponent: React.FC<CountdownBlockProps> = (props) =>
     return () => clearInterval(interval)
   }, [endDate])
 
+  const t = useDictionary().countdown
   const isBig = size === 'big'
   const isCentered = layout === 'center'
 
   const units = [
-    { value: timeLeft.days, label: 'Dni' },
-    { value: timeLeft.hours, label: 'Godz.' },
-    { value: timeLeft.minutes, label: 'Min' },
-    { value: timeLeft.seconds, label: 'Sek' },
+    { value: timeLeft.days, label: t.days },
+    { value: timeLeft.hours, label: t.hours },
+    { value: timeLeft.minutes, label: t.minutes },
+    { value: timeLeft.seconds, label: t.seconds },
   ]
 
   return (

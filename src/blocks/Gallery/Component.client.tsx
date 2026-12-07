@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react'
 import { Media } from '@/components/Media'
 import type { GalleryBlock as GalleryBlockProps } from '@/payload-types'
 import { cn } from '@/utilities/ui'
+import { useDictionary } from '@/i18n/client'
 
 type Props = GalleryBlockProps & {
   className?: string
@@ -18,6 +19,7 @@ export const GalleryClient = ({
   images,
   layout = 'grid',
 }: Props) => {
+  const t = useDictionary().gallery
   const [activeIndex, setActiveIndex] = useState(0)
   const [thumbnailStart, setThumbnailStart] = useState(0)
   const [thumbnailDirection, setThumbnailDirection] = useState<'up' | 'down'>('down')
@@ -60,7 +62,7 @@ export const GalleryClient = ({
 
   if (layout === 'masonry') {
     return (
-      <section className={containerClass} aria-label="Galeria zdjęć">
+      <section className={containerClass} aria-label={t.label}>
         <div className="columns-1 gap-4 sm:columns-2 lg:columns-3">
           {items.map((item) => (
             <div className="mb-4 break-inside-avoid" key={item.id}>
@@ -78,7 +80,7 @@ export const GalleryClient = ({
     const active = items[activeIndex]
 
     return (
-      <section className={containerClass} aria-label="Galeria zdjęć">
+      <section className={containerClass} aria-label={t.label}>
         <div className="relative overflow-hidden rounded-[0.8rem]">
           <div className={activeImageAnimation} key={active.id ?? activeIndex}>
             <Media
@@ -90,7 +92,7 @@ export const GalleryClient = ({
           {total > 1 && (
             <>
               <button
-                aria-label="Poprzednia grafika"
+                aria-label={t.previous}
                 className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full bg-background/80 p-2 text-foreground shadow-sm transition hover:bg-background"
                 onClick={previous}
                 type="button"
@@ -98,7 +100,7 @@ export const GalleryClient = ({
                 <ChevronLeft aria-hidden="true" size={20} />
               </button>
               <button
-                aria-label="Następna grafika"
+                aria-label={t.next}
                 className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-background/80 p-2 text-foreground shadow-sm transition hover:bg-background"
                 onClick={next}
                 type="button"
@@ -108,7 +110,7 @@ export const GalleryClient = ({
               <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 gap-2 rounded-full bg-background/80 px-3 py-2">
                 {items.map((item, index) => (
                   <button
-                    aria-label={`Pokaż grafikę ${index + 1}`}
+                    aria-label={t.show(index + 1)}
                     aria-current={index === activeIndex}
                     className={cn(
                       'h-2 w-2 rounded-full transition',
@@ -146,7 +148,7 @@ export const GalleryClient = ({
         : 'animate-in fade-in duration-200'
 
     return (
-      <section className={containerClass} aria-label="Galeria zdjęć">
+      <section className={containerClass} aria-label={t.label}>
         <div className="grid gap-4 lg:h-[clamp(22rem,45vw,34rem)] lg:grid-cols-[minmax(0,1fr)_9rem]">
           <div
             className={cn(
@@ -172,7 +174,7 @@ export const GalleryClient = ({
 
                     return (
                       <button
-                        aria-label={`Pokaż grafikę ${index + 1}`}
+                        aria-label={t.show(index + 1)}
                         aria-current={index === activeIndex}
                         className={cn(
                           'relative h-16 min-w-0 flex-1 overflow-hidden rounded-[0.65rem] border-2 transition lg:h-auto lg:min-h-0 lg:w-full lg:flex-1',
@@ -199,7 +201,7 @@ export const GalleryClient = ({
               {total > 4 && (
                 <>
                   <button
-                    aria-label="Przewiń miniatury w lewo"
+                    aria-label={t.scrollLeft}
                     className="absolute left-2 top-1/2 flex -translate-y-1/2 rounded-full bg-background/90 p-1.5 text-foreground shadow-sm disabled:cursor-not-allowed disabled:opacity-40 lg:hidden"
                     disabled={thumbnailStart === 0}
                     onClick={() => scrollThumbnails('up')}
@@ -208,7 +210,7 @@ export const GalleryClient = ({
                     <ChevronLeft aria-hidden="true" size={16} />
                   </button>
                   <button
-                    aria-label="Przewiń miniatury w prawo"
+                    aria-label={t.scrollRight}
                     className="absolute right-2 top-1/2 flex -translate-y-1/2 rounded-full bg-background/90 p-1.5 text-foreground shadow-sm disabled:cursor-not-allowed disabled:opacity-40 lg:hidden"
                     disabled={thumbnailStart === maxThumbnailStart}
                     onClick={() => scrollThumbnails('down')}
@@ -217,7 +219,7 @@ export const GalleryClient = ({
                     <ChevronRight aria-hidden="true" size={16} />
                   </button>
                   <button
-                    aria-label="Przewiń miniatury w górę"
+                    aria-label={t.scrollUp}
                     className="absolute left-1/2 top-2 hidden -translate-x-1/2 rounded-full bg-background/90 p-1.5 text-foreground shadow-sm disabled:cursor-not-allowed disabled:opacity-40 lg:flex"
                     disabled={thumbnailStart === 0}
                     onClick={() => scrollThumbnails('up')}
@@ -226,7 +228,7 @@ export const GalleryClient = ({
                     <ChevronUp aria-hidden="true" size={16} />
                   </button>
                   <button
-                    aria-label="Przewiń miniatury w dół"
+                    aria-label={t.scrollDown}
                     className="absolute bottom-2 left-1/2 hidden -translate-x-1/2 rounded-full bg-background/90 p-1.5 text-foreground shadow-sm disabled:cursor-not-allowed disabled:opacity-40 lg:flex"
                     disabled={thumbnailStart === maxThumbnailStart}
                     onClick={() => scrollThumbnails('down')}
@@ -245,7 +247,7 @@ export const GalleryClient = ({
 
   if (layout === 'featured') {
     return (
-      <section className={containerClass} aria-label="Galeria zdjęć">
+      <section className={containerClass} aria-label={t.label}>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {items.map((item, index) => (
             <Media
@@ -263,7 +265,7 @@ export const GalleryClient = ({
   }
 
   return (
-    <section className={containerClass} aria-label="Galeria zdjęć">
+    <section className={containerClass} aria-label={t.label}>
       <div
         className={cn('grid grid-cols-1 gap-4 sm:grid-cols-2', {
           'lg:grid-cols-2': layout === 'grid2',

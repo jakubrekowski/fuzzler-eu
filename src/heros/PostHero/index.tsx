@@ -1,4 +1,3 @@
-import { formatDateTime } from 'src/utilities/formatDateTime'
 import React from 'react'
 
 import type { Post } from '@/payload-types'
@@ -8,14 +7,19 @@ import { formatAuthors } from '@/utilities/formatAuthors'
 import { Badge } from '@/components/ui/badge'
 import { HighlightedText } from '@/components/HighlightedText'
 import { ThemeDecor } from '@/themes/decor'
+import { formatDate } from '@/i18n/format'
+import { getRequestLocale, getServerDictionary } from '@/i18n/server'
 
 export const PostHero: React.FC<{
   post: Post
 }> = ({ post }) => {
   const { categories, heroImage, populatedAuthors, publishedAt, title } = post
 
+  const locale = getRequestLocale()
+  const t = getServerDictionary().postHero
+
   const hasAuthors =
-    populatedAuthors && populatedAuthors.length > 0 && formatAuthors(populatedAuthors) !== ''
+    populatedAuthors && populatedAuthors.length > 0 && formatAuthors(populatedAuthors, locale) !== ''
 
   return (
     <div className="isolate relative bg-brand-glow font-rajdhani text-cream overflow-hidden py-24 lg:py-32 border-b border-veil/10">
@@ -28,7 +32,7 @@ export const PostHero: React.FC<{
               if (typeof category === 'object' && category !== null) {
                 return (
                   <Badge key={index} variant="outline" className="text-orange border-orange/30">
-                    <HighlightedText>{category.title || 'Untitled category'}</HighlightedText>
+                    <HighlightedText>{category.title || t.untitledCategory}</HighlightedText>
                   </Badge>
                 )
               }
@@ -43,15 +47,15 @@ export const PostHero: React.FC<{
           <div className="flex flex-wrap gap-8 text-cream-dim text-sm uppercase tracking-widest font-semibold border-t border-veil/5 pt-8">
             {hasAuthors && (
               <div className="flex flex-col gap-1.5">
-                <span className="text-[10px] text-orange opacity-80">Written by</span>
-                <span className="text-cream">{formatAuthors(populatedAuthors)}</span>
+                <span className="text-[10px] text-orange opacity-80">{t.writtenBy}</span>
+                <span className="text-cream">{formatAuthors(populatedAuthors, locale)}</span>
               </div>
             )}
             {publishedAt && (
               <div className="flex flex-col gap-1.5">
-                <span className="text-[10px] text-orange opacity-80">Published</span>
+                <span className="text-[10px] text-orange opacity-80">{t.published}</span>
                 <time dateTime={publishedAt} className="text-cream">
-                  {formatDateTime(publishedAt)}
+                  {formatDate(locale, publishedAt)}
                 </time>
               </div>
             )}

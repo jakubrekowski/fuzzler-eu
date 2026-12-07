@@ -54,23 +54,24 @@ export type MapPoint = LatLng & {
   directionsUrl: string
 }
 
-type KindMeta = { label: string; icon: LucideIcon; tone: 'accent' | 'transit' | 'parking' | 'neutral' }
+type KindMeta = { icon: LucideIcon; tone: 'accent' | 'transit' | 'parking' | 'neutral' }
 
+/** Icons and tones per place kind. Labels are in the dictionary (`dashboard.kinds`). */
 export const placeKindMeta: Record<PlaceKind | 'venue', KindMeta> = {
-  venue: { label: 'Miejsce wydarzenia', icon: Hotel, tone: 'accent' },
-  hotel: { label: 'Nocleg', icon: Hotel, tone: 'neutral' },
-  parking: { label: 'Parking', icon: SquareParking, tone: 'parking' },
-  bus: { label: 'Przystanek autobusowy', icon: Bus, tone: 'transit' },
-  tram: { label: 'Przystanek tramwajowy', icon: TramFront, tone: 'transit' },
-  train: { label: 'Stacja kolejowa', icon: TrainFront, tone: 'transit' },
-  metro: { label: 'Metro', icon: TrainFrontTunnel, tone: 'transit' },
-  taxi: { label: 'Taxi', icon: CarTaxiFront, tone: 'neutral' },
-  airport: { label: 'Lotnisko', icon: Plane, tone: 'neutral' },
-  food: { label: 'Jedzenie', icon: Utensils, tone: 'neutral' },
-  shop: { label: 'Sklep', icon: ShoppingBag, tone: 'neutral' },
-  entrance: { label: 'Wejście', icon: DoorOpen, tone: 'neutral' },
-  info: { label: 'Informacja', icon: Info, tone: 'neutral' },
-  other: { label: 'Miejsce', icon: MapPin, tone: 'neutral' },
+  venue: { icon: Hotel, tone: 'accent' },
+  hotel: { icon: Hotel, tone: 'neutral' },
+  parking: { icon: SquareParking, tone: 'parking' },
+  bus: { icon: Bus, tone: 'transit' },
+  tram: { icon: TramFront, tone: 'transit' },
+  train: { icon: TrainFront, tone: 'transit' },
+  metro: { icon: TrainFrontTunnel, tone: 'transit' },
+  taxi: { icon: CarTaxiFront, tone: 'neutral' },
+  airport: { icon: Plane, tone: 'neutral' },
+  food: { icon: Utensils, tone: 'neutral' },
+  shop: { icon: ShoppingBag, tone: 'neutral' },
+  entrance: { icon: DoorOpen, tone: 'neutral' },
+  info: { icon: Info, tone: 'neutral' },
+  other: { icon: MapPin, tone: 'neutral' },
 }
 
 export const isValidLatLng = (

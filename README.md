@@ -88,6 +88,17 @@ See the [Globals](https://payloadcms.com/docs/configuration/globals) docs for de
 
   Same as above but for the footer of your site.
 
+## Languages (pl, en)
+
+The site is fully localized in Polish (default) and English.
+
+- **URLs**: every public route lives under a locale prefix — `/pl/...` and `/en/...`. `/` redirects to the visitor's language (`NEXT_LOCALE` cookie → `Accept-Language` → Polish); old unprefixed URLs redirect permanently to `/pl/...` (`src/proxy.ts`). Route segments can be spelled per language (`/en/posts/archive/…` is served by the `archiwum` folder, see `localizedSegments` in `src/i18n/paths.ts`).
+- **Content**: Payload `localization` with `fallback: true`. Pages localize `title`, `slug`, `hero`, `layout` and `meta` as a whole, so each language has its own blocks; posts localize their texts and SEO, while categories, season, authors and dates are shared. Header/footer navigation, media alt/captions, category and season names, forms and the search index are localized too.
+- **Copying layouts**: in the admin, open a document → "⋯" menu → **Copy to locale** to copy the Polish version (blocks, hero, SEO) into English (or back), then translate it.
+- **Untranslated content** falls back to Polish. A page/post without an English slug is served at `/en/<polish-slug>`; once it has its own slug, the other spelling redirects to it. The language switcher and `hreflang` tags always point at the right URL.
+- **UI strings** hard-coded in components live in `src/i18n/dictionaries` (`pl.ts`/`pl.ui.ts` with typed `en.ts`/`en.ui.ts` mirrors). Server components read the locale with `getRequestLocale()`, client components with `useLocale()` / `useDictionary()`; build links with `routes.*` / `docPath` from `src/i18n/paths.ts`.
+- **Admin UI** is available in Polish and English (user preference), independent of the content locale.
+
 ## Access control
 
 Basic access control is setup to limit access to various content based based on publishing status.

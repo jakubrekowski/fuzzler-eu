@@ -10,9 +10,11 @@ import { CMSLink } from '@/components/Link'
 import { Media } from '@/components/Media'
 import RichText from '@/components/RichText'
 import { ThemeDecor } from '@/themes/decor'
+import { useLocale } from '@/i18n/client'
 
 export const HighImpactHero: React.FC<Page['hero']> = ({ links, media, richText }) => {
   const { setHeaderTheme } = useHeaderTheme()
+  const locale = useLocale()
 
   useEffect(() => {
     setHeaderTheme('dark')
@@ -26,6 +28,7 @@ export const HighImpactHero: React.FC<Page['hero']> = ({ links, media, richText 
         <div className="max-w-[48rem]">
           {richText && (
             <RichText
+              locale={locale}
               className="mb-8 prose-h1:text-[clamp(48px,8vw,90px)] prose-h1:font-bold prose-h1:uppercase prose-h1:tracking-tight prose-h1:leading-[0.9] prose-p:text-xl prose-p:text-cream-dim"
               data={richText}
               enableGutter={false}

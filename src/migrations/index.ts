@@ -19,6 +19,7 @@ import * as migration_20261206_remove_post_sidebar_cta from './20261206_remove_p
 import * as migration_20261207_post_seasons from './20261207_post_seasons'
 import * as migration_20261208_telegram_stickers from './20261208_telegram_stickers'
 import * as migration_20261209_dashboard_interactive_map from './20261209_dashboard_interactive_map'
+import * as migration_20261210_localization from './20261210_localization'
 
 export const migrations = [
   {
@@ -125,5 +126,10 @@ export const migrations = [
     up: migration_20261209_dashboard_interactive_map.up,
     down: migration_20261209_dashboard_interactive_map.down,
     name: '20261209_dashboard_interactive_map',
+  },
+  {
+    up: migration_20261210_localization.up,
+    down: migration_20261210_localization.down,
+    name: '20261210_localization',
   },
 ]

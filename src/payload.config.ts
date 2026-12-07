@@ -2,6 +2,8 @@ import { postgresAdapter } from '@payloadcms/db-postgres'
 import sharp from 'sharp'
 import path from 'path'
 import { buildConfig, PayloadRequest } from 'payload'
+import { en } from '@payloadcms/translations/languages/en'
+import { pl } from '@payloadcms/translations/languages/pl'
 import { fileURLToPath } from 'url'
 
 import { Categories } from './collections/Categories'
@@ -17,6 +19,7 @@ import { SiteSettings } from './SiteSettings/config'
 import { plugins } from './plugins'
 import { defaultLexical } from '@/fields/defaultLexical'
 import { getServerSideURL } from './utilities/getURL'
+import { defaultLocale, localeLabels, locales } from './i18n/config'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -67,6 +70,18 @@ export default buildConfig({
       connectionString: process.env.DATABASE_URL || '',
     },
   }),
+  // Content locales. Layouts, heroes and SEO are localized as a whole, so every language can have
+  // its own blocks; editors copy them between languages with the admin "Copy to locale" action.
+  localization: {
+    locales: locales.map((code) => ({ code, label: localeLabels[code] })),
+    defaultLocale,
+    fallback: true,
+  },
+  // Admin panel UI language (independent of the content locale).
+  i18n: {
+    supportedLanguages: { pl, en },
+    fallbackLanguage: 'pl',
+  },
   collections: [Pages, Posts, Seasons, Categories, Media, Stickers, Users],
   cors: [getServerSideURL()].filter(Boolean),
   globals: [Header, Footer, SiteSettings],

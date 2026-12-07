@@ -6,9 +6,13 @@ import { CMSLink } from '@/components/Link'
 import { Media } from '@/components/Media'
 import { HighlightedText } from '@/components/HighlightedText'
 import { FuzzlerWordmark } from '@/components/FuzzlerWordmark'
+import { routes } from '@/i18n/paths'
+import { getRequestLocale, getServerDictionary } from '@/i18n/server'
 
 export async function Footer() {
-  const footerData = await getCachedGlobal('footer', 1)()
+  const locale = getRequestLocale()
+  const t = getServerDictionary().footer
+  const footerData = await getCachedGlobal('footer', 1, locale)()
 
   const {
     logoType,
@@ -31,7 +35,7 @@ export async function Footer() {
         <div className="grid grid-cols-1 gap-8 pb-8 border-b border-veil/[0.08] sm:gap-10 lg:grid-cols-[minmax(0,2fr)_1fr_1fr_1fr] lg:gap-12 lg:pb-12">
           {/* Brand column */}
           <div className="flex flex-col gap-5">
-            <Link href="/" className="flex items-center gap-3.5 group">
+            <Link href={routes.home(locale)} className="flex items-center gap-3.5 group">
               {logoType === 'media' && logoMedia ? (
                 <Media
                   resource={logoMedia}
@@ -140,7 +144,7 @@ export async function Footer() {
                 rel="noopener noreferrer"
                 className="hover:text-orange transition-colors"
               >
-                Crafted by <span className="text-orange">ReqLynx Digitalworks</span>
+                {t.craftedBy} <span className="text-orange">ReqLynx Digitalworks</span>
               </a>
             )}
           </div>

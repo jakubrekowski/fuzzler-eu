@@ -7,6 +7,8 @@ import { MapPin } from 'lucide-react'
 import Image from 'next/image'
 
 import { InteractiveMap } from '@/blocks/lazyClientBlocks'
+import { getServerDictionary } from '@/i18n/server'
+import type { Dictionary } from '@/i18n/dictionaries'
 import {
   googleDirectionsUrl,
   isValidLatLng,
@@ -20,14 +22,17 @@ type StatCard = DashboardBlockProps['stat1']
 type MapData = NonNullable<DashboardBlockProps['map']>
 
 /** Flattens the CMS map data into plain points with pre-built links for the client map. */
-const buildMapPoints = (map: MapData | null | undefined): MapPoint[] => {
+const buildMapPoints = (
+  map: MapData | null | undefined,
+  t: Dictionary['dashboard'],
+): MapPoint[] => {
   if (!map) return []
   const city = map.jakdojadeCity?.trim()
   const points: MapPoint[] = []
 
   const venueLoc = map.venue?.location
   const venue = isValidLatLng(venueLoc)
-    ? { lat: venueLoc.lat, lng: venueLoc.lng, name: map.venue?.name || 'Hotel' }
+    ? { lat: venueLoc.lat, lng: venueLoc.lng, name: map.venue?.name || t.venueFallback }
     : null
 
   if (venue) {
@@ -40,7 +45,7 @@ const buildMapPoints = (map: MapData | null | undefined): MapPoint[] => {
       lng: venue.lng,
       // From wherever the visitor is: Jakdojade asks for the start point.
       jakdojadeUrl: city ? jakdojadeRouteUrl(city, null, venue) : null,
-      jakdojadeLabel: 'Dojazd w Jakdojade',
+      jakdojadeLabel: t.jakdojadeToVenue,
       directionsUrl: googleDirectionsUrl(venue),
     })
   }
@@ -69,7 +74,10 @@ const buildMapPoints = (map: MapData | null | undefined): MapPoint[] => {
         .filter((line) => line.number)
         .map((line) => ({ number: line.number, type: line.type, direction: line.direction })),
       jakdojadeUrl,
-      jakdojadeLabel: direction === 'toVenue' ? `Rozkład: stąd do ${venue?.name}` : `Rozkład: z ${venue?.name} tutaj`,
+      jakdojadeLabel:
+        direction === 'toVenue'
+          ? t.timetableFromHere(venue?.name ?? '')
+          : t.timetableToHere(venue?.name ?? ''),
       link: place.link,
       linkLabel: place.linkLabel,
       directionsUrl: googleDirectionsUrl(loc),
@@ -94,7 +102,8 @@ export const DashboardBlockComponent: React.FC<DashboardBlockProps> = (props) =>
     map,
   } = props
 
-  const mapPoints = mainMedia?.type === 'interactive' ? buildMapPoints(map) : []
+  const t = getServerDictionary().dashboard
+  const mapPoints = mainMedia?.type === 'interactive' ? buildMapPoints(map, t) : []
   const googleEmbedUrl = mainMedia?.type === 'map' ? normalizeGoogleEmbedUrl(mainMedia.mapUrl) : null
 
   const renderIcon = (iconName: string | null | undefined, size: number = 24) => {
@@ -141,7 +150,7 @@ export const DashboardBlockComponent: React.FC<DashboardBlockProps> = (props) =>
             {googleEmbedUrl ? (
               <iframe
                 src={googleEmbedUrl}
-                title={mainMedia?.title || 'Mapa dojazdu'}
+                title={mainMedia?.title || t.mapTitle}
                 className="absolute inset-0 w-full h-full border-0 dark:invert dark:hue-rotate-180 dark:brightness-90"
                 allowFullScreen
                 loading="lazy"

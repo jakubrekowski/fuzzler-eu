@@ -9,6 +9,7 @@ import { HighlightedText } from '@/components/HighlightedText'
 import { Sticker } from '@/components/ui/sticker'
 import { cn } from '@/utilities/ui'
 import { getPublicApiUrl } from '@/utilities/publicApi'
+import { useDictionary } from '@/i18n/client'
 
 interface Capacity {
   totalCapacity: number
@@ -45,6 +46,7 @@ export const EventBannerBlockComponent: React.FC<EventBannerBlockProps> = ({
   selectedHotelIds,
   button,
 }) => {
+  const t = useDictionary().eventBanner
   const [apiCapacity, setApiCapacity] = useState<Capacity | null>(null)
   const [capacityError, setCapacityError] = useState<string | null>(null)
   const usesApiCapacity = showCapacity && capacitySource === 'api'
@@ -61,7 +63,7 @@ export const EventBannerBlockComponent: React.FC<EventBannerBlockProps> = ({
       endpoint = getPublicApiUrl(capacityApiProtocol, capacityApiDomain, '/api/public/v1/hotels/availability')
     } catch (error) {
       setApiCapacity(null)
-      setCapacityError(error instanceof Error ? error.message : 'Nie udało się ustawić API hoteli.')
+      setCapacityError(error instanceof Error ? error.message : t.apiSetupError)
       return
     }
 
@@ -70,12 +72,12 @@ export const EventBannerBlockComponent: React.FC<EventBannerBlockProps> = ({
     setCapacityError(null)
     fetch(endpoint, { signal: controller.signal })
       .then((res) => {
-        if (!res.ok) throw new Error(`Nie udało się pobrać liczby miejsc (HTTP ${res.status}).`)
+        if (!res.ok) throw new Error(t.fetchErrorStatus(res.status))
         return res.json() as Promise<HotelAvailabilityResponse>
       })
       .then((data) => {
         if (!data.overall || !Array.isArray(data.hotels)) {
-          throw new Error('API zwróciło nieprawidłowy format dostępności hoteli.')
+          throw new Error(t.invalidFormat)
         }
 
         if (capacityScope === 'selectedHotels') {
@@ -86,8 +88,8 @@ export const EventBannerBlockComponent: React.FC<EventBannerBlockProps> = ({
               .filter(Boolean),
           )
           const hotels = data.hotels.filter((hotel) => ids.has(hotel.id))
-          if (ids.size === 0) throw new Error('Nie wybrano hoteli do wyświetlenia.')
-          if (hotels.length !== ids.size) throw new Error('Nie znaleziono co najmniej jednego wybranego hotelu.')
+          if (ids.size === 0) throw new Error(t.noHotelsSelected)
+          if (hotels.length !== ids.size) throw new Error(t.hotelNotFound)
           setApiCapacity(sumCapacity(hotels.map((hotel) => hotel.availability)))
         } else {
           setApiCapacity(data.overall)
@@ -96,11 +98,11 @@ export const EventBannerBlockComponent: React.FC<EventBannerBlockProps> = ({
       .catch((error: unknown) => {
         if (typeof error === 'object' && error && 'name' in error && error.name === 'AbortError') return
         setApiCapacity(null)
-        setCapacityError(error instanceof Error ? error.message : 'Nie udało się pobrać liczby miejsc.')
+        setCapacityError(error instanceof Error ? error.message : t.fetchError)
       })
 
     return () => controller.abort()
-  }, [usesApiCapacity, capacityApiProtocol, capacityApiDomain, capacityScope, selectedHotelIds])
+  }, [usesApiCapacity, capacityApiProtocol, capacityApiDomain, capacityScope, selectedHotelIds, t])
 
   const displayedCapacity = usesApiCapacity
     ? apiCapacity && {
@@ -135,14 +137,14 @@ export const EventBannerBlockComponent: React.FC<EventBannerBlockProps> = ({
 
           {capacityVisible && (
             <p className={cn(capacityText, 'mt-1 flex flex-wrap items-center gap-3')}>
-              <span>Limit miejsc: {displayedCapacity.limit}</span>
+              <span>{t.capacityLimit(displayedCapacity.limit)}</span>
               <Sticker color="graphite" rotate={-3}>
-                Zostało: {displayedCapacity.remaining}
+                {t.remaining(displayedCapacity.remaining)}
               </Sticker>
             </p>
           )}
           {showCapacity && usesApiCapacity && !displayedCapacity && !capacityError && (
-            <p className={capacityText}>Ładowanie dostępności…</p>
+            <p className={capacityText}>{t.loading}</p>
           )}
           {showCapacity && capacityError && <p className={capacityText}>{capacityError}</p>}
         </div>

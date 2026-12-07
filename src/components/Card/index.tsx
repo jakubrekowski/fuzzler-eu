@@ -8,6 +8,8 @@ import type { Post } from '@/payload-types'
 
 import { pickPostGradient } from '@/components/PostTeaser'
 import { PostHeroImage } from '@/components/PostHeroImage'
+import { useDictionary, useLocale } from '@/i18n/client'
+import { docPath, routes } from '@/i18n/paths'
 
 export type CardPostData = Pick<
   Post,
@@ -23,6 +25,8 @@ export const Card: React.FC<{
   title?: string
 }> = (props) => {
   const { card, link } = useClickableCard({})
+  const locale = useLocale()
+  const t = useDictionary()
   const { className, doc, relationTo, showCategories, title: titleFromProps } = props
 
   const { slug, categories, meta, title, description: postDescription, heroImage } = doc || {}
@@ -31,7 +35,7 @@ export const Card: React.FC<{
   const hasCategories = categories && Array.isArray(categories) && categories.length > 0
   const titleToUse = titleFromProps || title
   const sanitizedDescription = excerpt?.replace(/\s/g, ' ')
-  const href = `/${relationTo}/${slug}`
+  const href = docPath(locale, relationTo ?? 'posts', slug) ?? routes.posts(locale)
 
   return (
     <article
@@ -56,7 +60,7 @@ export const Card: React.FC<{
             {categories?.map((category, index) => {
               if (typeof category === 'object') {
                 const { title: titleFromCategory } = category
-                const categoryTitle = titleFromCategory || 'Bez kategorii'
+                const categoryTitle = titleFromCategory || t.card.uncategorized
                 const isLast = index === categories.length - 1
                 return (
                   <Fragment key={index}>

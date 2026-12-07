@@ -11,12 +11,12 @@ import { HighlightedText } from '@/components/HighlightedText'
 import { getPrimaryCategory } from '@/utilities/categoryBadge'
 import { getPostSeason } from '@/utilities/seasons'
 import { useHeaderTheme } from '@/providers/HeaderTheme'
-import {
-  formatReadingTimePl,
-  formatReadingTimeShortPl,
-  getReadingTimeMinutes,
-} from '@/utilities/readingTime'
+import { getReadingTimeMinutes } from '@/utilities/readingTime'
 import { ThemeDecor } from '@/themes/decor'
+import { useDictionary, useLocale } from '@/i18n/client'
+import type { Locale } from '@/i18n/config'
+import { formatDate } from '@/i18n/format'
+import { routes } from '@/i18n/paths'
 
 /* ─── layout ─── */
 
@@ -42,13 +42,8 @@ function pickGradient(seed: string | number) {
   return GRADIENTS[Math.abs(h) % GRADIENTS.length]!
 }
 
-function fmtDate(iso?: string | null) {
-  if (!iso) return ''
-  return new Date(iso).toLocaleDateString('pl-PL', {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-  })
+function fmtDate(locale: Locale, iso?: string | null) {
+  return formatDate(locale, iso, { day: '2-digit', month: '2-digit', year: 'numeric' })
 }
 
 function authorInitial(name?: string | null) {
@@ -66,6 +61,8 @@ interface Props {
 
 export const FuzzArticleClient: React.FC<Props> = ({ post, body, relatedPosts }) => {
   const { setHeaderTheme } = useHeaderTheme()
+  const locale = useLocale()
+  const t = useDictionary()
   useEffect(() => {
     setHeaderTheme('dark')
   }, [setHeaderTheme])
@@ -77,7 +74,7 @@ export const FuzzArticleClient: React.FC<Props> = ({ post, body, relatedPosts })
   const archivedSeason = season?.archived ? season : null
   const gradient = pickGradient(post.id)
   const author = populatedAuthors?.[0]
-  const authorName = author?.name ?? 'Redakcja'
+  const authorName = author?.name ?? t.article.editorial
   const readingMinutes = getReadingTimeMinutes(post.content)
   const displayLead = lead || post.description || null
 
@@ -90,19 +87,19 @@ export const FuzzArticleClient: React.FC<Props> = ({ post, body, relatedPosts })
         <ThemeDecor slot="hero" />
         <div className="max-w-[980px] mx-auto px-7">
           {/* breadcrumbs */}
-          <nav className="meta mb-6 flex items-center gap-2" aria-label="Okruszki">
-            <Link href="/" className="transition-colors hover:text-orange">
+          <nav className="meta mb-6 flex items-center gap-2" aria-label={t.common.breadcrumbs}>
+            <Link href={routes.home(locale)} className="transition-colors hover:text-orange">
               Fuzzler
             </Link>
             <span aria-hidden>/</span>
-            <Link href="/posts" className="transition-colors hover:text-orange">
-              Wieści
+            <Link href={routes.posts(locale)} className="transition-colors hover:text-orange">
+              {t.common.news}
             </Link>
             <span aria-hidden>/</span>
             {archivedSeason && (
               <>
                 <Link
-                  href={`/posts/archiwum/${archivedSeason.slug}`}
+                  href={routes.seasonArchive(locale, archivedSeason.slug)}
                   className="transition-colors hover:text-orange"
                 >
                   {archivedSeason.title}
@@ -123,14 +120,14 @@ export const FuzzArticleClient: React.FC<Props> = ({ post, body, relatedPosts })
               </Sticker>
             )}
             {archivedSeason && (
-              <Link href={`/posts/archiwum/${archivedSeason.slug}`} className="group">
+              <Link href={routes.seasonArchive(locale, archivedSeason.slug)} className="group">
                 <Sticker color="white" rotate={2}>
-                  Archiwum · {archivedSeason.title}
+                  {t.seasons.archive} · {archivedSeason.title}
                 </Sticker>
               </Link>
             )}
             <span className="meta">
-              {fmtDate(publishedAt)} · {formatReadingTimePl(readingMinutes)}
+              {fmtDate(locale, publishedAt)} · {t.posts.readingTime(readingMinutes)}
             </span>
           </div>
 
@@ -158,7 +155,9 @@ export const FuzzArticleClient: React.FC<Props> = ({ post, body, relatedPosts })
               </div>
               <div>
                 <div className="font-bold uppercase tracking-[0.04em] text-cream">{authorName}</div>
-                <div className="meta">Redakcja · {fmtDate(publishedAt)}</div>
+                <div className="meta">
+                  {t.article.editorial} · {fmtDate(locale, publishedAt)}
+                </div>
               </div>
             </div>
           </div>
@@ -206,18 +205,18 @@ export const FuzzArticleClient: React.FC<Props> = ({ post, body, relatedPosts })
           <div className="container max-w-[1180px]">
             <div className="mb-10 flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
               <h2 className="h-section text-4xl md:text-5xl">
-                Czytaj <span className="text-orange">dalej</span>
+                {t.article.readNextLead} <span className="text-orange">{t.article.readNextAccent}</span>
               </h2>
               <Link
-                href="/posts"
+                href={routes.posts(locale)}
                 className={buttonVariants({ variant: 'outline', className: 'shrink-0 self-start sm:self-end' })}
               >
-                Wszystkie wieści
+                {t.article.allNews}
               </Link>
             </div>
             <div className={POST_GRID_CLASS}>
               {relatedPosts.map((p) => (
-                <PostTeaser key={p.id} post={p} />
+                <PostTeaser key={p.id} post={p} locale={locale} />
               ))}
             </div>
           </div>
@@ -230,6 +229,8 @@ export const FuzzArticleClient: React.FC<Props> = ({ post, body, relatedPosts })
 /* ═══════════════════════════════════ TOC ════════════════════════════════════ */
 
 const TocSidebar: React.FC<{ post: Post }> = ({ post }) => {
+  const locale = useLocale()
+  const t = useDictionary()
   const [activeId, setActiveId] = useState<string>('')
 
   useEffect(() => {
@@ -272,16 +273,16 @@ const TocSidebar: React.FC<{ post: Post }> = ({ post }) => {
         ' ',
       )}
     >
-      <p className="meta mb-4">W tym wpisie</p>
+      <p className="meta mb-4">{t.article.inThisPost}</p>
       <TocList activeId={activeId} />
 
       {/* Back link */}
       <div className="mt-8 pt-6 border-t border-veil/[0.08]">
         <Link
-          href="/posts"
+          href={routes.posts(locale)}
           className="meta flex items-center gap-2 transition-colors hover:text-orange"
         >
-          Wszystkie wieści
+          {t.article.allNews}
         </Link>
       </div>
     </aside>
@@ -341,17 +342,19 @@ const TocList: React.FC<{ activeId: string }> = ({ activeId }) => {
 /* ═══════════════════════════════════ META SIDEBAR ═══════════════════════════ */
 
 const MetaSidebar: React.FC<{ post: Post }> = ({ post }) => {
+  const locale = useLocale()
+  const t = useDictionary()
   const { publishedAt, populatedAuthors } = post
   const category = getPrimaryCategory(post)
   const cat = category?.title ?? ''
-  const authorName = populatedAuthors?.[0]?.name ?? 'Redakcja'
+  const authorName = populatedAuthors?.[0]?.name ?? t.article.editorial
   const readingMinutes = getReadingTimeMinutes(post.content)
 
   const facts: { label: string; value: string }[] = [
-    { label: 'Data', value: fmtDate(publishedAt) || '—' },
-    { label: 'Autor', value: authorName },
-    { label: 'Czas', value: formatReadingTimeShortPl(readingMinutes) },
-    { label: 'Kategoria', value: cat || '—' },
+    { label: t.article.facts.date, value: fmtDate(locale, publishedAt) || '—' },
+    { label: t.article.facts.author, value: authorName },
+    { label: t.article.facts.time, value: t.posts.readingTimeShort(readingMinutes) },
+    { label: t.article.facts.category, value: cat || '—' },
   ]
 
   return (

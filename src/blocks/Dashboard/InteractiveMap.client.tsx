@@ -10,6 +10,7 @@ import { createPortal } from 'react-dom'
 import { cn } from '@/utilities/ui'
 
 import { placeKindMeta, type MapLine, type MapPoint } from './mapShared'
+import { useDictionary } from '@/i18n/client'
 
 type Props = {
   points: MapPoint[]
@@ -39,6 +40,7 @@ const InteractiveMapInner: React.FC<Props> = ({ points, maxZoom, title }) => {
   const markersRef = useRef(new Map<string, Leaflet.Marker>())
   const [slots, setSlots] = useState<Slot[]>([])
   const [ready, setReady] = useState(false)
+  const t = useDictionary().dashboard
 
   useEffect(() => {
     let cancelled = false
@@ -122,7 +124,7 @@ const InteractiveMapInner: React.FC<Props> = ({ points, maxZoom, title }) => {
 
         const iconEl = marker.getElement()
         if (!iconEl) continue
-        iconEl.setAttribute('aria-label', `${placeKindMeta[point.kind].label}: ${point.name}`)
+        iconEl.setAttribute('aria-label', `${t.kinds[point.kind]}: ${point.name}`)
         markers.set(point.id, marker)
         nextSlots.push({ id: point.id, icon: iconEl, tooltip: tooltipEl, popup: popupEl })
       }
@@ -165,13 +167,13 @@ const InteractiveMapInner: React.FC<Props> = ({ points, maxZoom, title }) => {
           ref={containerRef}
           className="absolute inset-0"
           role="region"
-          aria-label={title || 'Mapa dojazdu'}
+          aria-label={title || t.mapTitle}
         />
         {!ready && <div className="absolute inset-0 animate-pulse bg-graphite" aria-hidden />}
       </div>
 
       {points.length > 1 && (
-        <ul className="flex flex-wrap gap-2" aria-label="Miejsca na mapie">
+        <ul className="flex flex-wrap gap-2" aria-label={t.placesLabel}>
           {points.map((point) => {
             const Icon = placeKindMeta[point.kind].icon
             return (
@@ -233,9 +235,15 @@ const LineChip: React.FC<{ line: MapLine }> = ({ line }) => (
   </span>
 )
 
+const KindLabel: React.FC<{ point: MapPoint }> = ({ point }) => (
+  <>{useDictionary().dashboard.kinds[point.kind]}</>
+)
+
 const TooltipBody: React.FC<{ point: MapPoint }> = ({ point }) => (
   <div className="w-max min-w-[170px] max-w-[260px]">
-    <p className="fz-map-kicker">{placeKindMeta[point.kind].label}</p>
+    <p className="fz-map-kicker">
+      <KindLabel point={point} />
+    </p>
     <p className="fz-map-name">{point.name}</p>
     {point.distance && <p className="fz-map-dim">{point.distance}</p>}
     {isTransit(point) && (
@@ -248,10 +256,12 @@ const TooltipBody: React.FC<{ point: MapPoint }> = ({ point }) => (
   </div>
 )
 
-const PopupBody: React.FC<{ point: MapPoint }> = ({ point }) => (
+const PopupBody: React.FC<{ point: MapPoint }> = ({ point }) => {
+  const t = useDictionary().dashboard
+  return (
   <div className="flex flex-col gap-2">
     <div>
-      <p className="fz-map-kicker">{placeKindMeta[point.kind].label}</p>
+      <p className="fz-map-kicker">{t.kinds[point.kind]}</p>
       <p className="fz-map-name text-lg">{point.name}</p>
       {point.address && <p className="fz-map-dim">{point.address}</p>}
       {point.distance && <p className="fz-map-dim">{point.distance}</p>}
@@ -275,20 +285,21 @@ const PopupBody: React.FC<{ point: MapPoint }> = ({ point }) => (
     <div className="mt-1 flex flex-wrap gap-2">
       {point.jakdojadeUrl && (
         <a className="fz-map-btn" data-primary href={point.jakdojadeUrl} target="_blank" rel="noopener noreferrer">
-          {point.jakdojadeLabel || 'Rozkład w Jakdojade'}
+          {point.jakdojadeLabel || t.jakdojadeTimetable}
           <ArrowUpRight aria-hidden />
         </a>
       )}
       {point.link && (
         <a className="fz-map-btn" href={point.link} target="_blank" rel="noopener noreferrer">
-          {point.linkLabel || 'Więcej'}
+          {point.linkLabel || t.more}
           <ArrowUpRight aria-hidden />
         </a>
       )}
       <a className="fz-map-btn" href={point.directionsUrl} target="_blank" rel="noopener noreferrer">
         <Navigation aria-hidden />
-        Nawiguj
+        {t.navigate}
       </a>
     </div>
   </div>
-)
+  )
+}

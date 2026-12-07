@@ -7,7 +7,11 @@ import { PostHeroImage } from '@/components/PostHeroImage'
 import { Sticker } from '@/components/ui/sticker'
 import { getPrimaryCategory } from '@/utilities/categoryBadge'
 import { getPostSeason } from '@/utilities/seasons'
-import { formatReadingTimeShortPl, getReadingTimeMinutes } from '@/utilities/readingTime'
+import { getReadingTimeMinutes } from '@/utilities/readingTime'
+import type { Locale } from '@/i18n/config'
+import { getDictionary } from '@/i18n/dictionaries'
+import { formatDate } from '@/i18n/format'
+import { routes } from '@/i18n/paths'
 
 /** Brand gradients behind post pictures (and the fallback when a post has none). */
 const GRADIENTS = [
@@ -28,10 +32,8 @@ export const pickPostGradient = (seed: string | number): string => {
 
 const STICKER_COLORS = ['orange', 'green', 'white'] as const
 
-export const formatPostDate = (iso?: string | null) =>
-  iso
-    ? new Date(iso).toLocaleDateString('pl-PL', { day: '2-digit', month: '2-digit', year: 'numeric' })
-    : ''
+export const formatPostDate = (locale: Locale, iso?: string | null) =>
+  formatDate(locale, iso, { day: '2-digit', month: '2-digit', year: 'numeric' })
 
 /** The grid posts sit in: a hairline-divided list on phones, a card grid from `sm` up. */
 export const POST_GRID_CLASS =
@@ -39,6 +41,11 @@ export const POST_GRID_CLASS =
 
 type PostTeaserProps = {
   post: Post
+  /**
+   * Current locale. A prop (not a hook) because the teaser renders both in server components
+   * and inside client components.
+   */
+  locale: Locale
   /**
    * default — list row on phones, picture above text from `sm` up (grids)
    * lead    — the featured post: picture and text side by side on desktop
@@ -58,6 +65,7 @@ type PostTeaserProps = {
  */
 export function PostTeaser({
   post,
+  locale,
   variant = 'default',
   showSeason = true,
   size,
@@ -68,8 +76,9 @@ export function PostTeaser({
   const season = getPostSeason(post)
   const seasonLabel = showSeason && season?.archived ? season.title : null
   const excerpt = post.description || post.meta?.description || null
-  const date = formatPostDate(publishedAt)
-  const meta = [seasonLabel, formatReadingTimeShortPl(getReadingTimeMinutes(post.content)), date]
+  const t = getDictionary(locale)
+  const date = formatPostDate(locale, publishedAt)
+  const meta = [seasonLabel, t.posts.readingTimeShort(getReadingTimeMinutes(post.content)), date]
     .filter(Boolean)
     .join(' · ')
   const stickerColor = STICKER_COLORS[(category?.id ?? 0) % STICKER_COLORS.length]
@@ -80,7 +89,7 @@ export function PostTeaser({
   return (
     <article className={cn(isDefault && 'max-sm:py-5', className)}>
       <Link
-        href={`/posts/${slug}`}
+        href={slug ? routes.post(locale, slug) : routes.posts(locale)}
         className={cn(
           'group block',
           isRow && 'grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] items-center gap-6',
@@ -137,7 +146,7 @@ export function PostTeaser({
                   : 'text-lg sm:text-2xl',
             )}
           >
-            <HighlightedText>{title || 'Bez tytułu'}</HighlightedText>
+            <HighlightedText>{title || t.postTeaser.untitled}</HighlightedText>
           </h3>
           {excerpt && !isRow && (
             <p

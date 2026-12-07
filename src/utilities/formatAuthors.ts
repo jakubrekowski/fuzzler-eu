@@ -1,24 +1,19 @@
 import { Post } from '@/payload-types'
 
+import { defaultLocale, localeTags, type Locale } from '@/i18n/config'
+
 /**
- * Formats an array of populatedAuthors from Posts into a prettified string.
- * @param authors - The populatedAuthors array from a Post.
- * @returns A prettified string of authors.
- * @example
- *
- * [Author1, Author2] becomes 'Author1 and Author2'
- * [Author1, Author2, Author3] becomes 'Author1, Author2, and Author3'
- *
+ * Formats an array of populatedAuthors from Posts into a list in the given language:
+ * "Ala i Ola" / "Ala and Ola", "Ala, Ola i Ela" / "Ala, Ola, and Ela".
  */
 export const formatAuthors = (
   authors: NonNullable<NonNullable<Post['populatedAuthors']>[number]>[],
+  locale: Locale = defaultLocale,
 ) => {
   // Ensure we don't have any authors without a name
-  const authorNames = authors.map((author) => author.name).filter(Boolean)
+  const authorNames = authors.map((author) => author.name).filter((n): n is string => Boolean(n))
 
-  if (authorNames.length === 0) return ''
-  if (authorNames.length === 1) return authorNames[0]
-  if (authorNames.length === 2) return `${authorNames[0]} and ${authorNames[1]}`
-
-  return `${authorNames.slice(0, -1).join(', ')} and ${authorNames[authorNames.length - 1]}`
+  return new Intl.ListFormat(localeTags[locale], { style: 'long', type: 'conjunction' }).format(
+    authorNames,
+  )
 }

@@ -7,23 +7,30 @@ import { currentPostsWhere } from '@/utilities/seasons'
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 import { FuzzNewsClient } from '../../FuzzNewsClient'
+import { isLocale, locales } from '@/i18n/config'
+import { getDictionary } from '@/i18n/dictionaries'
+import { routes } from '@/i18n/paths'
+import { setRequestLocale } from '@/i18n/server'
+import { localeAlternates } from '@/utilities/generateMeta'
 
 export const revalidate = 600
 
 type Args = {
   params: Promise<{
+    locale: string
     pageNumber: string
   }>
 }
 
 export default async function Page({ params: paramsPromise }: Args) {
-  const { pageNumber } = await paramsPromise
+  const { locale: localeParam, pageNumber } = await paramsPromise
+  const locale = setRequestLocale(localeParam)
   const page = Number(pageNumber)
 
   if (!Number.isInteger(page) || page < 1) notFound()
-  if (page === 1) redirect('/posts')
+  if (page === 1) redirect(routes.posts(locale))
 
-  const feed = await getPostsFeed(page).catch((error) => {
+  const feed = await getPostsFeed(page, locale).catch((error) => {
     console.error('Error fetching posts for pagination:', error)
     return null
   })
@@ -33,13 +40,20 @@ export default async function Page({ params: paramsPromise }: Args) {
 }
 
 export async function generateMetadata({ params: paramsPromise }: Args): Promise<Metadata> {
-  const { pageNumber } = await paramsPromise
+  const { locale: localeParam, pageNumber } = await paramsPromise
+  const locale = setRequestLocale(localeParam)
+  const page = Number(pageNumber) || 1
   return {
-    title: `FuzzNews — strona ${pageNumber || ''} | Fuzzler`,
+    title: `FuzzNews — ${getDictionary(locale).posts.pageTitle(page)} | Fuzzler`,
+    alternates: localeAlternates(
+      locale,
+      Object.fromEntries(locales.map((l) => [l, routes.postsPage(l, page)])),
+    ),
   }
 }
 
-export async function generateStaticParams() {
+export async function generateStaticParams({ params }: { params: { locale: string } }) {
+  if (!isLocale(params.locale)) return []
   try {
     const payload = await getPayload({ config: configPromise })
     const { totalDocs } = await payload.count({

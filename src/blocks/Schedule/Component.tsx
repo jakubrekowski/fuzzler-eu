@@ -17,6 +17,7 @@ import {
 } from './utils'
 import { useScheduleLayout } from './useScheduleLayout'
 import { getPublicApiUrl } from '@/utilities/publicApi'
+import { useDictionary } from '@/i18n/client'
 
 function getScheduleFileUrl(scheduleFile: number | Media | null | undefined): string | null {
   if (!scheduleFile || typeof scheduleFile === 'number') return null
@@ -173,6 +174,7 @@ function ScheduleEventCard({
 export const ScheduleBlockComponent: React.FC<ScheduleBlockProps> = (props) => {
   const { tagline, title, description, anchor, scheduleFile, dataSource, apiProtocol, apiDomain } = props
   const { isMobile, hourHeightPx, timeColWidth, roomsMinWidth } = useScheduleLayout()
+  const t = useDictionary().schedule
   const [data, setData] = useState<ScheduleData | null>(null)
   const [activeDayId, setActiveDayId] = useState<string | null>(null)
   const [selectedEvent, setSelectedEvent] = useState<Event | null>(null)
@@ -190,12 +192,12 @@ export const ScheduleBlockComponent: React.FC<ScheduleBlockProps> = (props) => {
         source = getPublicApiUrl(apiProtocol, apiDomain, '/api/public/v1/program')
       } else {
         const fileUrl = getScheduleFileUrl(scheduleFile)
-        if (!fileUrl) throw new Error('Nie wybrano pliku harmonogramu (JSON).')
+        if (!fileUrl) throw new Error(t.noFile)
         source = fileUrl
       }
     } catch (err) {
       setData(null)
-      setError(err instanceof Error ? err.message : 'Nie udało się ustawić źródła programu.')
+      setError(err instanceof Error ? err.message : t.sourceError)
       setLoading(false)
       return
     }
@@ -205,12 +207,12 @@ export const ScheduleBlockComponent: React.FC<ScheduleBlockProps> = (props) => {
     setError(null)
     fetch(source, { signal: controller.signal })
       .then((res) => {
-        if (!res.ok) throw new Error(`Nie udało się pobrać programu (HTTP ${res.status}).`)
+        if (!res.ok) throw new Error(t.fetchErrorStatus(res.status))
         return res.json()
       })
       .then((json) => {
         if (!Array.isArray(json.days) || !Array.isArray(json.events)) {
-          throw new Error('API zwróciło nieprawidłowy format programu.')
+          throw new Error(t.invalidFormat)
         }
         setData(json)
         if (json.days?.length > 0) {
@@ -221,11 +223,11 @@ export const ScheduleBlockComponent: React.FC<ScheduleBlockProps> = (props) => {
       .catch((err) => {
         if (err.name === 'AbortError') return
         console.error(err)
-        setError(err instanceof Error ? err.message : 'Nie udało się pobrać programu.')
+        setError(err instanceof Error ? err.message : t.fetchError)
         setLoading(false)
       })
     return () => controller.abort()
-  }, [scheduleFile, dataSource, apiProtocol, apiDomain])
+  }, [scheduleFile, dataSource, apiProtocol, apiDomain, t])
 
   const scrollerClass = useMemo(
     () =>
@@ -267,7 +269,7 @@ export const ScheduleBlockComponent: React.FC<ScheduleBlockProps> = (props) => {
     setActiveDayId(dayId)
   }
 
-  if (loading) return <div className="container py-12 md:py-24 text-center text-cream-dim/80">Ładowanie programu…</div>
+  if (loading) return <div className="container py-12 md:py-24 text-center text-cream-dim/80">{t.loading}</div>
   if (error) return <div className="container py-12 md:py-24 text-center text-red-500 px-4">{error}</div>
   if (!data || !activeDayId) return null
 
@@ -514,12 +516,12 @@ export const ScheduleBlockComponent: React.FC<ScheduleBlockProps> = (props) => {
               >
                 {expanded ? (
                   <>
-                    Zwiń program
+                    {t.collapse}
                     <ChevronUp size={16} className="text-orange" />
                   </>
                 ) : (
                   <>
-                    Rozwiń program
+                    {t.expand}
                     <ChevronDown size={16} className="text-orange" />
                   </>
                 )}
@@ -530,8 +532,8 @@ export const ScheduleBlockComponent: React.FC<ScheduleBlockProps> = (props) => {
       </div>
 
       <p className="mt-4 md:mt-8 meta text-center px-2">
-        <span className="md:hidden">Przesuń palcem w poziomie · więcej sal</span>
-        <span className="hidden md:inline">Przesuń tabelę w poziomie, aby zobaczyć wszystkie sale</span>
+        <span className="md:hidden">{t.swipeHintMobile}</span>
+        <span className="hidden md:inline">{t.swipeHintDesktop}</span>
       </p>
 
       {selectedEvent && (
@@ -562,7 +564,7 @@ export const ScheduleBlockComponent: React.FC<ScheduleBlockProps> = (props) => {
               type="button"
               onClick={() => setSelectedEvent(null)}
               className="absolute top-4 right-4 md:top-8 md:right-8 p-2 rounded-full bg-veil/5 hover:bg-veil/10 text-cream-dim/80 hover:text-cream transition-all z-10"
-              aria-label="Zamknij"
+              aria-label={t.close}
             >
               <X size={20} />
             </button>
@@ -596,7 +598,7 @@ export const ScheduleBlockComponent: React.FC<ScheduleBlockProps> = (props) => {
                     </div>
                     <div>
                       <p className="meta mb-0.5">
-                        Dzień
+                        {t.day}
                       </p>
                       <p className="font-bold">
                         {activeDay?.date} · <HighlightedText>{activeDay?.label}</HighlightedText>
@@ -610,7 +612,7 @@ export const ScheduleBlockComponent: React.FC<ScheduleBlockProps> = (props) => {
                     </div>
                     <div>
                       <p className="meta mb-0.5">
-                        Czas
+                        {t.time}
                       </p>
                       <p className="font-bold">
                         {selectedEvent.startTime} – {selectedEvent.endTime}
@@ -626,7 +628,7 @@ export const ScheduleBlockComponent: React.FC<ScheduleBlockProps> = (props) => {
                     </div>
                     <div>
                       <p className="meta mb-0.5">
-                        Miejsce
+                        {t.place}
                       </p>
                       <p className="font-bold">
                         <HighlightedText>{getRoomName(selectedEvent.roomId)}</HighlightedText>
@@ -648,7 +650,7 @@ export const ScheduleBlockComponent: React.FC<ScheduleBlockProps> = (props) => {
                       </div>
                       <div>
                         <p className="meta mb-0.5">
-                          Prowadzący
+                          {t.presenters}
                         </p>
                         <p className="font-bold">
                           <HighlightedText>
