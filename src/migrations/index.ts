@@ -22,6 +22,7 @@ import * as migration_20261209_dashboard_interactive_map from './20261209_dashbo
 import * as migration_20261210_localization from './20261210_localization'
 import * as migration_20261211_site_languages from './20261211_site_languages'
 import * as migration_20261212_json_ld from './20261212_json_ld'
+import * as migration_20261213_payload_3_94 from './20261213_payload_3_94'
 
 export const migrations = [
   {
@@ -143,5 +144,10 @@ export const migrations = [
     up: migration_20261212_json_ld.up,
     down: migration_20261212_json_ld.down,
     name: '20261212_json_ld',
+  },
+  {
+    up: migration_20261213_payload_3_94.up,
+    down: migration_20261213_payload_3_94.down,
+    name: '20261213_payload_3_94',
   },
 ]
