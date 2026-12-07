@@ -69,6 +69,11 @@ export default buildConfig({
     pool: {
       connectionString: process.env.DATABASE_URL || '',
     },
+    // Never let `next dev` sync the schema with drizzle push: on schema changes that move data
+    // (e.g. localization moving columns into `*_locales` tables) push drops the old columns and
+    // the content with them. Schema changes go through migrations only (`payload migrate`).
+    // Opt in for a throwaway local DB with PAYLOAD_DEV_PUSH=true.
+    push: process.env.PAYLOAD_DEV_PUSH === 'true',
   }),
   // Content locales. Layouts, heroes and SEO are localized as a whole, so every language can have
   // its own blocks; editors copy them between languages with the admin "Copy to locale" action.

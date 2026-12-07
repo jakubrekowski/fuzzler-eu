@@ -199,9 +199,7 @@ Note that often times when making big schema changes you can run the risk of los
 
 #### Local development
 
-Ideally we recommend running a local copy of your database so that schema updates are as fast as possible. By default the Postgres adapter has `push: true` for development environments. This will let you add, modify and remove fields and collections without needing to run any data migrations.
-
-If your database is pointed to production you will want to set `push: false` otherwise you will risk losing data or having your migrations out of sync.
+In this project dev schema push is **off** (`push: false` in `src/payload.config.ts`), because push drops columns whose data moved elsewhere (it wiped content when localization was enabled). After pulling schema changes run `bun payload migrate` before `bun dev`. On a throwaway local database you can opt back in with `PAYLOAD_DEV_PUSH=true`. Never run `bun dev` against the production database.
 
 #### Migrations
 

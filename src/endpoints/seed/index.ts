@@ -56,7 +56,8 @@ export const seed = async ({
     globals.map((global) =>
       payload.updateGlobal({
         slug: global,
-        data: {},
+        // The header CTA is enabled by default and then requires a link.
+        data: (global === 'header' ? { cta: { enabled: false } } : {}) as Record<string, never>,
         depth: 0,
         context: {
           disableRevalidate: true,
@@ -65,15 +66,16 @@ export const seed = async ({
     ),
   )
 
-  await Promise.all(
-    collections.map((collection) => payload.db.deleteMany({ collection, req, where: {} })),
-  )
+  // Sequential: clearing related tables in parallel deadlocks on their foreign keys.
+  for (const collection of collections) {
+    await payload.db.deleteMany({ collection, req, where: {} })
+  }
 
-  await Promise.all(
-    collections
-      .filter((collection) => Boolean(payload.collections[collection].config.versions))
-      .map((collection) => payload.db.deleteVersions({ collection, req, where: {} })),
-  )
+  for (const collection of collections) {
+    if (payload.collections[collection].config.versions) {
+      await payload.db.deleteVersions({ collection, req, where: {} })
+    }
+  }
 
   payload.logger.info(`— Seeding demo author and user...`)
 
@@ -253,6 +255,10 @@ export const seed = async ({
             },
           },
         ],
+        cta: {
+          enabled: true,
+          link: { type: 'custom', label: 'Zapisz się', url: '#zapis' },
+        },
       },
     }),
     payload.updateGlobal({
