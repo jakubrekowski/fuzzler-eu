@@ -23,6 +23,7 @@ import * as migration_20261210_localization from './20261210_localization'
 import * as migration_20261211_site_languages from './20261211_site_languages'
 import * as migration_20261212_json_ld from './20261212_json_ld'
 import * as migration_20261213_payload_3_94 from './20261213_payload_3_94'
+import * as migration_20261214_storage_object_key from './20261214_storage_object_key'
 
 export const migrations = [
   {
@@ -149,5 +150,10 @@ export const migrations = [
     up: migration_20261213_payload_3_94.up,
     down: migration_20261213_payload_3_94.down,
     name: '20261213_payload_3_94',
+  },
+  {
+    up: migration_20261214_storage_object_key.up,
+    down: migration_20261214_storage_object_key.down,
+    name: '20261214_storage_object_key',
   },
 ]

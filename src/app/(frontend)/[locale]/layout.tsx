@@ -51,8 +51,11 @@ import '../globals.css'
 
 type LayoutProps = { children: React.ReactNode; params: Promise<{ locale: string }> }
 
+// Nothing is prerendered at build time: the production image is built without database access,
+// so build-time pages would bake in empty/placeholder content (and stay cached). Every page is
+// rendered on its first request instead and then cached (ISR + on-demand revalidation).
 export function generateStaticParams() {
-  return locales.map((locale) => ({ locale }))
+  return []
 }
 
 export default async function RootLayout({ children, params }: LayoutProps) {

@@ -12,8 +12,8 @@ export default defineRailway(() => {
     // Payload migrations run in the new image before it takes traffic. A failed migration fails
     // the deploy and the previous deployment keeps serving.
     preDeploy: "node migrate.cjs",
-    // Switch traffic only once the new server renders a page.
-    healthcheck: "/pl",
+    // Switch traffic only once the new server responds (src/app/(frontend)/api/health).
+    healthcheck: "/api/health",
     healthcheckTimeout: 300,
     replicas: { "europe-west4-drams3a": 1 },
     domains: ["fuzzler.social"],

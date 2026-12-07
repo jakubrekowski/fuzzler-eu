@@ -23,6 +23,11 @@ import { JsonLd } from '@/components/JsonLd'
 import { getJsonLdContext } from '@/utilities/jsonLd/context'
 import { pageGraph } from '@/utilities/jsonLd/graph'
 
+// The production image is built without database access, so pages prerendered at build time
+// (e.g. the home page with its placeholder content) must not stay cached forever. On-demand
+// revalidation from Payload hooks still refreshes them immediately after edits.
+export const revalidate = 600
+
 export async function generateStaticParams({ params }: { params: { locale: string } }) {
   if (!isLocale(params.locale)) return []
   try {
