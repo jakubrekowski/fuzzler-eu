@@ -71,11 +71,37 @@ export default async function Page({ params, searchParams: searchParamsPromise }
         slug: true,
         categories: true,
         meta: true,
+        doc: true,
       },
       // pagination: false reduces overhead if you don't need totalDocs
       pagination: false,
       ...(where ? { where } : {}),
     })
+
+    // Cards show the post's hero image, which the search index doesn't store: read it from the
+    // posts themselves, so it's always the current one.
+    const postIds = posts.docs
+      .map((doc: { doc?: { value?: number | string | { id: number | string } } }) =>
+        typeof doc.doc?.value === 'object' ? doc.doc.value.id : doc.doc?.value,
+      )
+      .filter(Boolean)
+    if (postIds.length) {
+      const { docs: heroes } = await payload.find({
+        collection: 'posts',
+        depth: 1,
+        limit: postIds.length,
+        locale,
+        pagination: false,
+        select: { heroImage: true },
+        where: { id: { in: postIds } },
+      })
+      const heroById = new Map(heroes.map((post) => [String(post.id), post.heroImage]))
+      posts.docs = posts.docs.map((doc: { doc?: { value?: unknown } }) => {
+        const value = doc.doc?.value as number | string | { id: number | string } | undefined
+        const id = typeof value === 'object' ? value.id : value
+        return { ...doc, heroImage: heroById.get(String(id)) ?? null }
+      })
+    }
   } catch (error) {
     console.error('Error fetching search results for build:', error)
   }
