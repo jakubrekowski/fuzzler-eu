@@ -12,6 +12,11 @@ import { getDictionary } from '@/i18n/dictionaries'
 import { setRequestLocale } from '@/i18n/server'
 import { defaultLocale } from '@/i18n/config'
 
+// Results depend on `?q=`, so this route must render per request. Without this it inherits ISR
+// from the locale layout's generateStaticParams, and reading searchParams there throws
+// DYNAMIC_SERVER_USAGE (500 in production).
+export const dynamic = 'force-dynamic'
+
 type Args = {
   params: Promise<{ locale: string }>
   searchParams: Promise<{
