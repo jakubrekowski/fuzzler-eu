@@ -29,7 +29,7 @@ export async function Footer() {
   const useWideLogo = displayLogoText.trim().toLowerCase() === 'fuzzler'
 
   return (
-    <footer className="bg-graphite-dark pt-12 pb-8 px-5 border-t border-veil/[0.05] sm:px-7 md:pt-16 md:pb-10 lg:pt-20">
+    <footer className="fz-footer relative overflow-hidden bg-graphite-dark pt-12 pb-8 px-5 border-t border-veil/[0.05] sm:px-7 md:pt-16 md:pb-10 lg:pt-20">
       <div className="container">
         {/* Top grid */}
         <div className="grid grid-cols-1 gap-8 pb-8 border-b border-veil/[0.08] sm:gap-10 lg:grid-cols-[minmax(0,2fr)_1fr_1fr_1fr] lg:gap-12 lg:pb-12">

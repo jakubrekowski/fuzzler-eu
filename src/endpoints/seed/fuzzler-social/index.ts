@@ -4,6 +4,7 @@ import type { CollectionSlug, File, GlobalSlug, Payload, PayloadRequest } from '
 import { defaultLocale } from '@/i18n/config'
 
 import snapshot from './data.json'
+import { seedShowcase } from './showcase'
 
 /**
  * Seeds the database with the published content of https://fuzzler.social (see `data.json`,
@@ -198,6 +199,9 @@ export const seedFuzzlerSocial = async ({
       data: omit(data[slug], [...systemFields, 'id']) as never,
     })
   }
+
+  // Demo pages for the blocks the production pages don't use.
+  await seedShowcase({ payload, req })
 
   payload.logger.info('Seeded database from fuzzler.social.')
 }

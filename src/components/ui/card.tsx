@@ -5,7 +5,7 @@ const Card: React.FC<React.HTMLAttributes<HTMLDivElement>> = ({ className, ...pr
   return (
     <div
       data-slot="card"
-      className={cn('bg-graphite text-cream rounded-3xl border border-veil/[0.08] overflow-hidden', className)}
+      className={cn('fz-card bg-graphite text-cream rounded-3xl border border-veil/[0.08] overflow-hidden', className)}
       {...props}
     />
   )

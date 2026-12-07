@@ -297,8 +297,7 @@ export interface Page {
       startDate?: string | null;
       endDate?: string | null;
       eventStatus?:
-        | ('EventScheduled' | 'EventPostponed' | 'EventRescheduled' | 'EventMovedOnline' | 'EventCancelled')
-        | null;
+        ('EventScheduled' | 'EventPostponed' | 'EventRescheduled' | 'EventMovedOnline' | 'EventCancelled') | null;
       attendanceMode?: ('Offline' | 'Online' | 'Mixed') | null;
       /**
        * Puste = obraz SEO strony lub logo organizacji.
@@ -3512,8 +3511,7 @@ export interface SiteSetting {
       startDate?: string | null;
       endDate?: string | null;
       eventStatus?:
-        | ('EventScheduled' | 'EventPostponed' | 'EventRescheduled' | 'EventMovedOnline' | 'EventCancelled')
-        | null;
+        ('EventScheduled' | 'EventPostponed' | 'EventRescheduled' | 'EventMovedOnline' | 'EventCancelled') | null;
       attendanceMode?: ('Offline' | 'Online' | 'Mixed') | null;
       /**
        * Puste = obraz SEO strony lub logo organizacji.

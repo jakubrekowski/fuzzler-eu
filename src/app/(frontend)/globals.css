@@ -773,3 +773,102 @@ html[data-mode-pref='dark'] .color-mode-toggle [data-pref='dark'] {
   width: 15px;
   height: 15px;
 }
+
+/* ------------------------------------------------------------------ */
+/* MOTION — shared by every theme; themes only colour it.              */
+/*   .fz-rise   staggered entrance of a hero column's children         */
+/*   .fz-art-in hero art scale-in · .fz-float gentle bob               */
+/*   .fz-block  page blocks fade up as they scroll into view           */
+/*              (CSS scroll-driven animations; elsewhere: static)      */
+/* Transforms end at `none`, so fixed overlays inside blocks keep the  */
+/* viewport as their containing block once the reveal is done.        */
+/* ------------------------------------------------------------------ */
+@media (prefers-reduced-motion: no-preference) {
+  .fz-rise > * {
+    animation: fz-rise 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .fz-rise > :nth-child(2) { animation-delay: 80ms; }
+  .fz-rise > :nth-child(3) { animation-delay: 160ms; }
+  .fz-rise > :nth-child(4) { animation-delay: 240ms; }
+  .fz-rise > :nth-child(5) { animation-delay: 320ms; }
+  .fz-rise > :nth-child(n + 6) { animation-delay: 400ms; }
+
+  .fz-art-in {
+    animation: fz-art-in 900ms cubic-bezier(0.22, 1, 0.36, 1) 120ms both;
+  }
+
+  .fz-float {
+    animation: fz-float 7s ease-in-out infinite;
+  }
+
+  .fz-art-halo {
+    animation: fz-halo 6s ease-in-out infinite alternate;
+  }
+
+  @supports (animation-timeline: view()) {
+    .fz-block:not([data-full-bleed]) > :first-child {
+      animation: fz-reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
+  }
+}
+
+@keyframes fz-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes fz-art-in {
+  from {
+    opacity: 0;
+    transform: scale(0.94) rotate(-2deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes fz-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(0, -10px, 0) rotate(-0.6deg);
+  }
+}
+
+@keyframes fz-halo {
+  from {
+    opacity: 0.55;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+}
+
+@keyframes fz-reveal {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 32px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.fz-art-halo {
+  background: radial-gradient(closest-side, var(--accent-glow), transparent);
+  filter: blur(24px);
+}

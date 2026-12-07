@@ -6,6 +6,7 @@ import { useSiteTheme } from '@/providers/SiteTheme'
 import { cn } from '@/utilities/ui'
 
 import type { SiteThemeId } from './registry'
+import { FuzzlerGlow } from './fuzzler/FuzzlerGlow'
 import { WaterWaves } from './water/WaterWaves'
 
 /**
@@ -25,6 +26,7 @@ export type DecorProps = {
 }
 
 const themeDecor: Partial<Record<SiteThemeId, Partial<Record<DecorSlot, React.ComponentType<DecorProps>>>>> = {
+  fuzzler: { hero: FuzzlerGlow },
   water: { hero: WaterWaves },
 }
 

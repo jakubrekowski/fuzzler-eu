@@ -27,7 +27,7 @@ export function stripDecorations(text: string): string {
 
 export function parseHighlightedText(
   text: string,
-  highlightClassName = 'text-orange',
+  highlightClassName = 'text-orange fz-hl',
 ): React.ReactNode[] {
   if (!text) return []
 

@@ -43,7 +43,7 @@ export const HomeHero: React.FC<Page['hero']> = (props) => {
     <section className="isolate relative overflow-hidden bg-graphite-dark border-b border-veil/10 font-rajdhani text-cream selection:bg-orange/30">
         <ThemeDecor slot="hero" ground />
       <div className="container relative grid min-w-0 lg:grid-cols-[1.15fr_1fr] gap-12 items-center pt-[calc(var(--header-h)+2.5rem)] pb-16 lg:pt-40 lg:pb-24">
-        <div className="flex min-w-0 max-w-full flex-col">
+        <div className="fz-rise flex min-w-0 max-w-full flex-col">
           <div className="min-w-0 max-w-full">
             {titleType === 'media' && titleMedia ? (
               <h1 className="w-full max-w-[min(100%,18rem)] sm:max-w-[min(100%,22rem)] lg:max-w-[400px]">
@@ -129,7 +129,8 @@ export const HomeHero: React.FC<Page['hero']> = (props) => {
 
         {/* Hero art — brand gradient frame, mascot and the tilted sticker labels */}
         <div className="relative mx-auto aspect-square w-full min-w-0 max-w-[min(100%,600px)] lg:ml-auto max-lg:overflow-x-clip">
-          <div className="absolute inset-0 grid place-items-center">
+          <div className="fz-art-in absolute inset-0 grid place-items-center">
+            <div aria-hidden="true" className="fz-art-halo absolute inset-[12%] rounded-full" />
             <div
               className="absolute inset-[6%] rounded-[32px] overflow-hidden"
               style={{
@@ -148,7 +149,7 @@ export const HomeHero: React.FC<Page['hero']> = (props) => {
             </div>
 
             {homeArt?.image && (
-              <div className="relative z-10 mx-auto w-[78%] min-w-0 max-w-full">
+              <div className="fz-float relative z-10 mx-auto w-[78%] min-w-0 max-w-full">
                 <Media
                   resource={homeArt.image}
                   mediaSize="large"

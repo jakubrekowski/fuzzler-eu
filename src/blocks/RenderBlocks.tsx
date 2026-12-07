@@ -73,7 +73,8 @@ export const RenderBlocks: React.FC<{
               const stickers = (block as { stickers?: StickerPlacement[] | null }).stickers
               return (
                 <div
-                  className={cn(!fullBleed && 'py-4', stickers?.length && 'relative')}
+                  className={cn('fz-block', !fullBleed && 'py-4', stickers?.length && 'relative')}
+                  data-full-bleed={fullBleed || undefined}
                   key={index}
                 >
                   <Block {...block} disableInnerContainer />

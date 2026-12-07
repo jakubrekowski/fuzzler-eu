@@ -8,7 +8,7 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: 'bg-orange text-on-accent hover:bg-accent-hover',
+        default: 'fz-btn-primary bg-orange text-on-accent hover:bg-accent-hover',
         destructive: 'bg-red text-cream hover:bg-red/90',
         outline: 'border border-veil/15 bg-transparent text-cream hover:border-cream/40 hover:bg-veil/[0.04]',
         secondary: 'bg-graphite-dark text-cream hover:bg-graphite',
