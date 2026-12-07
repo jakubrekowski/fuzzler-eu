@@ -4,7 +4,8 @@ import { unstable_cache } from 'next/cache'
 import { getCollectionSitemap } from '@/utilities/sitemap'
 
 const getPostsSitemap = unstable_cache(async () => getCollectionSitemap('posts'), ['posts-sitemap'], {
-  tags: ['posts-sitemap'],
+  // Site settings choose the languages listed.
+  tags: ['posts-sitemap', 'global_site-settings'],
 })
 
 export async function GET() {

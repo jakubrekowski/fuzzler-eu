@@ -5,6 +5,7 @@ import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
 import { getPostsListOgImageUrl } from '@/utilities/og/url'
 import { getPostsFeed, type PostsFeed } from '@/utilities/getPostsFeed'
 import { localeAlternates } from '@/utilities/generateMeta'
+import { getSiteLocales } from '@/i18n/site'
 import { locales, ogLocales } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
 import { routes } from '@/i18n/paths'
@@ -47,6 +48,7 @@ export async function generateMetadata({ params }: Args): Promise<Metadata> {
     alternates: localeAlternates(
       locale,
       Object.fromEntries(locales.map((l) => [l, routes.posts(l)])),
+      await getSiteLocales(),
     ),
     openGraph: mergeOpenGraph({
       title: 'Fuzz News — Fuzzler',

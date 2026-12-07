@@ -2,7 +2,8 @@ import type { Metadata } from 'next'
 
 import type { Media, Page, Post, Config } from '../payload-types'
 
-import { defaultLocale, locales, ogLocales, type Locale } from '@/i18n/config'
+import { locales, ogLocales, type Locale } from '@/i18n/config'
+import { getSiteLocales, primarySiteLocale } from '@/i18n/site'
 import { docPath } from '@/i18n/paths'
 import { getMediaUrl } from './og/getMediaUrl'
 import { getPageOgImageUrl, getPostOgImageUrl } from './og/url'
@@ -14,16 +15,21 @@ const getImageURL = (image?: Media | Config['db']['defaultIDType'] | null) => {
 }
 
 /**
- * `canonical` + `hreflang` alternates for a localized route. `x-default` points at the default
- * locale, which is also where `/` sends visitors without a language preference.
+ * `canonical` + `hreflang` alternates for a localized route, limited to the languages enabled on
+ * the site. `x-default` points at the main language, which is also where `/` sends visitors
+ * without a language preference. A single-language site gets only the canonical URL.
  */
 export const localeAlternates = (
   locale: Locale,
   paths: Partial<Record<Locale, string>>,
+  siteLocales: readonly Locale[] = locales,
 ): Metadata['alternates'] => {
+  const enabled = siteLocales.filter((l) => paths[l])
+  if (enabled.length < 2) return { canonical: paths[locale] }
   const languages: Record<string, string> = {}
-  for (const l of locales) if (paths[l]) languages[l] = paths[l]!
-  if (paths[defaultLocale]) languages['x-default'] = paths[defaultLocale]!
+  for (const l of enabled) languages[l] = paths[l]!
+  const main = primarySiteLocale(siteLocales)
+  if (paths[main]) languages['x-default'] = paths[main]!
   return { canonical: paths[locale], languages }
 }
 
@@ -53,7 +59,7 @@ export const generateMeta = async (args: {
 
   return {
     description: doc?.meta?.description,
-    ...(alternates ? { alternates: localeAlternates(locale, alternates) } : {}),
+    ...(alternates ? { alternates: localeAlternates(locale, alternates, await getSiteLocales()) } : {}),
     openGraph: mergeOpenGraph({
       description: doc?.meta?.description || '',
       locale: ogLocales[locale],

@@ -27,3 +27,5 @@ node_modules/
 /reference/
 
 *.log
+# bundled migration runner
+/dist

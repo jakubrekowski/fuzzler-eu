@@ -1,6 +1,7 @@
 import type { GlobalConfig } from 'payload'
 
 import { adminGroups } from '@/admin/groups'
+import { localeLabels, locales } from '@/i18n/config'
 import { defaultSiteTheme, siteThemeOptions } from '@/themes/registry'
 import { revalidateSiteSettings } from './hooks/revalidateSiteSettings'
 
@@ -30,6 +31,24 @@ export const SiteSettings: GlobalConfig = {
               admin: {
                 description:
                   'Motyw dla wszystkich odwiedzających. Jeśli motyw ma wariant jasny i ciemny, odwiedzający mogą go przełączyć (domyślnie zgodnie z ustawieniem systemu).',
+              },
+            },
+          ],
+        },
+        {
+          label: 'Języki',
+          fields: [
+            {
+              name: 'siteLanguages',
+              type: 'select',
+              label: 'Języki strony',
+              hasMany: true,
+              required: true,
+              defaultValue: [...locales],
+              options: locales.map((code) => ({ label: localeLabels[code], value: code })),
+              admin: {
+                description:
+                  'Języki dostępne dla odwiedzających. Przy jednym języku przełącznik języka jest ukryty, a adresy zachowują prefiks (np. /pl/...). Adresy wyłączonego języka przekierowują na stronę główną. Treści nadal można edytować we wszystkich językach.',
               },
             },
           ],

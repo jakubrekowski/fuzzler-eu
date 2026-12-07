@@ -13,6 +13,7 @@ import { Sticker } from '@/components/ui/sticker'
 import { ThemeDecor } from '@/themes/decor'
 import { formatSeasonRange, getSeasonFeed } from '@/utilities/getPostsFeed'
 import { localeAlternates } from '@/utilities/generateMeta'
+import { getSiteLocales } from '@/i18n/site'
 import { isLocale, locales } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
 import { routes } from '@/i18n/paths'
@@ -99,6 +100,7 @@ export async function generateMetadata({ params }: Args): Promise<Metadata> {
     alternates: localeAlternates(
       locale,
       Object.fromEntries(locales.map((l) => [l, routes.seasonArchive(l, decoded)])),
+      await getSiteLocales(),
     ),
   }
 }

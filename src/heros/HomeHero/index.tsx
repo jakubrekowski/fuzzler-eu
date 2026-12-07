@@ -112,16 +112,19 @@ export const HomeHero: React.FC<Page['hero']> = (props) => {
             )}
           </div>
 
-          <dl className="mt-14 flex flex-wrap gap-x-10 gap-y-6 border-t border-veil/10 pt-8">
-            {displayStats.map((stat, i) => (
-              <StatItem
-                key={i}
-                label={stat.label}
-                value={stat.value}
-                suffix={stat.suffix || undefined}
-              />
-            ))}
-          </dl>
+          {/* An empty stats list (all removed in the admin) hides the row with its divider. */}
+          {displayStats.length > 0 && (
+            <dl className="mt-14 flex flex-wrap gap-x-10 gap-y-6 border-t border-veil/10 pt-8">
+              {displayStats.map((stat, i) => (
+                <StatItem
+                  key={i}
+                  label={stat.label}
+                  value={stat.value}
+                  suffix={stat.suffix || undefined}
+                />
+              ))}
+            </dl>
+          )}
         </div>
 
         {/* Hero art — brand gradient frame, mascot and the tilted sticker labels */}

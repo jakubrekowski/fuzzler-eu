@@ -98,6 +98,7 @@ The site is fully localized in Polish (default) and English.
 - **Untranslated content** falls back to Polish. A page/post without an English slug is served at `/en/<polish-slug>`; once it has its own slug, the other spelling redirects to it. The language switcher and `hreflang` tags always point at the right URL.
 - **UI strings** hard-coded in components live in `src/i18n/dictionaries` (`pl.ts`/`pl.ui.ts` with typed `en.ts`/`en.ui.ts` mirrors). Server components read the locale with `getRequestLocale()`, client components with `useLocale()` / `useDictionary()`; build links with `routes.*` / `docPath` from `src/i18n/paths.ts`.
 - **Admin UI** is available in Polish and English (user preference), independent of the content locale.
+- **Enabled languages**: Ustawienia witryny → Języki chooses which languages visitors get (`getSiteLocales()` in `src/i18n/site.ts`). With one language the switcher is hidden and `hreflang` alternates are dropped, but URLs keep the locale prefix (`/pl/...`). URLs of a disabled language redirect to the main language's home page, and sitemaps list only enabled languages. Content can still be edited in every locale.
 
 ## Access control
 
@@ -213,13 +214,13 @@ bun payload migrate:create
 
 This creates the migration files you will need to push alongside with your new configuration.
 
-On the server after building and before running `bun start` you will want to run your migrations
+Locally, run pending migrations with `bun payload migrate`.
 
-```bash
-bun payload migrate
-```
+On Railway, migrations run automatically as the pre-deploy command (`node migrate.cjs`, configured in `.railway/railway.ts`). The production image only contains Next's standalone server, so the Dockerfile bundles `src/scripts/migrate.ts` (with the config and migration list) into `migrate.cjs`. A failed migration fails the deploy and the previous deployment keeps serving. The runner refuses to migrate a database that was synced with dev push (`payload_migrations` row with batch `-1`). Railway settings are managed in `.railway/railway.ts`: review changes with `railway config plan`, apply with `railway config apply`.
 
-This command will check for any migrations that have not yet been run and try to run them and it will keep a record of migrations that have been run in the database.
+#### Seed
+
+`bun run seed` (or the Seed button in the admin) replaces pages, posts, media, categories, forms and globals with a snapshot of the published content of https://fuzzler.social (`src/endpoints/seed/fuzzler-social/data.json`, Polish locale, production IDs kept, media downloaded from the site). Refresh the snapshot with `bun run seed:snapshot`. The original template demo content is still available as `seedDemo`.
 
 ### Docker
 

@@ -4,6 +4,7 @@ import { getPayload } from 'payload'
 
 import { defaultLocale, locales, type Locale } from '@/i18n/config'
 import { docPath } from '@/i18n/paths'
+import { getSiteLocales, primarySiteLocale } from '@/i18n/site'
 
 export const getSiteURL = () =>
   (
@@ -12,32 +13,38 @@ export const getSiteURL = () =>
     'https://example.com'
   ).replace(/\/$/, '')
 
-/** One entry per locale, each listing every language version as `hreflang` alternates. */
+/**
+ * One entry per enabled language, each listing every language version as `hreflang` alternates
+ * (none on a single-language site).
+ */
 export const localizedEntries = (
   paths: Partial<Record<Locale, string>>,
   lastmod: string,
+  siteLocales: readonly Locale[],
 ): ISitemapField[] => {
   const SITE_URL = getSiteURL()
-  const alternateRefs = [
-    ...locales
-      .filter((l) => paths[l])
-      .map((l) => ({ href: `${SITE_URL}${paths[l]}`, hreflang: l, hrefIsAbsolute: true })),
-    ...(paths[defaultLocale]
-      ? [{ href: `${SITE_URL}${paths[defaultLocale]}`, hreflang: 'x-default', hrefIsAbsolute: true }]
-      : []),
-  ]
-  return locales
-    .filter((l) => paths[l])
-    .map((l) => ({ loc: `${SITE_URL}${paths[l]}`, lastmod, alternateRefs }))
+  const enabled = siteLocales.filter((l) => paths[l])
+  const main = primarySiteLocale(siteLocales)
+  const alternateRefs =
+    enabled.length < 2
+      ? []
+      : [
+          ...enabled.map((l) => ({ href: `${SITE_URL}${paths[l]}`, hreflang: l, hrefIsAbsolute: true })),
+          ...(paths[main]
+            ? [{ href: `${SITE_URL}${paths[main]}`, hreflang: 'x-default', hrefIsAbsolute: true }]
+            : []),
+        ]
+  return enabled.map((l) => ({ loc: `${SITE_URL}${paths[l]}`, lastmod, alternateRefs }))
 }
 
 /**
- * Sitemap entries for published pages/posts in every language. Untranslated documents are listed
+ * Sitemap entries for published pages/posts in every enabled language. Untranslated documents are listed
  * under their default-locale slug (that's where they're served).
  */
 export const getCollectionSitemap = async (collection: 'pages' | 'posts'): Promise<ISitemapField[]> => {
   const payload = await getPayload({ config })
   const dateFallback = new Date().toISOString()
+  const siteLocales = await getSiteLocales()
 
   let docs: { slug?: unknown; updatedAt?: string }[] = []
   try {
@@ -67,6 +74,6 @@ export const getCollectionSitemap = async (collection: 'pages' | 'posts'): Promi
     const paths = Object.fromEntries(
       locales.map((l) => [l, docPath(l, collection, isHome ? 'home' : slugs[l] || fallback)]),
     ) as Record<Locale, string>
-    return localizedEntries(paths, doc.updatedAt || dateFallback)
+    return localizedEntries(paths, doc.updatedAt || dateFallback, siteLocales)
   })
 }

@@ -36,7 +36,8 @@ const categories: { title: string; badgeColor: 'orange' | 'red' | 'purple' | 'gr
 // i.e. running `yarn seed` locally instead of using the admin UI within an active app
 // The app is not running to revalidate the pages and so the API routes are not available
 // These error messages can be ignored: `Error hitting revalidate route for...`
-export const seed = async ({
+/** Demo content (the original template seed). The default seed is the fuzzler.social snapshot. */
+export const seedDemo = async ({
   payload,
   req,
 }: {
@@ -351,3 +352,5 @@ async function fetchFileByURL(url: string): Promise<File> {
     size: data.byteLength,
   }
 }
+
+export { seedFuzzlerSocial as seed } from './fuzzler-social'

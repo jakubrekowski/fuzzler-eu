@@ -12,6 +12,7 @@ import { getDictionary } from '@/i18n/dictionaries'
 import { routes } from '@/i18n/paths'
 import { setRequestLocale } from '@/i18n/server'
 import { localeAlternates } from '@/utilities/generateMeta'
+import { getSiteLocales } from '@/i18n/site'
 
 export const revalidate = 600
 
@@ -48,6 +49,7 @@ export async function generateMetadata({ params: paramsPromise }: Args): Promise
     alternates: localeAlternates(
       locale,
       Object.fromEntries(locales.map((l) => [l, routes.postsPage(l, page)])),
+      await getSiteLocales(),
     ),
   }
 }

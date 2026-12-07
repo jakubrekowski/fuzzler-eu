@@ -30,11 +30,12 @@ import { getMetadataBase } from '@/utilities/getMetadataBase'
 import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
 import { getSiteOgImageUrl } from '@/utilities/og/url'
 import { draftMode } from 'next/headers'
-import { notFound } from 'next/navigation'
+import { notFound, redirect } from 'next/navigation'
 import { isLocale, locales, ogLocales } from '@/i18n/config'
 import { LocaleProvider } from '@/i18n/client'
 import { getDictionary } from '@/i18n/dictionaries'
 import { setRequestLocale } from '@/i18n/server'
+import { getSiteLocales, primarySiteLocale } from '@/i18n/site'
 import { getCachedGlobal } from '@/utilities/getGlobals'
 import {
   getColorModeInitScript,
@@ -54,6 +55,9 @@ export function generateStaticParams() {
 export default async function RootLayout({ children, params }: LayoutProps) {
   const { locale: localeParam } = await params
   if (!isLocale(localeParam)) notFound()
+  const siteLocales = await getSiteLocales()
+  // Language switched off in site settings: send visitors to the main language's home page.
+  if (!siteLocales.includes(localeParam)) redirect(`/${primarySiteLocale(siteLocales)}`)
   const locale = setRequestLocale(localeParam)
   const { isEnabled } = await draftMode()
   const siteSettings = await getCachedGlobal('site-settings', 0)()
@@ -85,7 +89,7 @@ export default async function RootLayout({ children, params }: LayoutProps) {
         <meta name="theme-color" content={theme.themeColor[baseMode]} />
       </head>
       <body>
-        <LocaleProvider locale={locale}>
+        <LocaleProvider locale={locale} siteLocales={siteLocales}>
         <Providers themeId={themeId}>
           <div className="fixed top-0 left-0 right-0 z-[100] w-full max-w-full overflow-x-hidden pointer-events-none">
             <FixedHeaderHeight className="pointer-events-auto flex min-w-0 w-full max-w-full flex-col overflow-x-hidden">
@@ -110,13 +114,14 @@ export default async function RootLayout({ children, params }: LayoutProps) {
 export async function generateMetadata({ params }: Pick<LayoutProps, 'params'>): Promise<Metadata> {
   const { locale: localeParam } = await params
   const locale = isLocale(localeParam) ? localeParam : locales[0]
+  const siteLocales = await getSiteLocales()
   return {
     metadataBase: await getMetadataBase(),
     description: getDictionary(locale).meta.siteDescription,
     openGraph: mergeOpenGraph({
       description: getDictionary(locale).meta.siteDescription,
       locale: ogLocales[locale],
-      alternateLocale: locales.filter((l) => l !== locale).map((l) => ogLocales[l]),
+      alternateLocale: siteLocales.filter((l) => l !== locale).map((l) => ogLocales[l]),
       images: [{ url: getSiteOgImageUrl(locale) }],
     }),
     twitter: {

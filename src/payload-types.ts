@@ -3299,6 +3299,10 @@ export interface SiteSetting {
    * Motyw dla wszystkich odwiedzających. Jeśli motyw ma wariant jasny i ciemny, odwiedzający mogą go przełączyć (domyślnie zgodnie z ustawieniem systemu).
    */
   theme: 'fuzzler' | 'water';
+  /**
+   * Języki dostępne dla odwiedzających. Przy jednym języku przełącznik języka jest ukryty, a adresy zachowują prefiks (np. /pl/...). Adresy wyłączonego języka przekierowują na stronę główną. Treści nadal można edytować we wszystkich językach.
+   */
+  siteLanguages: ('pl' | 'en')[];
   og?: {
     /**
      * Logo wyświetlane na generowanych grafikach udostępniania (np. PNG/SVG z przezroczystym tłem).
@@ -3411,6 +3415,7 @@ export interface FooterSelect<T extends boolean = true> {
  */
 export interface SiteSettingsSelect<T extends boolean = true> {
   theme?: T;
+  siteLanguages?: T;
   og?:
     | T
     | {
