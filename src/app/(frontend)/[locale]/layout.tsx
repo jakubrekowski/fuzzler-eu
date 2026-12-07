@@ -37,6 +37,9 @@ import { getDictionary } from '@/i18n/dictionaries'
 import { setRequestLocale } from '@/i18n/server'
 import { getSiteLocales, primarySiteLocale } from '@/i18n/site'
 import { getCachedGlobal } from '@/utilities/getGlobals'
+import { JsonLd } from '@/components/JsonLd'
+import { getJsonLdContext } from '@/utilities/jsonLd/context'
+import { siteGraph } from '@/utilities/jsonLd/graph'
 import {
   getColorModeInitScript,
   resolveSiteTheme,
@@ -65,6 +68,7 @@ export default async function RootLayout({ children, params }: LayoutProps) {
   const theme = siteThemes[themeId]
   const modeSwitch = themeHasModeSwitch(themeId)
   const baseMode = theme.modes[0]
+  const jsonLdContext = await getJsonLdContext(locale)
 
   return (
     <html
@@ -87,6 +91,8 @@ export default async function RootLayout({ children, params }: LayoutProps) {
           />
         )}
         <meta name="theme-color" content={theme.themeColor[baseMode]} />
+        {/* Organization + WebSite on every page; routes add their own nodes linked by @id. */}
+        <JsonLd graph={siteGraph(jsonLdContext)} />
       </head>
       <body>
         <LocaleProvider locale={locale} siteLocales={siteLocales}>

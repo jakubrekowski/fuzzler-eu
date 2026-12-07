@@ -18,6 +18,10 @@ import { findBySlug, getDocAlternates, HOME_SLUG } from '@/i18n/cms'
 import { SetLocaleAlternates } from '@/i18n/client'
 import { routes } from '@/i18n/paths'
 import { setRequestLocale } from '@/i18n/server'
+import { getDictionary } from '@/i18n/dictionaries'
+import { JsonLd } from '@/components/JsonLd'
+import { getJsonLdContext } from '@/utilities/jsonLd/context'
+import { pageGraph } from '@/utilities/jsonLd/graph'
 
 export async function generateStaticParams({ params }: { params: { locale: string } }) {
   if (!isLocale(params.locale)) return []
@@ -76,10 +80,17 @@ export default async function Page({ params: paramsPromise }: Args) {
   const { hero, layout } = page
   const hasHero = Boolean(hero?.type && hero.type !== 'none')
   const alternates = result.doc ? await getDocAlternates('pages', result.doc.id, draft) : null
+  const isHome = decodedSlug === HOME_SLUG
+  const jsonLd = pageGraph(await getJsonLdContext(locale), page, {
+    path: alternates?.[locale] ?? (isHome ? routes.home(locale) : url),
+    isHome,
+    labels: { home: getDictionary(locale).common.home },
+  })
 
   return (
     <article>
       <PageClient />
+      <JsonLd graph={jsonLd} />
       {alternates && <SetLocaleAlternates alternates={alternates} />}
       {/* Allows redirects for valid pages too */}
       <PayloadRedirects disableNotFound url={url} />

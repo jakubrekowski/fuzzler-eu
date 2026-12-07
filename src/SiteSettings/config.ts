@@ -1,6 +1,7 @@
 import type { GlobalConfig } from 'payload'
 
 import { adminGroups } from '@/admin/groups'
+import { siteJsonLdTab } from '@/fields/jsonLd'
 import { localeLabels, locales } from '@/i18n/config'
 import { defaultSiteTheme, siteThemeOptions } from '@/themes/registry'
 import { revalidateSiteSettings } from './hooks/revalidateSiteSettings'
@@ -83,6 +84,7 @@ export const SiteSettings: GlobalConfig = {
             },
           ],
         },
+        siteJsonLdTab(),
       ],
     },
   ],

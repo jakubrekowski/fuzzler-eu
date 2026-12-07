@@ -11,6 +11,9 @@ import { getDictionary } from '@/i18n/dictionaries'
 import { routes } from '@/i18n/paths'
 import { setRequestLocale } from '@/i18n/server'
 import { FuzzNewsClient } from './FuzzNewsClient'
+import { JsonLd } from '@/components/JsonLd'
+import { getJsonLdContext } from '@/utilities/jsonLd/context'
+import { collectionPageGraph } from '@/utilities/jsonLd/graph'
 
 export const dynamic = 'force-static'
 export const revalidate = 600
@@ -35,7 +38,23 @@ export default async function Page({ params }: Args) {
     console.error('Error fetching posts for build:', error)
   }
 
-  return <FuzzNewsClient {...feed} />
+  const dictionary = getDictionary(locale)
+  const jsonLd = collectionPageGraph(await getJsonLdContext(locale), {
+    path: routes.posts(locale),
+    name: 'FuzzNews — Fuzzler',
+    description: dictionary.meta.postsDescription,
+    crumbs: [
+      { name: dictionary.common.home, path: routes.home(locale) },
+      { name: dictionary.common.news, path: routes.posts(locale) },
+    ],
+  })
+
+  return (
+    <>
+      <JsonLd graph={jsonLd} />
+      <FuzzNewsClient {...feed} />
+    </>
+  )
 }
 
 export async function generateMetadata({ params }: Args): Promise<Metadata> {

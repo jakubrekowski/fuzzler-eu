@@ -276,6 +276,77 @@ export interface Page {
     image?: (number | null) | Media;
     description?: string | null;
   };
+  jsonLd?: {
+    disabled?: boolean | null;
+    breadcrumbs?: boolean | null;
+    pageType?: ('WebPage' | 'AboutPage' | 'ContactPage' | 'CollectionPage' | 'ItemPage') | null;
+    /**
+     * Ustawienia witryny → Dane strukturalne decydują, na których stronach domyślnie pojawia się główne wydarzenie.
+     */
+    eventMode?: ('inherit' | 'site' | 'custom' | 'none') | null;
+    event?: {
+      type?: ('Event' | 'SocialEvent' | 'Festival' | 'ExhibitionEvent' | 'EducationEvent') | null;
+      /**
+       * Puste = tytuł strony.
+       */
+      name?: string | null;
+      /**
+       * Puste = opis SEO strony.
+       */
+      description?: string | null;
+      startDate?: string | null;
+      endDate?: string | null;
+      eventStatus?:
+        | ('EventScheduled' | 'EventPostponed' | 'EventRescheduled' | 'EventMovedOnline' | 'EventCancelled')
+        | null;
+      attendanceMode?: ('Offline' | 'Online' | 'Mixed') | null;
+      /**
+       * Puste = obraz SEO strony lub logo organizacji.
+       */
+      image?: (number | null) | Media;
+      location?: {
+        /**
+         * Np. Hotel Ameliówka.
+         */
+        name?: string | null;
+        streetAddress?: string | null;
+        postalCode?: string | null;
+        addressLocality?: string | null;
+        addressRegion?: string | null;
+        /**
+         * Dwuliterowy kod, np. PL.
+         */
+        addressCountry?: string | null;
+        /**
+         * Link do transmisji lub pokoju online.
+         */
+        url?: string | null;
+      };
+      offers?:
+        | {
+            name?: string | null;
+            price?: number | null;
+            priceCurrency?: string | null;
+            availability?: ('InStock' | 'LimitedAvailability' | 'PreOrder' | 'SoldOut') | null;
+            validFrom?: string | null;
+            url?: string | null;
+            id?: string | null;
+          }[]
+        | null;
+    };
+    /**
+     * Opcjonalnie. Obiekt, tablica obiektów albo { "@graph": [...] } — dopisywane do grafu strony. "@context" można pominąć. Do obiektów wygenerowanych automatycznie odwołuj się przez "@id" (np. "<adres strony>#webpage", "<adres witryny>/#organization").
+     */
+    custom?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+  };
   publishedAt?: string | null;
   /**
    * When enabled, the slug will auto-generate from the title field on save and autosave.
@@ -457,6 +528,23 @@ export interface Post {
      */
     description?: string | null;
   };
+  jsonLd?: {
+    disabled?: boolean | null;
+    breadcrumbs?: boolean | null;
+    articleType?: ('BlogPosting' | 'NewsArticle' | 'Article') | null;
+    /**
+     * Opcjonalnie. Obiekt, tablica obiektów albo { "@graph": [...] } — dopisywane do grafu strony. "@context" można pominąć. Do obiektów wygenerowanych automatycznie odwołuj się przez "@id" (np. "<adres strony>#webpage", "<adres witryny>/#organization").
+     */
+    custom?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+  };
   publishedAt?: string | null;
   authors?: (number | User)[] | null;
   populatedAuthors?:
@@ -549,6 +637,7 @@ export interface User {
   resetPasswordExpiration?: string | null;
   salt?: string | null;
   hash?: string | null;
+  resetPasswordRequestedAt?: string | null;
   loginAttempts?: number | null;
   lockUntil?: string | null;
   sessions?:
@@ -1114,9 +1203,6 @@ export interface Form {
       )[]
     | null;
   submitButtonLabel?: string | null;
-  /**
-   * Choose whether to display an on-page message or redirect to a different page after they submit the form.
-   */
   confirmationType?: ('message' | 'redirect') | null;
   confirmationMessage?: {
     root: {
@@ -1136,9 +1222,6 @@ export interface Form {
   redirect?: {
     url: string;
   };
-  /**
-   * Send custom emails when the form submits. Use comma separated lists to send the same email to multiple recipients. To reference a value from this form, wrap that field's name with double curly brackets, i.e. {{firstName}}. You can use a wildcard {{*}} to output all data and {{*:table}} to format it as an HTML table in the email.
-   */
   emails?:
     | {
         emailTo?: string | null;
@@ -1147,9 +1230,6 @@ export interface Form {
         replyTo?: string | null;
         emailFrom?: string | null;
         subject: string;
-        /**
-         * Enter the message that should be sent in this email.
-         */
         message?: {
           root: {
             type: string;
@@ -2017,6 +2097,49 @@ export interface PagesSelect<T extends boolean = true> {
         image?: T;
         description?: T;
       };
+  jsonLd?:
+    | T
+    | {
+        disabled?: T;
+        breadcrumbs?: T;
+        pageType?: T;
+        eventMode?: T;
+        event?:
+          | T
+          | {
+              type?: T;
+              name?: T;
+              description?: T;
+              startDate?: T;
+              endDate?: T;
+              eventStatus?: T;
+              attendanceMode?: T;
+              image?: T;
+              location?:
+                | T
+                | {
+                    name?: T;
+                    streetAddress?: T;
+                    postalCode?: T;
+                    addressLocality?: T;
+                    addressRegion?: T;
+                    addressCountry?: T;
+                    url?: T;
+                  };
+              offers?:
+                | T
+                | {
+                    name?: T;
+                    price?: T;
+                    priceCurrency?: T;
+                    availability?: T;
+                    validFrom?: T;
+                    url?: T;
+                    id?: T;
+                  };
+            };
+        custom?: T;
+      };
   publishedAt?: T;
   generateSlug?: T;
   slug?: T;
@@ -2697,6 +2820,14 @@ export interface PostsSelect<T extends boolean = true> {
         image?: T;
         description?: T;
       };
+  jsonLd?:
+    | T
+    | {
+        disabled?: T;
+        breadcrumbs?: T;
+        articleType?: T;
+        custom?: T;
+      };
   publishedAt?: T;
   authors?: T;
   populatedAuthors?:
@@ -2874,6 +3005,7 @@ export interface UsersSelect<T extends boolean = true> {
   resetPasswordExpiration?: T;
   salt?: T;
   hash?: T;
+  resetPasswordRequestedAt?: T;
   loginAttempts?: T;
   lockUntil?: T;
   sessions?:
@@ -3313,6 +3445,111 @@ export interface SiteSetting {
      */
     icon?: (number | null) | Media;
   };
+  jsonLd?: {
+    organization?: {
+      type?: ('Organization' | 'NGO' | 'Corporation') | null;
+      name?: string | null;
+      legalName?: string | null;
+      /**
+       * Puste = domyślny opis witryny.
+       */
+      description?: string | null;
+      /**
+       * Kwadratowe lub poziome, min. 112×112 px. Puste = logo z grafik Open Graph.
+       */
+      logo?: (number | null) | Media;
+      email?: string | null;
+      telephone?: string | null;
+      /**
+       * Np. 2019 albo 2019-05-01.
+       */
+      foundingDate?: string | null;
+      address?: {
+        streetAddress?: string | null;
+        postalCode?: string | null;
+        addressLocality?: string | null;
+        addressRegion?: string | null;
+        /**
+         * Dwuliterowy kod, np. PL.
+         */
+        addressCountry?: string | null;
+      };
+      useFooterSocials?: boolean | null;
+      /**
+       * Pełne adresy profili: Telegram, Instagram, Wikipedia itp.
+       */
+      sameAs?:
+        | {
+            url: string;
+            id?: string | null;
+          }[]
+        | null;
+    };
+    website?: {
+      /**
+       * Nazwa pokazywana przez Google w wynikach wyszukiwania.
+       */
+      name?: string | null;
+      alternateName?: string | null;
+      searchAction?: boolean | null;
+    };
+    event?: {
+      enabled?: boolean | null;
+      /**
+       * Strona może to nadpisać w swojej zakładce „Schema”.
+       */
+      attachTo?: ('home' | 'allPages' | 'selected') | null;
+      pages?: (number | Page)[] | null;
+      type?: ('Event' | 'SocialEvent' | 'Festival' | 'ExhibitionEvent' | 'EducationEvent') | null;
+      /**
+       * Puste = tytuł strony.
+       */
+      name?: string | null;
+      /**
+       * Puste = opis SEO strony.
+       */
+      description?: string | null;
+      startDate?: string | null;
+      endDate?: string | null;
+      eventStatus?:
+        | ('EventScheduled' | 'EventPostponed' | 'EventRescheduled' | 'EventMovedOnline' | 'EventCancelled')
+        | null;
+      attendanceMode?: ('Offline' | 'Online' | 'Mixed') | null;
+      /**
+       * Puste = obraz SEO strony lub logo organizacji.
+       */
+      image?: (number | null) | Media;
+      location?: {
+        /**
+         * Np. Hotel Ameliówka.
+         */
+        name?: string | null;
+        streetAddress?: string | null;
+        postalCode?: string | null;
+        addressLocality?: string | null;
+        addressRegion?: string | null;
+        /**
+         * Dwuliterowy kod, np. PL.
+         */
+        addressCountry?: string | null;
+        /**
+         * Link do transmisji lub pokoju online.
+         */
+        url?: string | null;
+      };
+      offers?:
+        | {
+            name?: string | null;
+            price?: number | null;
+            priceCurrency?: string | null;
+            availability?: ('InStock' | 'LimitedAvailability' | 'PreOrder' | 'SoldOut') | null;
+            validFrom?: string | null;
+            url?: string | null;
+            id?: string | null;
+          }[]
+        | null;
+    };
+  };
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -3422,6 +3659,82 @@ export interface SiteSettingsSelect<T extends boolean = true> {
         logo?: T;
         icon?: T;
       };
+  jsonLd?:
+    | T
+    | {
+        organization?:
+          | T
+          | {
+              type?: T;
+              name?: T;
+              legalName?: T;
+              description?: T;
+              logo?: T;
+              email?: T;
+              telephone?: T;
+              foundingDate?: T;
+              address?:
+                | T
+                | {
+                    streetAddress?: T;
+                    postalCode?: T;
+                    addressLocality?: T;
+                    addressRegion?: T;
+                    addressCountry?: T;
+                  };
+              useFooterSocials?: T;
+              sameAs?:
+                | T
+                | {
+                    url?: T;
+                    id?: T;
+                  };
+            };
+        website?:
+          | T
+          | {
+              name?: T;
+              alternateName?: T;
+              searchAction?: T;
+            };
+        event?:
+          | T
+          | {
+              enabled?: T;
+              attachTo?: T;
+              pages?: T;
+              type?: T;
+              name?: T;
+              description?: T;
+              startDate?: T;
+              endDate?: T;
+              eventStatus?: T;
+              attendanceMode?: T;
+              image?: T;
+              location?:
+                | T
+                | {
+                    name?: T;
+                    streetAddress?: T;
+                    postalCode?: T;
+                    addressLocality?: T;
+                    addressRegion?: T;
+                    addressCountry?: T;
+                    url?: T;
+                  };
+              offers?:
+                | T
+                | {
+                    name?: T;
+                    price?: T;
+                    priceCurrency?: T;
+                    availability?: T;
+                    validFrom?: T;
+                    url?: T;
+                    id?: T;
+                  };
+            };
+      };
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
@@ -3454,7 +3767,10 @@ export interface TaskSchedulePublish {
           value: number | Post;
         } | null);
     global?: string | null;
-    user?: (number | null) | User;
+    user?: {
+      relationTo: 'users';
+      value: number | User;
+    } | null;
   };
   output?: unknown;
 }

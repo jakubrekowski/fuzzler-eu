@@ -19,6 +19,7 @@ import { Banner } from '../../blocks/Banner/config'
 import { Code } from '../../blocks/Code/config'
 import { MediaBlock } from '../../blocks/MediaBlock/config'
 import { Gallery } from '../../blocks/Gallery/config'
+import { postJsonLdTab } from '@/fields/jsonLd'
 import { generatePreviewPath } from '../../utilities/generatePreviewPath'
 import { assignSeasonByDate } from './hooks/assignSeasonByDate'
 import { populateAuthors } from './hooks/populateAuthors'
@@ -226,6 +227,7 @@ export const Posts: CollectionConfig<'posts'> = {
             }),
           ],
         },
+        postJsonLdTab(),
       ],
     },
     {

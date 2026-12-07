@@ -19,6 +19,10 @@ import { findBySlug, getDocAlternates } from '@/i18n/cms'
 import { SetLocaleAlternates } from '@/i18n/client'
 import { routes } from '@/i18n/paths'
 import { setRequestLocale } from '@/i18n/server'
+import { getDictionary } from '@/i18n/dictionaries'
+import { JsonLd } from '@/components/JsonLd'
+import { getJsonLdContext } from '@/utilities/jsonLd/context'
+import { postGraph } from '@/utilities/jsonLd/graph'
 
 export async function generateStaticParams({ params }: { params: { locale: string } }) {
   if (!isLocale(params.locale)) return []
@@ -79,10 +83,16 @@ export default async function Page({ params: paramsPromise }: Args) {
   }
 
   const alternates = await getDocAlternates('posts', post.id, draft)
+  const dictionary = getDictionary(locale)
+  const jsonLd = postGraph(await getJsonLdContext(locale), post, {
+    path: alternates[locale] ?? url,
+    labels: { home: dictionary.common.home, news: dictionary.common.news },
+  })
 
   return (
     <>
       <PageClient />
+      <JsonLd graph={jsonLd} />
       <SetLocaleAlternates alternates={alternates} />
       <PayloadRedirects disableNotFound url={url} />
       {draft && <LivePreviewListener />}

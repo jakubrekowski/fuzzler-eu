@@ -22,6 +22,7 @@ import { CrewList } from '../../blocks/CrewList/config'
 import { RecommendedOrganizations } from '../../blocks/RecommendedOrganizations/config'
 import { Gallery } from '../../blocks/Gallery/config'
 import { withStickers } from '@/fields/stickers'
+import { pageJsonLdTab } from '@/fields/jsonLd'
 import { withAdminPreview } from '../../blocks/adminPreview'
 import { hero } from '@/heros/config'
 import { slugField } from 'payload'
@@ -151,6 +152,7 @@ export const Pages: CollectionConfig<'pages'> = {
             }),
           ],
         },
+        pageJsonLdTab(),
       ],
     },
     {
