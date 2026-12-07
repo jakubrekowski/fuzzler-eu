@@ -3444,6 +3444,28 @@ export interface SiteSetting {
      */
     icon?: (number | null) | Media;
   };
+  /**
+   * Strona /posts. Kolejne strony listy (/posts/page/2…) używają tego samego opisu i grafiki.
+   */
+  postsMeta?: {
+    title?: string | null;
+    /**
+     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+     */
+    image?: (number | null) | Media;
+    description?: string | null;
+  };
+  /**
+   * Strona /search. Nie jest indeksowana w Google; tytuł i opis widać w karcie przeglądarki i przy udostępnianiu linku.
+   */
+  searchMeta?: {
+    title?: string | null;
+    /**
+     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+     */
+    image?: (number | null) | Media;
+    description?: string | null;
+  };
   jsonLd?: {
     organization?: {
       type?: ('Organization' | 'NGO' | 'Corporation') | null;
@@ -3656,6 +3678,20 @@ export interface SiteSettingsSelect<T extends boolean = true> {
     | {
         logo?: T;
         icon?: T;
+      };
+  postsMeta?:
+    | T
+    | {
+        title?: T;
+        image?: T;
+        description?: T;
+      };
+  searchMeta?:
+    | T
+    | {
+        title?: T;
+        image?: T;
+        description?: T;
       };
   jsonLd?:
     | T

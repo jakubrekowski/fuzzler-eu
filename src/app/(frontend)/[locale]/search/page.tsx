@@ -10,7 +10,10 @@ import { CardPostData } from '@/components/Card'
 import { ThemeDecor } from '@/themes/decor'
 import { getDictionary } from '@/i18n/dictionaries'
 import { setRequestLocale } from '@/i18n/server'
-import { defaultLocale } from '@/i18n/config'
+import { defaultLocale, ogLocales } from '@/i18n/config'
+import { routes } from '@/i18n/paths'
+import { getListingMeta } from '@/utilities/listingMeta'
+import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
 
 // Results depend on `?q=`, so this route must render per request. Without this it inherits ISR
 // from the locale layout's generateStaticParams, and reading searchParams there throws
@@ -138,8 +141,21 @@ export default async function Page({ params, searchParams: searchParamsPromise }
 
 export async function generateMetadata({ params }: Pick<Args, 'params'>): Promise<Metadata> {
   const locale = setRequestLocale((await params).locale)
+  const custom = await getListingMeta('search', locale)
+  const title = custom.title ?? `${getDictionary(locale).common.search} · Fuzzler`
+  const description = custom.description ?? undefined
+
   return {
-    title: `${getDictionary(locale).common.search} · Fuzzler`,
-    robots: { index: false },
+    title,
+    description,
+    openGraph: mergeOpenGraph({
+      title,
+      ...(description ? { description } : {}),
+      locale: ogLocales[locale],
+      url: routes.search(locale),
+      ...(custom.imageUrl ? { images: [{ url: custom.imageUrl }] } : {}),
+    }),
+    // Search result pages stay out of search engines, whatever the settings.
+    robots: { index: false, follow: true },
   }
 }

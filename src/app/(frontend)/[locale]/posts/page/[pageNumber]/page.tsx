@@ -7,11 +7,14 @@ import { currentPostsWhere } from '@/utilities/seasons'
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 import { FuzzNewsClient } from '../../FuzzNewsClient'
-import { isLocale, locales } from '@/i18n/config'
+import { isLocale, locales, ogLocales } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
 import { routes } from '@/i18n/paths'
 import { setRequestLocale } from '@/i18n/server'
 import { localeAlternates } from '@/utilities/generateMeta'
+import { getListingMeta } from '@/utilities/listingMeta'
+import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
+import { getPostsListOgImageUrl } from '@/utilities/og/url'
 import { getSiteLocales } from '@/i18n/site'
 
 export const revalidate = 600
@@ -44,8 +47,22 @@ export async function generateMetadata({ params: paramsPromise }: Args): Promise
   const { locale: localeParam, pageNumber } = await paramsPromise
   const locale = setRequestLocale(localeParam)
   const page = Number(pageNumber) || 1
+  const t = getDictionary(locale)
+  const custom = await getListingMeta('posts', locale)
+  const title = custom.title
+    ? `${custom.title} — ${t.posts.pageTitle(page)}`
+    : `FuzzNews — ${t.posts.pageTitle(page)} | Fuzzler`
+  const description = custom.description ?? t.meta.postsDescription
   return {
-    title: `FuzzNews — ${getDictionary(locale).posts.pageTitle(page)} | Fuzzler`,
+    title,
+    description,
+    openGraph: mergeOpenGraph({
+      title,
+      description,
+      locale: ogLocales[locale],
+      url: routes.postsPage(locale, page),
+      images: [{ url: custom.imageUrl ?? getPostsListOgImageUrl(locale) }],
+    }),
     alternates: localeAlternates(
       locale,
       Object.fromEntries(locales.map((l) => [l, routes.postsPage(l, page)])),

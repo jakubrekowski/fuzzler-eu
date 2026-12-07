@@ -5,6 +5,7 @@ import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
 import { getPostsListOgImageUrl } from '@/utilities/og/url'
 import { getPostsFeed, type PostsFeed } from '@/utilities/getPostsFeed'
 import { localeAlternates } from '@/utilities/generateMeta'
+import { getListingMeta } from '@/utilities/listingMeta'
 import { getSiteLocales } from '@/i18n/site'
 import { locales, ogLocales } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
@@ -59,10 +60,12 @@ export default async function Page({ params }: Args) {
 
 export async function generateMetadata({ params }: Args): Promise<Metadata> {
   const locale = setRequestLocale((await params).locale)
-  const description = getDictionary(locale).meta.postsDescription
+  const custom = await getListingMeta('posts', locale)
+  const title = custom.title ?? 'FuzzNews — Fuzzler'
+  const description = custom.description ?? getDictionary(locale).meta.postsDescription
 
   return {
-    title: 'FuzzNews — Fuzzler',
+    title,
     description,
     alternates: localeAlternates(
       locale,
@@ -70,11 +73,11 @@ export async function generateMetadata({ params }: Args): Promise<Metadata> {
       await getSiteLocales(),
     ),
     openGraph: mergeOpenGraph({
-      title: 'Fuzz News — Fuzzler',
+      title,
       description,
       locale: ogLocales[locale],
       url: routes.posts(locale),
-      images: [{ url: getPostsListOgImageUrl(locale) }],
+      images: [{ url: custom.imageUrl ?? getPostsListOgImageUrl(locale) }],
     }),
   }
 }

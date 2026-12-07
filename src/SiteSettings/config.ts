@@ -5,6 +5,7 @@ import { siteJsonLdTab } from '@/fields/jsonLd'
 import { localeLabels, locales } from '@/i18n/config'
 import { defaultSiteTheme, siteThemeOptions } from '@/themes/registry'
 import { revalidateSiteSettings } from './hooks/revalidateSiteSettings'
+import { listingMetaTab } from './listingMeta'
 
 export const SiteSettings: GlobalConfig = {
   slug: 'site-settings',
@@ -84,6 +85,7 @@ export const SiteSettings: GlobalConfig = {
             },
           ],
         },
+        listingMetaTab,
         siteJsonLdTab(),
       ],
     },
