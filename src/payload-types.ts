@@ -70,6 +70,10 @@ export interface Config {
     pages: Page;
     posts: Post;
     seasons: Season;
+    albums: Album;
+    photos: Photo;
+    videos: Video;
+    contributors: Contributor;
     categories: Category;
     media: Media;
     stickers: Sticker;
@@ -86,6 +90,13 @@ export interface Config {
     'payload-migrations': PayloadMigration;
   };
   collectionsJoins: {
+    seasons: {
+      albums: 'albums';
+    };
+    albums: {
+      photos: 'photos';
+      videos: 'videos';
+    };
     'payload-folders': {
       documentsAndFolders: 'payload-folders' | 'media';
     };
@@ -94,6 +105,10 @@ export interface Config {
     pages: PagesSelect<false> | PagesSelect<true>;
     posts: PostsSelect<false> | PostsSelect<true>;
     seasons: SeasonsSelect<false> | SeasonsSelect<true>;
+    albums: AlbumsSelect<false> | AlbumsSelect<true>;
+    photos: PhotosSelect<false> | PhotosSelect<true>;
+    videos: VideosSelect<false> | VideosSelect<true>;
+    contributors: ContributorsSelect<false> | ContributorsSelect<true>;
     categories: CategoriesSelect<false> | CategoriesSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     stickers: StickersSelect<false> | StickersSelect<true>;
@@ -267,6 +282,10 @@ export interface Page {
     | FAQBlock
     | SocialBlock
     | PostsArchiveBlock
+    | EditionTeaserBlock
+    | ArchiveHeaderBlock
+    | EditionOutlineBlock
+    | AlbumBoardBlock
   )[];
   meta?: {
     title?: string | null;
@@ -352,6 +371,20 @@ export interface Page {
    */
   generateSlug?: boolean | null;
   slug: string;
+  /**
+   * Adres strony zaczyna się od adresu rodzica, np. /poprzednie-edycje/sezon-2.
+   */
+  parent?: (number | null) | Page;
+  appearance?: {
+    /**
+     * Zmienia wygląd treści strony i jej podstron. Nagłówek i stopka zostają w motywie witryny.
+     */
+    skin?: ('inherit' | 'default' | 'archive') | null;
+  };
+  /**
+   * Strona tej edycji: bloki archiwum biorą z niej sezon, a albumy dostają adresy pod tą stroną.
+   */
+  edition?: (number | null) | Season;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -615,10 +648,328 @@ export interface Season {
    */
   relabel?: boolean | null;
   /**
+   * 0 = pilot.
+   */
+  number?: number | null;
+  /**
+   * Bez adresu.
+   */
+  location?: string | null;
+  attendees?: number | null;
+  tagline?: string | null;
+  /**
+   * Kilka zdań na kartce w teczce. Trafia też do opisu dla wyszukiwarek i llms.txt.
+   */
+  summary?: string | null;
+  /**
+   * Duża odbitka w teczce i w zarysie edycji.
+   */
+  cover?: (number | null) | Photo;
+  albums?: {
+    docs?: (number | Album)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  /**
    * When enabled, the slug will auto-generate from the title field on save and autosave.
    */
   generateSlug?: boolean | null;
   slug: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Zdjęcia z poprzednich edycji. Najwygodniej wgrywać je z poziomu albumu.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "photos".
+ */
+export interface Photo {
+  id: number;
+  album: number | Album;
+  /**
+   * Co widać na zdjęciu. Puste = tytuł albumu i autor.
+   */
+  alt?: string | null;
+  /**
+   * Puste = autor albumu.
+   */
+  author?: (number | null) | Contributor;
+  /**
+   * Puste = licencja albumu albo autora.
+   */
+  license?:
+    | (
+        | 'cc-by-4.0'
+        | 'cc-by-sa-4.0'
+        | 'cc-by-nc-4.0'
+        | 'cc-by-nc-sa-4.0'
+        | 'cc-by-3.0'
+        | 'cc-by-sa-3.0'
+        | 'cc-by-2.0'
+        | 'cc-by-sa-2.0'
+        | 'cc0'
+        | 'public-domain'
+        | 'all-rights-reserved'
+      )
+    | null;
+  takenAt?: string | null;
+  sortOrder?: number | null;
+  /**
+   * Trafia na wierzch kupki i do zarysu edycji.
+   */
+  featured?: boolean | null;
+  /**
+   * Np. na prośbę osoby ze zdjęcia. Plik przestaje być dostępny.
+   */
+  hidden?: boolean | null;
+  lqip?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
+  sizes?: {
+    instaxSm?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+    instax?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+    thumb?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+    medium?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+    large?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+  };
+}
+/**
+ * Albumy edycji. Zdjęcia wgrywasz w zakładce „Zdjęcia” albumu (można wiele naraz). Album zewnętrzny to link + 1–3 zdjęcia na podgląd.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "albums".
+ */
+export interface Album {
+  id: number;
+  title: string;
+  season: number | Season;
+  kind: 'official' | 'community';
+  source: 'upload' | 'external';
+  url?: string | null;
+  /**
+   * Rozpoznawana z linku.
+   */
+  platform?:
+    | (
+        | 'google-photos'
+        | 'flickr'
+        | 'icloud'
+        | 'google-drive'
+        | 'youtube'
+        | 'vimeo'
+        | 'instagram'
+        | 'telegram'
+        | 'other'
+      )
+    | null;
+  itemCount?: number | null;
+  /**
+   * Domyślny autor wgrywanych zdjęć (można zmienić przy zdjęciu).
+   */
+  author?: (number | null) | Contributor;
+  /**
+   * Puste = licencja domyślna autora, a bez niej „wszystkie prawa zastrzeżone”.
+   */
+  defaultLicense?:
+    | (
+        | 'cc-by-4.0'
+        | 'cc-by-sa-4.0'
+        | 'cc-by-nc-4.0'
+        | 'cc-by-nc-sa-4.0'
+        | 'cc-by-3.0'
+        | 'cc-by-sa-3.0'
+        | 'cc-by-2.0'
+        | 'cc-by-sa-2.0'
+        | 'cc0'
+        | 'public-domain'
+        | 'all-rights-reserved'
+      )
+    | null;
+  description?: string | null;
+  /**
+   * Puste = pierwsze wyróżnione albo pierwsze zdjęcie albumu.
+   */
+  cover?: (number | null) | Photo;
+  photos?: {
+    docs?: (number | Photo)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  videos?: {
+    docs?: (number | Video)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  date?: string | null;
+  /**
+   * Mniejsza liczba = wyżej na tablicy edycji.
+   */
+  sortOrder?: number | null;
+  hidden?: boolean | null;
+  /**
+   * When enabled, the slug will auto-generate from the title field on save and autosave.
+   */
+  generateSlug?: boolean | null;
+  slug: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Autorzy zdjęć i filmów w archiwum edycji.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "contributors".
+ */
+export interface Contributor {
+  id: number;
+  /**
+   * Tak podpisujemy zdjęcia, np. „req” albo „D. Muth”.
+   */
+  name: string;
+  /**
+   * Dla nowych zdjęć tego autora, jeśli album nie ustala innej.
+   */
+  defaultLicense?:
+    | (
+        | 'cc-by-4.0'
+        | 'cc-by-sa-4.0'
+        | 'cc-by-nc-4.0'
+        | 'cc-by-nc-sa-4.0'
+        | 'cc-by-3.0'
+        | 'cc-by-sa-3.0'
+        | 'cc-by-2.0'
+        | 'cc-by-sa-2.0'
+        | 'cc0'
+        | 'public-domain'
+        | 'all-rights-reserved'
+      )
+    | null;
+  links?:
+    | {
+        platform?:
+          | (
+              | 'google-photos'
+              | 'flickr'
+              | 'icloud'
+              | 'google-drive'
+              | 'youtube'
+              | 'vimeo'
+              | 'instagram'
+              | 'telegram'
+              | 'other'
+            )
+          | null;
+        url: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Niepubliczna: zgody, kontakt, ustalenia.
+   */
+  note?: string | null;
+  /**
+   * When enabled, the slug will auto-generate from the title field on save and autosave.
+   */
+  generateSlug?: boolean | null;
+  slug: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "videos".
+ */
+export interface Video {
+  id: number;
+  title: string;
+  url: string;
+  /**
+   * Rozpoznawana z linku.
+   */
+  platform?:
+    | (
+        | 'google-photos'
+        | 'flickr'
+        | 'icloud'
+        | 'google-drive'
+        | 'youtube'
+        | 'vimeo'
+        | 'instagram'
+        | 'telegram'
+        | 'other'
+      )
+    | null;
+  season: number | Season;
+  album?: (number | null) | Album;
+  author?: (number | null) | Contributor;
+  license?:
+    | (
+        | 'cc-by-4.0'
+        | 'cc-by-sa-4.0'
+        | 'cc-by-nc-4.0'
+        | 'cc-by-nc-sa-4.0'
+        | 'cc-by-3.0'
+        | 'cc-by-sa-3.0'
+        | 'cc-by-2.0'
+        | 'cc-by-sa-2.0'
+        | 'cc0'
+        | 'public-domain'
+        | 'all-rights-reserved'
+      )
+    | null;
+  /**
+   * Puste przy YouTube = miniatura z YouTube.
+   */
+  poster?: (number | null) | Media;
+  duration?: string | null;
+  publishedAt?: string | null;
+  sortOrder?: number | null;
+  hidden?: boolean | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -1721,6 +2072,132 @@ export interface PostsArchiveBlock {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "EditionTeaserBlock".
+ */
+export interface EditionTeaserBlock {
+  mode?: ('latest' | 'many') | null;
+  /**
+   * Puste = zarchiwizowane edycje, od najnowszej. Na stole mieszczą się 3 teczki.
+   */
+  seasons?: (number | Season)[] | null;
+  kicker?: string | null;
+  heading?: string | null;
+  lead?: string | null;
+  /**
+   * Puste = liczba zdjęć i filmów w środku.
+   */
+  note?: string | null;
+  /**
+   * Puste = strona nadrzędna stron edycji.
+   */
+  archivePage?: (number | null) | Page;
+  /**
+   * Naklej sticker na tę sekcję. Rogi wchodzą do połowy na sąsiednią sekcję, krawędzie wystają z boku strony.
+   */
+  stickers?:
+    | {
+        sticker: number | Sticker;
+        position: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right' | 'left' | 'right';
+        size: 'sm' | 'md' | 'lg';
+        rotation?: number | null;
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'editionTeaser';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ArchiveHeaderBlock".
+ */
+export interface ArchiveHeaderBlock {
+  label?: string | null;
+  title: string;
+  accent?: string | null;
+  note?: string | null;
+  /**
+   * Linki do stron edycji z tej samej grupy stron.
+   */
+  showEditions?: boolean | null;
+  /**
+   * Naklej sticker na tę sekcję. Rogi wchodzą do połowy na sąsiednią sekcję, krawędzie wystają z boku strony.
+   */
+  stickers?:
+    | {
+        sticker: number | Sticker;
+        position: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right' | 'left' | 'right';
+        size: 'sm' | 'md' | 'lg';
+        rotation?: number | null;
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'archiveHeader';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "EditionOutlineBlock".
+ */
+export interface EditionOutlineBlock {
+  /**
+   * Puste = edycja ustawiona na tej stronie (pole „Edycja” w panelu bocznym).
+   */
+  season?: (number | null) | Season;
+  /**
+   * Puste = opis z sezonu.
+   */
+  summary?: string | null;
+  photoSide?: ('right' | 'left') | null;
+  showCommunity?: boolean | null;
+  showVideos?: boolean | null;
+  pileLimit?: number | null;
+  /**
+   * Naklej sticker na tę sekcję. Rogi wchodzą do połowy na sąsiednią sekcję, krawędzie wystają z boku strony.
+   */
+  stickers?:
+    | {
+        sticker: number | Sticker;
+        position: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right' | 'left' | 'right';
+        size: 'sm' | 'md' | 'lg';
+        rotation?: number | null;
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'editionOutline';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "AlbumBoardBlock".
+ */
+export interface AlbumBoardBlock {
+  /**
+   * Puste = edycja ustawiona na tej stronie (pole „Edycja” w panelu bocznym).
+   */
+  season?: (number | null) | Season;
+  heading?: string | null;
+  showFilters?: boolean | null;
+  /**
+   * Naklej sticker na tę sekcję. Rogi wchodzą do połowy na sąsiednią sekcję, krawędzie wystają z boku strony.
+   */
+  stickers?:
+    | {
+        sticker: number | Sticker;
+        position: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right' | 'left' | 'right';
+        size: 'sm' | 'md' | 'lg';
+        rotation?: number | null;
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'albumBoard';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "redirects".
  */
 export interface Redirect {
@@ -1922,6 +2399,22 @@ export interface PayloadLockedDocument {
         value: number | Season;
       } | null)
     | ({
+        relationTo: 'albums';
+        value: number | Album;
+      } | null)
+    | ({
+        relationTo: 'photos';
+        value: number | Photo;
+      } | null)
+    | ({
+        relationTo: 'videos';
+        value: number | Video;
+      } | null)
+    | ({
+        relationTo: 'contributors';
+        value: number | Contributor;
+      } | null)
+    | ({
         relationTo: 'categories';
         value: number | Category;
       } | null)
@@ -2088,6 +2581,10 @@ export interface PagesSelect<T extends boolean = true> {
         faq?: T | FAQBlockSelect<T>;
         social?: T | SocialBlockSelect<T>;
         postsArchive?: T | PostsArchiveBlockSelect<T>;
+        editionTeaser?: T | EditionTeaserBlockSelect<T>;
+        archiveHeader?: T | ArchiveHeaderBlockSelect<T>;
+        editionOutline?: T | EditionOutlineBlockSelect<T>;
+        albumBoard?: T | AlbumBoardBlockSelect<T>;
       };
   meta?:
     | T
@@ -2142,6 +2639,13 @@ export interface PagesSelect<T extends boolean = true> {
   publishedAt?: T;
   generateSlug?: T;
   slug?: T;
+  parent?: T;
+  appearance?:
+    | T
+    | {
+        skin?: T;
+      };
+  edition?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -2800,6 +3304,95 @@ export interface PostsArchiveBlockSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "EditionTeaserBlock_select".
+ */
+export interface EditionTeaserBlockSelect<T extends boolean = true> {
+  mode?: T;
+  seasons?: T;
+  kicker?: T;
+  heading?: T;
+  lead?: T;
+  note?: T;
+  archivePage?: T;
+  stickers?:
+    | T
+    | {
+        sticker?: T;
+        position?: T;
+        size?: T;
+        rotation?: T;
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ArchiveHeaderBlock_select".
+ */
+export interface ArchiveHeaderBlockSelect<T extends boolean = true> {
+  label?: T;
+  title?: T;
+  accent?: T;
+  note?: T;
+  showEditions?: T;
+  stickers?:
+    | T
+    | {
+        sticker?: T;
+        position?: T;
+        size?: T;
+        rotation?: T;
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "EditionOutlineBlock_select".
+ */
+export interface EditionOutlineBlockSelect<T extends boolean = true> {
+  season?: T;
+  summary?: T;
+  photoSide?: T;
+  showCommunity?: T;
+  showVideos?: T;
+  pileLimit?: T;
+  stickers?:
+    | T
+    | {
+        sticker?: T;
+        position?: T;
+        size?: T;
+        rotation?: T;
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "AlbumBoardBlock_select".
+ */
+export interface AlbumBoardBlockSelect<T extends boolean = true> {
+  season?: T;
+  heading?: T;
+  showFilters?: T;
+  stickers?:
+    | T
+    | {
+        sticker?: T;
+        position?: T;
+        size?: T;
+        rotation?: T;
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "posts_select".
  */
 export interface PostsSelect<T extends boolean = true> {
@@ -2851,6 +3444,159 @@ export interface SeasonsSelect<T extends boolean = true> {
   endDate?: T;
   archived?: T;
   relabel?: T;
+  number?: T;
+  location?: T;
+  attendees?: T;
+  tagline?: T;
+  summary?: T;
+  cover?: T;
+  albums?: T;
+  generateSlug?: T;
+  slug?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "albums_select".
+ */
+export interface AlbumsSelect<T extends boolean = true> {
+  title?: T;
+  season?: T;
+  kind?: T;
+  source?: T;
+  url?: T;
+  platform?: T;
+  itemCount?: T;
+  author?: T;
+  defaultLicense?: T;
+  description?: T;
+  cover?: T;
+  photos?: T;
+  videos?: T;
+  date?: T;
+  sortOrder?: T;
+  hidden?: T;
+  generateSlug?: T;
+  slug?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "photos_select".
+ */
+export interface PhotosSelect<T extends boolean = true> {
+  album?: T;
+  alt?: T;
+  author?: T;
+  license?: T;
+  takenAt?: T;
+  sortOrder?: T;
+  featured?: T;
+  hidden?: T;
+  lqip?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+  focalX?: T;
+  focalY?: T;
+  sizes?:
+    | T
+    | {
+        instaxSm?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+        instax?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+        thumb?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+        medium?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+        large?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+      };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "videos_select".
+ */
+export interface VideosSelect<T extends boolean = true> {
+  title?: T;
+  url?: T;
+  platform?: T;
+  season?: T;
+  album?: T;
+  author?: T;
+  license?: T;
+  poster?: T;
+  duration?: T;
+  publishedAt?: T;
+  sortOrder?: T;
+  hidden?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "contributors_select".
+ */
+export interface ContributorsSelect<T extends boolean = true> {
+  name?: T;
+  defaultLicense?: T;
+  links?:
+    | T
+    | {
+        platform?: T;
+        url?: T;
+        id?: T;
+      };
+  note?: T;
   generateSlug?: T;
   slug?: T;
   updatedAt?: T;

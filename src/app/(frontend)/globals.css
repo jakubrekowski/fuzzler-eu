@@ -6,6 +6,8 @@
 /* Site themes — each file scopes its tokens to [data-site-theme='<id>'] (see src/themes/registry.ts). */
 @import '../../themes/fuzzler/theme.css';
 @import '../../themes/water/theme.css';
+/* Edition archive: paper kit + the „archive” page skin (data-page-skin). */
+@import '../../archive/archive.css';
 
 @custom-variant dark (&:is([data-mode='dark'] *));
 @custom-variant light (&:is([data-mode='light'] *));

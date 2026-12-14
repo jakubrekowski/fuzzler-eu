@@ -1,4 +1,4 @@
-import { pluralize } from '../format'
+import { formatNumber, pluralize } from '../format'
 import { plUi } from './pl.ui'
 import type { Shape } from './shape'
 
@@ -76,6 +76,73 @@ export const pl = {
     metaDescription: (title: string) => `Wpisy z edycji ${title}.`,
     until: (date: string) => `do ${date}`,
     since: (date: string) => `od ${date}`,
+  },
+  editions: {
+    season: (n: number) => `Sezon ${n}`,
+    editionOf: (n: number, total: number) => `Edycja ${n} z ${total}`,
+    photos: (n: number) =>
+      `${formatNumber('pl', n)} ${pluralize('pl', n, { one: 'zdjęcie', few: 'zdjęcia', many: 'zdjęć', other: 'zdjęcia' })}`,
+    videos: (n: number) =>
+      `${n} ${pluralize('pl', n, { one: 'film', few: 'filmy', many: 'filmów', other: 'filmu' })}`,
+    authors: (n: number) =>
+      `${n} ${pluralize('pl', n, { one: 'autor', few: 'autorów', many: 'autorów', other: 'autora' })}`,
+    people: (n: number) => `${n} ${pluralize('pl', n, { one: 'osoba', few: 'osoby', many: 'osób', other: 'osoby' })}`,
+    attendees: 'uczestników',
+    photosLabel: 'zdjęć',
+    videosLabel: 'filmów',
+    report: 'Relacja i program',
+    official: 'Zdjęcia oficjalne',
+    community: 'Fotki uczestników',
+    video: 'Wideo',
+    communityVideos: 'Wideo uczestników',
+    archived: 'Archiwum',
+    archivedStamp: 'Zarchiwizowano',
+    pilot: 'Pilot',
+    prevEdition: 'Poprzednia edycja',
+    thatWas: (year: string) => `Tak było w ${year}`,
+    openFolder: (year: string) => `Otwórz teczkę ${year}`,
+    allEditions: 'Wszystkie edycje',
+    wholeArchive: 'Całe archiwum',
+    pastEditions: 'Poprzednie edycje',
+    inside: (photos: number, videos: number) =>
+      [photos
+          ? `${formatNumber('pl', photos)} ${pluralize('pl', photos, { one: 'fotka', few: 'fotki', many: 'fotek', other: 'fotki' })}`
+          : '',
+        videos ? `+ ${videos} ${pluralize('pl', videos, { one: 'film', few: 'filmy', many: 'filmów', other: 'filmu' })}` : '', 'w środku!']
+        .filter(Boolean)
+        .join('\n'),
+    folderLabel: (title: string, year: string) => `${title}: strona edycji ${year}`,
+    board: 'Zdjęcia i wideo',
+    filters: 'Rodzaj albumu',
+    all: 'Wszystko',
+    kindOfficial: 'Oficjalne',
+    kindCommunity: 'Uczestnicy',
+    kindVideo: 'Wideo',
+    kindExternal: 'Zewnętrzne',
+    albumOfficial: 'Oficjalne',
+    albumCommunity: 'Uczestnik',
+    emptyBoard: 'Albumy tej edycji jeszcze się nie wywołały. Zajrzyj wkrótce.',
+    page: (n: number, total: number) => `strona ${n} z ${total}`,
+    authorsLabel: 'Autorzy',
+    licenseNote: (license: string) => `licencja: ${license}, chyba że przy zdjęciu podano inaczej`,
+    prevPage: 'Poprzednie',
+    nextPage: (n: number) =>
+      n === 1
+        ? 'Następne zdjęcie'
+        : `Następne ${n} ${pluralize('pl', n, { one: 'zdjęcie', few: 'zdjęcia', many: 'zdjęć', other: 'zdjęcia' })}`,
+    newTab: '(otwiera się w nowej karcie)',
+    lbAuthor: 'Autor',
+    lbAlbum: 'Album',
+    lbDate: 'Data',
+    lbFile: 'Plik',
+    lbLicense: 'Licencja',
+    download: 'Pobierz oryginał',
+    prevPhoto: '← Poprzednie',
+    nextPhoto: 'Następne →',
+    reportPhoto: 'Jesteś na zdjęciu i chcesz je zdjąć?',
+    reportLink: 'Napisz do nas',
+    photoOf: (n: number, total: number) => `Zdjęcie ${n} z ${total}`,
+    editions: 'Edycje',
   },
   searchPage: {
     titleLead: 'Szu',

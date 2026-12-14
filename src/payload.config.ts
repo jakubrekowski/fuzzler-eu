@@ -13,6 +13,10 @@ import { Posts } from './collections/Posts'
 import { Seasons } from './collections/Seasons'
 import { Stickers } from './collections/Stickers'
 import { Users } from './collections/Users'
+import { Albums } from './collections/Archive/Albums'
+import { Contributors } from './collections/Archive/Contributors'
+import { Photos } from './collections/Archive/Photos'
+import { Videos } from './collections/Archive/Videos'
 import { Footer } from './Footer/config'
 import { Header } from './Header/config'
 import { SiteSettings } from './SiteSettings/config'
@@ -87,7 +91,19 @@ export default buildConfig({
     supportedLanguages: { pl, en },
     fallbackLanguage: 'pl',
   },
-  collections: [Pages, Posts, Seasons, Categories, Media, Stickers, Users],
+  collections: [
+    Pages,
+    Posts,
+    Seasons,
+    Albums,
+    Photos,
+    Videos,
+    Contributors,
+    Categories,
+    Media,
+    Stickers,
+    Users,
+  ],
   cors: [getServerSideURL()].filter(Boolean),
   globals: [Header, Footer, SiteSettings],
   plugins,

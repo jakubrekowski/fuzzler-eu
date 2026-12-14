@@ -4,7 +4,7 @@ import { unstable_cache } from 'next/cache'
 import { locales } from '@/i18n/config'
 import { routes } from '@/i18n/paths'
 import { getSiteLocales } from '@/i18n/site'
-import { getCollectionSitemap, localizedEntries } from '@/utilities/sitemap'
+import { getAlbumSitemap, getCollectionSitemap, localizedEntries } from '@/utilities/sitemap'
 
 const getPagesSitemap = unstable_cache(
   async () => {
@@ -13,7 +13,11 @@ const getPagesSitemap = unstable_cache(
     const staticRoutes = [routes.posts].map((route) =>
       localizedEntries(Object.fromEntries(locales.map((l) => [l, route(l)])), dateFallback, siteLocales),
     )
-    return [...staticRoutes.flat(), ...(await getCollectionSitemap('pages'))]
+    return [
+      ...staticRoutes.flat(),
+      ...(await getCollectionSitemap('pages')),
+      ...(await getAlbumSitemap()),
+    ]
   },
   ['pages-sitemap'],
   {

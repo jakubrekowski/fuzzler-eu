@@ -8,7 +8,7 @@ import path from 'path'
  */
 export const storageDir = process.env.STORAGE_DIR || path.resolve(process.cwd(), '.data')
 
-export const uploadDir = (collection: 'media' | 'stickers') => path.join(storageDir, collection)
+export const uploadDir = (collection: 'media' | 'stickers' | 'photos') => path.join(storageDir, collection)
 
 /**
  * Cache headers for files served by `/api/<collection>/file/<filename>`. Pages link uploads with

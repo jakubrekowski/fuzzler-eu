@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 
 import { cn } from '@/utilities/ui'
-import { Rajdhani, JetBrains_Mono } from 'next/font/google'
+import { Caveat, Rajdhani, JetBrains_Mono } from 'next/font/google'
 import React from 'react'
 
 // Two families only: Rajdhani (UI + headings) and JetBrains Mono (labels, code).
@@ -18,6 +18,16 @@ const jetbrainsMono = JetBrains_Mono({
   variable: '--font-jetbrains-mono',
   display: 'swap',
   // Mono is only used for small labels — don't compete with Rajdhani for early bandwidth.
+  preload: false,
+})
+
+// Handwriting on post-its and instax captions (edition archive). Not preloaded: only archive
+// blocks use it, and the browser fetches it when they render.
+const caveat = Caveat({
+  subsets: ['latin', 'latin-ext'],
+  weight: ['600', '700'],
+  variable: '--font-caveat',
+  display: 'swap',
   preload: false,
 })
 
@@ -75,7 +85,7 @@ export default async function RootLayout({ children, params }: LayoutProps) {
 
   return (
     <html
-      className={cn(rajdhani.variable, jetbrainsMono.variable)}
+      className={cn(rajdhani.variable, jetbrainsMono.variable, caveat.variable)}
       // Theme comes from Payload (Ustawienia witryny → Wygląd) and is rendered on the server.
       // Single-mode themes get their mode here; two-mode themes get it from the head script
       // below before first paint (stored choice, else the OS preference).

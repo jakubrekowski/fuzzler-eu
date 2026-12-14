@@ -5,6 +5,7 @@ import type { Page, Post } from '@/payload-types'
 
 import { defaultLocale, locales, type Locale } from './config'
 import { docPath } from './paths'
+import { getPageTree, pagePathsOf } from '@/archive/pageTree'
 
 /**
  * Localized slug lookups. Slugs are localized, but documents that haven't been translated yet
@@ -142,6 +143,15 @@ export const getDocAlternates = async (
   id: number | string,
   draft = false,
 ): Promise<Record<Locale, string>> => {
+  if (collection === 'pages') {
+    // Nested pages: the URL is the slug chain of their parents (archive/pageTree).
+    const tree = await getPageTree(draft)
+    const node = tree.get(Number(id))
+    if (node?.parent != null) {
+      const paths = pagePathsOf(tree, node.id)
+      return Object.fromEntries(locales.map((l) => [l, paths[l] ?? `/${l}`])) as Record<Locale, string>
+    }
+  }
   const slugs = await getLocalizedSlugs(collection, id, draft)
   // The home page keeps `/<locale>` whatever its translated slug is.
   const isHome = collection === 'pages' && slugs[defaultLocale] === HOME_SLUG
