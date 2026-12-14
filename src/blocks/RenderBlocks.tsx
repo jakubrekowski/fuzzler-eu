@@ -17,6 +17,12 @@ import { PostsArchiveBlockComponent } from '@/blocks/PostsArchive/Component'
 import { CrewListBlockComponent } from '@/blocks/CrewList/Component'
 import { GalleryBlock } from '@/blocks/Gallery/Component'
 import { RecommendedOrganizationsBlockComponent } from '@/blocks/RecommendedOrganizations/Component'
+import {
+  AlbumBoardBlock,
+  ArchiveHeaderBlock,
+  EditionOutlineBlock,
+  EditionTeaserBlock,
+} from '@/blocks/Archive/Components'
 // Interactive blocks are code-split (see lazyClientBlocks): a page only downloads
 // the client JS of the blocks it renders.
 import {
@@ -45,12 +51,24 @@ const blockComponents = {
   faq: FAQBlockComponent,
   social: SocialBlockComponent,
   postsArchive: PostsArchiveBlockComponent,
+  editionTeaser: EditionTeaserBlock,
+  archiveHeader: ArchiveHeaderBlock,
+  editionOutline: EditionOutlineBlock,
+  albumBoard: AlbumBoardBlock,
 }
 
 /** Block types that should render full-bleed (no vertical margin wrapper). */
 // The scrolling marquee block is intentionally not rendered (still in the CMS schema so
 // existing pages keep validating; remove it from page layouts in the admin).
-const FULL_BLEED_BLOCKS = new Set(['pricing', 'eventBanner', 'cta'])
+const FULL_BLEED_BLOCKS = new Set([
+  'pricing',
+  'eventBanner',
+  'cta',
+  'editionTeaser',
+  'archiveHeader',
+  'editionOutline',
+  'albumBoard',
+])
 
 export const RenderBlocks: React.FC<{
   blocks: Page['layout'][0][]
@@ -74,6 +92,7 @@ export const RenderBlocks: React.FC<{
               return (
                 <div
                   className={cn('fz-block', !fullBleed && 'py-4', stickers?.length && 'relative')}
+                  data-block={blockType}
                   data-full-bleed={fullBleed || undefined}
                   key={index}
                 >

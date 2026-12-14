@@ -285,7 +285,18 @@ const siteEventApplies = (settings: SiteJsonLd | null | undefined, page: Partial
 export const pageGraph = (
   ctx: JsonLdContext,
   page: Partial<Page>,
-  { path, isHome, labels }: { path: string; isHome: boolean; labels: { home: string } },
+  {
+    path,
+    isHome,
+    labels,
+    crumbs,
+  }: {
+    path: string
+    isHome: boolean
+    labels: { home: string }
+    /** Parent pages and the page itself (nested pages); defaults to just the page. */
+    crumbs?: Crumb[]
+  },
 ): JsonLdNode[] => {
   const config = page.jsonLd
   if (config?.disabled) return []
@@ -331,7 +342,7 @@ export const pageGraph = (
     nodes.push(
       breadcrumbNode(ctx, url, [
         { name: labels.home, path: routes.home(ctx.locale) },
-        { name: page.title || name, path },
+        ...(crumbs?.length ? crumbs : [{ name: page.title || name, path }]),
       ]),
     )
   }

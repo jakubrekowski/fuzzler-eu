@@ -85,6 +85,7 @@ export const CrewList: Block = {
             { label: 'Orange', value: 'orange' },
             { label: 'Green', value: 'green' },
             { label: 'White', value: 'white' },
+            { label: 'Purple', value: 'purple' },
           ],
         },
         {

@@ -5,6 +5,7 @@ import { getPayload } from 'payload'
 import { defaultLocale, locales, type Locale } from '@/i18n/config'
 import { docPath } from '@/i18n/paths'
 import { getSiteLocales, primarySiteLocale } from '@/i18n/site'
+import { editionPageOf, loadPageTree, pagePathOf, pagePathsOf } from '@/archive/pageTree'
 
 export const getSiteURL = () =>
   (
@@ -64,7 +65,15 @@ export const getCollectionSitemap = async (collection: 'pages' | 'posts'): Promi
     console.error(`Error fetching ${collection} for sitemap:`, error)
   }
 
+  // Pages under a parent page are served at their nested URL.
+  const tree = collection === 'pages' ? await loadPageTree() : null
+
   return docs.flatMap((doc) => {
+    const node = tree?.get((doc as { id: number }).id)
+    if (tree && node?.parent != null) {
+      const nested = pagePathsOf(tree, node.id)
+      return Object.keys(nested).length ? localizedEntries(nested, doc.updatedAt || dateFallback, siteLocales) : []
+    }
     const slugs = (typeof doc.slug === 'object' && doc.slug ? doc.slug : { [defaultLocale]: doc.slug }) as Partial<
       Record<Locale, string | null>
     >
@@ -76,4 +85,39 @@ export const getCollectionSitemap = async (collection: 'pages' | 'posts'): Promi
     ) as Record<Locale, string>
     return localizedEntries(paths, doc.updatedAt || dateFallback, siteLocales)
   })
+}
+
+/** Album pages of the edition archive (albums with uploaded photos, under their edition page). */
+export const getAlbumSitemap = async (): Promise<ISitemapField[]> => {
+  const payload = await getPayload({ config })
+  const siteLocales = await getSiteLocales()
+  try {
+    const [tree, { docs }] = await Promise.all([
+      loadPageTree(),
+      payload.find({
+        collection: 'albums',
+        overrideAccess: false,
+        depth: 0,
+        limit: 0,
+        pagination: false,
+        where: { and: [{ source: { equals: 'upload' } }, { hidden: { not_equals: true } }] },
+        select: { slug: true, season: true, updatedAt: true },
+      }),
+    ])
+    return docs.flatMap((album) => {
+      const seasonId = typeof album.season === 'object' ? album.season?.id : album.season
+      const page = seasonId ? editionPageOf(tree, seasonId) : null
+      if (!page || !album.slug) return []
+      const paths = Object.fromEntries(
+        locales.flatMap((l) => {
+          const base = pagePathOf(tree, page.id, l)
+          return base ? [[l, `${base}/${encodeURIComponent(album.slug!)}`]] : []
+        }),
+      ) as Partial<Record<Locale, string>>
+      return localizedEntries(paths, album.updatedAt, siteLocales)
+    })
+  } catch (error) {
+    console.error('Error building the album sitemap:', error)
+    return []
+  }
 }

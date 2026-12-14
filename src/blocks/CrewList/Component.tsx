@@ -15,6 +15,7 @@ const roleColor: Record<string, string> = {
   orange: 'text-orange',
   green: 'text-green',
   white: 'text-cream',
+  purple: 'text-purple-400 light:text-purple-700',
 }
 
 const CrewMemberCard: React.FC<{ member: CrewMember }> = ({ member }) => {

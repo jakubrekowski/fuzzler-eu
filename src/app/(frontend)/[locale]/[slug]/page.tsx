@@ -8,20 +8,13 @@ import { redirect } from 'next/navigation'
 import React, { cache } from 'react'
 import { homeStatic } from '@/endpoints/seed/home-static'
 
-import { RenderBlocks } from '@/blocks/RenderBlocks'
-import { RenderHero } from '@/heros/RenderHero'
 import { generateMeta } from '@/utilities/generateMeta'
-import PageClient from './page.client'
-import { LivePreviewListener } from '@/components/LivePreviewListener'
 import { isLocale, type Locale } from '@/i18n/config'
 import { findBySlug, getDocAlternates, HOME_SLUG } from '@/i18n/cms'
-import { SetLocaleAlternates } from '@/i18n/client'
 import { routes } from '@/i18n/paths'
 import { setRequestLocale } from '@/i18n/server'
-import { getDictionary } from '@/i18n/dictionaries'
-import { JsonLd } from '@/components/JsonLd'
-import { getJsonLdContext } from '@/utilities/jsonLd/context'
-import { pageGraph } from '@/utilities/jsonLd/graph'
+import { getPageTree, pagePathOf } from '@/archive/pageTree'
+import { PageView } from '../PageView'
 
 // The production image is built without database access, so pages prerendered at build time
 // (e.g. the home page with its placeholder content) must not stay cached forever. On-demand
@@ -41,12 +34,13 @@ export async function generateStaticParams({ params }: { params: { locale: strin
       pagination: false,
       select: {
         slug: true,
+        parent: true,
       },
     })
 
     // Untranslated pages fall back to their Polish slug, which is also the URL they're served at.
     return pages.docs
-      .filter((doc) => doc.slug && doc.slug !== HOME_SLUG)
+      .filter((doc) => doc.slug && doc.slug !== HOME_SLUG && !doc.parent)
       .map(({ slug }) => ({ slug }))
   } catch (error) {
     return []
@@ -82,31 +76,25 @@ export default async function Page({ params: paramsPromise }: Args) {
     return <PayloadRedirects url={url} legacyUrl={`/${decodedSlug}`} />
   }
 
-  const { hero, layout } = page
-  const hasHero = Boolean(hero?.type && hero.type !== 'none')
+  // A page under a parent page lives at its nested URL (see archive/pageTree).
+  if (result.doc?.parent) {
+    const tree = await getPageTree(draft)
+    const nested = pagePathOf(tree, result.doc.id, locale)
+    if (nested && nested !== url) redirect(nested)
+  }
+
   const alternates = result.doc ? await getDocAlternates('pages', result.doc.id, draft) : null
   const isHome = decodedSlug === HOME_SLUG
-  const jsonLd = pageGraph(await getJsonLdContext(locale), page, {
-    path: alternates?.[locale] ?? (isHome ? routes.home(locale) : url),
-    isHome,
-    labels: { home: getDictionary(locale).common.home },
-  })
 
   return (
-    <article>
-      <PageClient />
-      <JsonLd graph={jsonLd} />
-      {alternates && <SetLocaleAlternates alternates={alternates} />}
-      {/* Allows redirects for valid pages too */}
-      <PayloadRedirects disableNotFound url={url} />
-
-      {draft && <LivePreviewListener />}
-
-      <RenderHero {...hero} />
-      <div className={hasHero ? undefined : 'pt-below-header'}>
-        <RenderBlocks blocks={layout} />
-      </div>
-    </article>
+    <PageView
+      alternates={alternates}
+      draft={draft}
+      isHome={isHome}
+      locale={locale}
+      page={page}
+      url={url}
+    />
   )
 }
 

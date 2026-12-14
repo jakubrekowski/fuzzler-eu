@@ -1,0 +1,238 @@
+import configPromise from '@payload-config'
+import { getPayload, type Where } from 'payload'
+import { cache } from 'react'
+
+import type { Album, Contributor, Photo, Season, Video } from '@/payload-types'
+import type { Locale } from '@/i18n/config'
+import { editionPageOf, getPageTree, pagePathOf } from './pageTree'
+
+/** Photos on one album page. */
+export const ALBUM_PAGE_SIZE = 60
+/** URL segment of album pages 2+: `/<album>/strona/2`. */
+export const PAGE_SEGMENT = 'strona'
+
+const payloadP = () => getPayload({ config: configPromise })
+
+const idOf = (v: number | { id: number } | null | undefined) =>
+  v == null ? null : typeof v === 'object' ? v.id : v
+
+export type PileAlbum = {
+  album: Album
+  /** Top print first. Up to 3. */
+  prints: Photo[]
+  photoCount: number
+  videoCount: number
+  /** Album page (uploads) or the external link. */
+  href: string | null
+  external: boolean
+}
+
+export type EditionData = {
+  season: Season
+  /** Edition page URL in this language, if the edition has a page. */
+  path: string | null
+  albums: PileAlbum[]
+  videos: Video[]
+  counts: { photos: number; videos: number; authors: number }
+}
+
+const visible: Where = { hidden: { not_equals: true } }
+
+export const albumPath = (editionPath: string, albumSlug: string, page = 1) =>
+  `${editionPath}/${encodeURIComponent(albumSlug)}${page > 1 ? `/${PAGE_SEGMENT}/${page}` : ''}`
+
+export const editionPathFor = async (seasonId: number, locale: Locale, draft = false) => {
+  const tree = await getPageTree(draft)
+  const page = editionPageOf(tree, seasonId)
+  return page ? pagePathOf(tree, page.id, locale) : null
+}
+
+const topPrints = async (album: Album, locale: Locale, limit = 3): Promise<Photo[]> => {
+  const payload = await payloadP()
+  const { docs } = await payload.find({
+    collection: 'photos',
+    where: { and: [{ album: { equals: album.id } }, visible] },
+    sort: ['-featured', 'sortOrder', 'createdAt'],
+    limit: limit + 1,
+    depth: 1,
+    locale,
+    overrideAccess: false,
+  })
+  const coverId = idOf(album.cover as Photo | number | null)
+  // Re-read the cover at depth 1 so its author is populated (the album only had it at depth 0).
+  const cover = coverId
+    ? (docs.find((d) => d.id === coverId) ??
+      (await payload.findByID({
+        collection: 'photos',
+        id: coverId,
+        depth: 1,
+        locale,
+        overrideAccess: false,
+        disableErrors: true,
+      })))
+    : null
+  const list = cover ? [cover, ...docs.filter((d) => d.id !== cover.id)] : docs
+  return list.slice(0, limit)
+}
+
+export const getEdition = cache(
+  async (seasonId: number, locale: Locale, draft = false): Promise<EditionData | null> => {
+    const payload = await payloadP()
+    const season = await payload.findByID({
+      collection: 'seasons',
+      id: seasonId,
+      depth: 1,
+      locale,
+      disableErrors: true,
+      // Joins are fetched separately (hidden albums filtered).
+      joins: false,
+    })
+    if (!season) return null
+
+    const path = await editionPathFor(seasonId, locale, draft)
+
+    const [{ docs: albums }, { docs: videos }] = await Promise.all([
+      payload.find({
+        collection: 'albums',
+        where: { and: [{ season: { equals: seasonId } }, visible] },
+        sort: ['sortOrder', 'date', 'createdAt'],
+        limit: 200,
+        depth: 1,
+        locale,
+        overrideAccess: false,
+        joins: false,
+      }),
+      payload.find({
+        collection: 'videos',
+        where: { and: [{ season: { equals: seasonId } }, visible] },
+        sort: ['sortOrder', '-publishedAt'],
+        limit: 100,
+        depth: 1,
+        locale,
+        overrideAccess: false,
+      }),
+    ])
+
+    const piles = await Promise.all(
+      albums.map(async (album): Promise<PileAlbum> => {
+        const external = album.source === 'external'
+        const [prints, photoCount] = await Promise.all([
+          topPrints(album, locale),
+          external
+            ? Promise.resolve(album.itemCount ?? 0)
+            : payload
+                .count({ collection: 'photos', where: { and: [{ album: { equals: album.id } }, visible] }, overrideAccess: false })
+                .then((r) => r.totalDocs),
+        ])
+        const videoCount = videos.filter((v) => idOf(v.album) === album.id).length
+        return {
+          album,
+          prints,
+          photoCount,
+          videoCount,
+          external,
+          href: external ? (album.url ?? null) : path ? albumPath(path, album.slug) : null,
+        }
+      }),
+    )
+
+    const authors = new Set<number>()
+    for (const p of piles) {
+      const a = idOf(p.album.author as Contributor | number | null)
+      if (a) authors.add(a)
+      for (const print of p.prints) {
+        const pa = idOf(print.author as Contributor | number | null)
+        if (pa) authors.add(pa)
+      }
+    }
+    for (const v of videos) {
+      const va = idOf(v.author as Contributor | number | null)
+      if (va) authors.add(va)
+    }
+
+    return {
+      season,
+      path,
+      albums: piles,
+      videos,
+      counts: {
+        photos: piles.reduce((n, p) => n + (p.external ? 0 : p.photoCount), 0),
+        videos: videos.length,
+        authors: authors.size,
+      },
+    }
+  },
+)
+
+/** Archived seasons, newest first (or the ones picked, in that order). */
+export const getSeasons = async (locale: Locale, picked?: (number | Season)[] | null): Promise<Season[]> => {
+  const payload = await payloadP()
+  const ids = (picked ?? []).map((s) => (typeof s === 'object' ? s.id : s))
+  const { docs } = await payload.find({
+    collection: 'seasons',
+    where: ids.length ? { id: { in: ids } } : { archived: { equals: true } },
+    sort: '-startDate',
+    limit: 24,
+    depth: 1,
+    locale,
+    joins: false,
+  })
+  return ids.length ? ids.map((id) => docs.find((d) => d.id === id)).filter((d): d is Season => Boolean(d)) : docs
+}
+
+export type AlbumPageData = {
+  album: Album
+  photos: Photo[]
+  videos: Video[]
+  page: number
+  totalPages: number
+  totalPhotos: number
+}
+
+export const getAlbumPage = cache(
+  async (seasonId: number, slug: string, page: number, locale: Locale): Promise<AlbumPageData | null> => {
+    const payload = await payloadP()
+    const { docs } = await payload.find({
+      collection: 'albums',
+      where: { and: [{ slug: { equals: slug } }, { season: { equals: seasonId } }, { source: { equals: 'upload' } }, visible] },
+      limit: 1,
+      depth: 1,
+      locale,
+      overrideAccess: false,
+      joins: false,
+    })
+    const album = docs[0]
+    if (!album) return null
+
+    const [photos, videos] = await Promise.all([
+      payload.find({
+        collection: 'photos',
+        where: { and: [{ album: { equals: album.id } }, visible] },
+        sort: ['sortOrder', 'takenAt', 'createdAt'],
+        limit: ALBUM_PAGE_SIZE,
+        page,
+        depth: 1,
+        locale,
+        overrideAccess: false,
+      }),
+      payload.find({
+        collection: 'videos',
+        where: { and: [{ album: { equals: album.id } }, visible] },
+        sort: ['sortOrder', '-publishedAt'],
+        limit: 50,
+        depth: 1,
+        locale,
+        overrideAccess: false,
+      }),
+    ])
+
+    return {
+      album,
+      photos: photos.docs,
+      videos: videos.docs,
+      page: photos.page ?? page,
+      totalPages: Math.max(1, photos.totalPages),
+      totalPhotos: photos.totalDocs,
+    }
+  },
+)

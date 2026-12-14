@@ -21,6 +21,7 @@ import { EventBanner } from '../../blocks/EventBanner/config'
 import { CrewList } from '../../blocks/CrewList/config'
 import { RecommendedOrganizations } from '../../blocks/RecommendedOrganizations/config'
 import { Gallery } from '../../blocks/Gallery/config'
+import { archiveBlocks } from '../../blocks/Archive/configs'
 import { withStickers } from '@/fields/stickers'
 import { pageJsonLdTab } from '@/fields/jsonLd'
 import { withAdminPreview } from '../../blocks/adminPreview'
@@ -115,6 +116,7 @@ export const Pages: CollectionConfig<'pages'> = {
                 FAQ,
                 SocialBlock,
                 PostsArchiveBlock,
+                ...archiveBlocks,
               ].map((block) => withStickers(withAdminPreview(block))),
               required: true,
               admin: {
@@ -163,6 +165,53 @@ export const Pages: CollectionConfig<'pages'> = {
       },
     },
     slugField({ localized: true }),
+    {
+      name: 'parent',
+      type: 'relationship',
+      relationTo: 'pages',
+      label: 'Strona nadrzędna',
+      index: true,
+      filterOptions: ({ id }) => (id ? { id: { not_equals: id } } : true),
+      admin: {
+        position: 'sidebar',
+        description: 'Adres strony zaczyna się od adresu rodzica, np. /poprzednie-edycje/sezon-2.',
+      },
+    },
+    {
+      name: 'appearance',
+      type: 'group',
+      label: 'Wygląd strony',
+      admin: { position: 'sidebar' },
+      fields: [
+        {
+          name: 'skin',
+          type: 'select',
+          label: 'Skórka',
+          defaultValue: 'inherit',
+          options: [
+            { label: 'Jak strona nadrzędna', value: 'inherit' },
+            { label: 'Zwykła (motyw witryny)', value: 'default' },
+            { label: 'Archiwum (papier, teczki, pieczątki)', value: 'archive' },
+          ],
+          admin: {
+            description:
+              'Zmienia wygląd treści strony i jej podstron. Nagłówek i stopka zostają w motywie witryny.',
+          },
+        },
+      ],
+    },
+    {
+      name: 'edition',
+      type: 'relationship',
+      relationTo: 'seasons',
+      label: 'Edycja',
+      index: true,
+      admin: {
+        position: 'sidebar',
+        description:
+          'Strona tej edycji: bloki archiwum biorą z niej sezon, a albumy dostają adresy pod tą stroną.',
+      },
+    },
   ],
   hooks: {
     afterChange: [revalidatePage],

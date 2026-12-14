@@ -28,6 +28,15 @@ export const Seasons: CollectionConfig<'seasons'> = {
       'Po zapisaniu sezonu wszystkie wpisy bez sezonu, opublikowane w jego zakresie dat, dostają tę etykietę.',
   },
   defaultSort: '-startDate',
+  defaultPopulate: {
+    title: true,
+    slug: true,
+    number: true,
+    startDate: true,
+    endDate: true,
+    location: true,
+    archived: true,
+  },
   fields: [
     {
       name: 'title',
@@ -86,6 +95,75 @@ export const Seasons: CollectionConfig<'seasons'> = {
         description:
           'Jednorazowo: przy zapisie przypisz ten sezon także wpisom z zakresu, które mają już inny sezon.',
       },
+    },
+    {
+      type: 'collapsible',
+      label: 'Archiwum edycji',
+      admin: {
+        initCollapsed: false,
+        description:
+          'Dane do teczki edycji (strona główna, strona „Poprzednie edycje”, strona edycji). Stronę edycji łączysz z sezonem w polu „Edycja” na stronie.',
+      },
+      fields: [
+        {
+          type: 'row',
+          fields: [
+            {
+              name: 'number',
+              type: 'number',
+              label: 'Numer edycji',
+              min: 0,
+              admin: { width: '25%', description: '0 = pilot.' },
+            },
+            {
+              name: 'location',
+              type: 'text',
+              label: 'Miejsce',
+              admin: { width: '45%', placeholder: 'Ameliówka', description: 'Bez adresu.' },
+            },
+            {
+              name: 'attendees',
+              type: 'number',
+              label: 'Uczestników',
+              min: 0,
+              admin: { width: '30%' },
+            },
+          ],
+        },
+        {
+          name: 'tagline',
+          type: 'text',
+          label: 'Hasło',
+          localized: true,
+          admin: { placeholder: '180 futer, nowa sala MeetUp Zone i noc, której nikt nie przespał.' },
+        },
+        {
+          name: 'summary',
+          type: 'textarea',
+          label: 'Opis edycji',
+          localized: true,
+          maxLength: 400,
+          admin: {
+            description: 'Kilka zdań na kartce w teczce. Trafia też do opisu dla wyszukiwarek i llms.txt.',
+          },
+        },
+        {
+          name: 'cover',
+          type: 'upload',
+          relationTo: 'photos',
+          label: 'Zdjęcie edycji',
+          admin: { description: 'Duża odbitka w teczce i w zarysie edycji.' },
+        },
+        {
+          name: 'albums',
+          type: 'join',
+          collection: 'albums',
+          on: 'season',
+          label: 'Albumy',
+          defaultSort: 'sortOrder',
+          admin: { defaultColumns: ['title', 'kind', 'source'] },
+        },
+      ],
     },
     slugField({ position: undefined }),
   ],
