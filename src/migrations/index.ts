@@ -25,6 +25,7 @@ import * as migration_20261212_json_ld from './20261212_json_ld'
 import * as migration_20261213_payload_3_94 from './20261213_payload_3_94'
 import * as migration_20261214_storage_object_key from './20261214_storage_object_key'
 import * as migration_20261215_listing_meta from './20261215_listing_meta'
+import * as migration_20261216_crew_purple from './20261216_crew_purple'
 
 export const migrations = [
   {
@@ -161,5 +162,10 @@ export const migrations = [
     up: migration_20261215_listing_meta.up,
     down: migration_20261215_listing_meta.down,
     name: '20261215_listing_meta',
+  },
+  {
+    up: migration_20261216_crew_purple.up,
+    down: migration_20261216_crew_purple.down,
+    name: '20261216_crew_purple',
   },
 ]

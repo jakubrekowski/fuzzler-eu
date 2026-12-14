@@ -827,7 +827,7 @@ export interface CrewListBlock {
         photo?: (number | null) | Media;
         name: string;
         role: string;
-        accentColor: 'orange' | 'green' | 'white';
+        accentColor: 'orange' | 'green' | 'white' | 'purple';
         description: string;
         note?: string | null;
         button: {
