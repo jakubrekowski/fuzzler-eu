@@ -27,6 +27,9 @@ import * as migration_20261214_storage_object_key from './20261214_storage_objec
 import * as migration_20261215_listing_meta from './20261215_listing_meta'
 import * as migration_20261216_crew_purple from './20261216_crew_purple'
 import * as migration_20261217_edition_archive from './20261217_edition_archive'
+import * as migration_20261218_archive_hero from './20261218_archive_hero'
+import * as migration_20261219_album_previews from './20261219_album_previews'
+import * as migration_20261220_season_cover from './20261220_season_cover'
 
 export const migrations = [
   {
@@ -173,5 +176,20 @@ export const migrations = [
     up: migration_20261217_edition_archive.up,
     down: migration_20261217_edition_archive.down,
     name: '20261217_edition_archive',
+  },
+  {
+    up: migration_20261218_archive_hero.up,
+    down: migration_20261218_archive_hero.down,
+    name: '20261218_archive_hero',
+  },
+  {
+    up: migration_20261219_album_previews.up,
+    down: migration_20261219_album_previews.down,
+    name: '20261219_album_previews',
+  },
+  {
+    up: migration_20261220_season_cover.up,
+    down: migration_20261220_season_cover.down,
+    name: '20261220_season_cover',
   },
 ]

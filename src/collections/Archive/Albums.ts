@@ -4,6 +4,7 @@ import { slugField } from 'payload'
 import { adminGroups } from '@/admin/groups'
 import { authenticated } from '@/access/authenticated'
 import { licenseOptions } from '@/archive/licenses'
+import { PILE_PRINTS } from '@/archive/pile'
 import { detectPlatform, platformOptions } from '@/archive/platforms'
 import { visibleToPublic } from './Photos'
 import { revalidateArchive, revalidateArchiveDelete } from './hooks'
@@ -43,7 +44,7 @@ export const Albums: CollectionConfig<'albums'> = {
     itemCount: true,
     author: true,
     defaultLicense: true,
-    cover: true,
+    previews: true,
   },
   fields: [
     {
@@ -147,7 +148,7 @@ export const Albums: CollectionConfig<'albums'> = {
                   label: 'Autor',
                   admin: {
                     width: '50%',
-                    description: 'Domyślny autor wgrywanych zdjęć (można zmienić przy zdjęciu).',
+                    description: 'Trafia do każdego wgrywanego zdjęcia (można zmienić przy zdjęciu).',
                   },
                 },
                 {
@@ -157,7 +158,8 @@ export const Albums: CollectionConfig<'albums'> = {
                   options: licenseOptions,
                   admin: {
                     width: '50%',
-                    description: 'Puste = licencja domyślna autora, a bez niej „wszystkie prawa zastrzeżone”.',
+                    description:
+                      'Dotyczy wszystkich zdjęć albumu. Puste = licencja domyślna autora, a bez niej „wszystkie prawa zastrzeżone”.',
                   },
                 },
               ],
@@ -170,12 +172,19 @@ export const Albums: CollectionConfig<'albums'> = {
               maxLength: 400,
             },
             {
-              name: 'cover',
+              name: 'previews',
               type: 'upload',
               relationTo: 'photos',
-              label: 'Zdjęcie na wierzch kupki',
+              hasMany: true,
+              maxRows: PILE_PRINTS,
+              label: 'Zdjęcia na kupce (do 3)',
               filterOptions: ({ id }) => (id ? { album: { equals: id } } : false),
-              admin: { description: 'Puste = pierwsze wyróżnione albo pierwsze zdjęcie albumu.' },
+              admin: {
+                // A photo made here would have no album yet: uploads go through the „Zdjęcia” tab.
+                allowCreate: false,
+                description:
+                  'Wybierz do 3 zdjęć z tego albumu, pierwsze leży na wierzchu. Wolne miejsca zajmą wyróżnione, a potem kolejne zdjęcia albumu.',
+              },
             },
           ],
         },
@@ -190,7 +199,10 @@ export const Albums: CollectionConfig<'albums'> = {
               label: 'Zdjęcia',
               defaultLimit: 60,
               defaultSort: 'sortOrder',
-              admin: { defaultColumns: ['filename', 'author', 'license', 'hidden'] },
+              admin: {
+                defaultColumns: ['filename', 'author', 'hidden'],
+                components: { Field: '@/collections/Archive/components/AlbumPhotos#AlbumPhotos' },
+              },
             },
             {
               name: 'videos',

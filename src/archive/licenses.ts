@@ -69,5 +69,16 @@ export const licenseOptions = Object.entries(licenses).map(([value, { label }]) 
   value,
 }))
 
-export const getLicense = (id?: string | null) =>
+const getLicense = (id?: string | null) =>
   id && id in licenses ? licenses[id as LicenseId] : licenses[DEFAULT_LICENSE]
+
+type LicensedAlbum = {
+  defaultLicense?: string | null
+  author?: number | { defaultLicense?: string | null } | null
+}
+
+/** Licence of every photo in an album: the album's own, else its author's default. */
+export const albumLicense = (album: LicensedAlbum) =>
+  getLicense(
+    album.defaultLicense || (album.author && typeof album.author === 'object' ? album.author.defaultLicense : null),
+  )

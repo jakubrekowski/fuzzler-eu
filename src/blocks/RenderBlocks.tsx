@@ -19,7 +19,6 @@ import { GalleryBlock } from '@/blocks/Gallery/Component'
 import { RecommendedOrganizationsBlockComponent } from '@/blocks/RecommendedOrganizations/Component'
 import {
   AlbumBoardBlock,
-  ArchiveHeaderBlock,
   EditionOutlineBlock,
   EditionTeaserBlock,
 } from '@/blocks/Archive/Components'
@@ -52,7 +51,6 @@ const blockComponents = {
   social: SocialBlockComponent,
   postsArchive: PostsArchiveBlockComponent,
   editionTeaser: EditionTeaserBlock,
-  archiveHeader: ArchiveHeaderBlock,
   editionOutline: EditionOutlineBlock,
   albumBoard: AlbumBoardBlock,
 }
@@ -65,7 +63,6 @@ const FULL_BLEED_BLOCKS = new Set([
   'eventBanner',
   'cta',
   'editionTeaser',
-  'archiveHeader',
   'editionOutline',
   'albumBoard',
 ])

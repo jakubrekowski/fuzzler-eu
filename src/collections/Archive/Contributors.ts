@@ -27,7 +27,7 @@ export const Contributors: CollectionConfig<'contributors'> = {
     defaultColumns: ['name', 'defaultLicense', 'updatedAt'],
     description: 'Autorzy zdjęć i filmów w archiwum edycji.',
   },
-  defaultPopulate: { name: true, slug: true, links: true },
+  defaultPopulate: { name: true, slug: true, links: true, defaultLicense: true },
   fields: [
     {
       name: 'name',
@@ -42,7 +42,7 @@ export const Contributors: CollectionConfig<'contributors'> = {
       label: 'Domyślna licencja',
       options: licenseOptions,
       admin: {
-        description: 'Dla nowych zdjęć tego autora, jeśli album nie ustala innej.',
+        description: 'Dla albumów tego autora, w których nie wybrano licencji.',
       },
     },
     {

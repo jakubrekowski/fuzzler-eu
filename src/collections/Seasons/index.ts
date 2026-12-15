@@ -162,9 +162,12 @@ export const Seasons: CollectionConfig<'seasons'> = {
         {
           name: 'cover',
           type: 'upload',
-          relationTo: 'photos',
+          relationTo: ['media', 'photos'],
           label: 'Zdjęcie edycji',
-          admin: { description: 'Duża odbitka w teczce i w zarysie edycji.' },
+          admin: {
+            description:
+              'Duża odbitka w teczce i w zarysie edycji. Może być z mediów (także wgrane tutaj, bez albumu) albo z albumów (Zdjęcia z archiwum). Puste = zdjęcie z albumu oficjalnego.',
+          },
         },
         {
           name: 'albums',
