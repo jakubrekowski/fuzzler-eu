@@ -87,7 +87,7 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({ data }) => {
                   size="160px"
                   htmlElement={null}
                   pictureClassName="block max-w-full"
-                  imgClassName="h-7 max-h-8 w-auto max-w-full object-contain object-left sm:h-8 sm:max-h-9 md:h-9 md:max-h-10"
+                  imgClassName="fz-logo-ink h-7 max-h-8 w-auto max-w-full object-contain object-left sm:h-8 sm:max-h-9 md:h-9 md:max-h-10"
                 />
               </span>
             ) : useWideLogo ? (

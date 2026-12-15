@@ -55,7 +55,7 @@ export const HomeHero: React.FC<Page['hero']> = (props) => {
                   size="(max-width: 1023px) 80vw, 400px"
                   htmlElement={null}
                   pictureClassName="block w-full max-w-full"
-                  imgClassName="h-auto w-full max-w-full object-contain object-left"
+                  imgClassName="fz-logo-ink h-auto w-full max-w-full object-contain object-left"
                 />
               </h1>
             ) : (

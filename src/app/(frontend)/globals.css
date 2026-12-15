@@ -871,6 +871,12 @@ html[data-mode-pref='dark'] .color-mode-toggle [data-pref='dark'] {
   }
 }
 
+/* Uploaded logos and resting brand icons are made for dark grounds (white): print them in ink
+   in light mode. */
+[data-mode='light'] .fz-logo-ink {
+  filter: brightness(0) opacity(0.9);
+}
+
 .fz-art-halo {
   background: radial-gradient(closest-side, var(--accent-glow), transparent);
   filter: blur(24px);

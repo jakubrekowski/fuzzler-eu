@@ -37,7 +37,7 @@ export const SocialBlockComponent: React.FC<SocialBlockProps> = (props) => {
                   height={28}
                   loading="lazy"
                   decoding="async"
-                  className="absolute inset-0 size-7 object-contain transition-opacity duration-200 group-hover:opacity-0"
+                  className="fz-logo-ink absolute inset-0 size-7 object-contain transition-opacity duration-200 group-hover:opacity-0"
                 />
                 <img
                   src={`https://cdn.simpleicons.org/${link.icon}${DARK_BRANDS.has(link.icon.toLowerCase()) ? '/ff9a42' : ''}`}

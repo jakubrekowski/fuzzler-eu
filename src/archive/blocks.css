@@ -11,7 +11,7 @@
 [data-page-skin='archive'] .fz-block {
   background: none !important;
 }
-[data-page-skin='archive'] .fuzz-glow {
+[data-page-skin='archive'] :is(.fuzz-glow, .water-waves) {
   display: none;
 }
 
