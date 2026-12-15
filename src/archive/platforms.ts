@@ -40,6 +40,9 @@ export const detectPlatform = (url?: string | null): PlatformId | null => {
   return 'other'
 }
 
+/** Platforms where an external album is a playlist of films. */
+export const isVideoPlatform = (id?: string | null) => id === 'youtube' || id === 'vimeo'
+
 export const platformLabel = (id?: string | null) =>
   id && id in platforms ? platforms[id as PlatformId].label : platforms.other.label
 

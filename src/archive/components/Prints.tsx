@@ -1,7 +1,7 @@
 import React from 'react'
 
 import type { Album, Contributor, Photo, Video } from '@/payload-types'
-import { getLicense } from '../licenses'
+import { albumLicense } from '../licenses'
 import { platformHasIcon, platformLabel, youtubeId } from '../platforms'
 import { getMediaUrl } from '@/utilities/getMediaUrl'
 import type { PileAlbum } from '../data'
@@ -14,7 +14,7 @@ const url = (photo: Photo, size?: Size | null) =>
 export const authorName = (author: Photo['author'] | Album['author'] | Video['author']) =>
   author && typeof author === 'object' ? (author as Contributor).name : null
 
-export const photoAlt = (photo: Photo, albumTitle?: string | null) => {
+export const photoAlt = (photo: Pick<Photo, 'alt'> & Partial<Pick<Photo, 'author'>>, albumTitle?: string | null) => {
   if (photo.alt) return photo.alt
   const who = authorName(photo.author)
   return [albumTitle, who && `fot. ${who}`].filter(Boolean).join(', ')
@@ -104,30 +104,20 @@ export const Instax: React.FC<{
   )
 }
 
-export const PrintCaption: React.FC<{ title?: string | null; photo?: Photo | null; external?: boolean }> = ({
-  title,
-  photo,
-  external,
-}) => {
-  const who = photo ? authorName(photo.author) : null
-  const lic = external ? 'album zewn.' : photo ? getLicense(photo.license).short : null
+const PileCaption: React.FC<{ photo: Photo; album: Album; external: boolean }> = ({ photo, album, external }) => {
+  const who = authorName(photo.author)
+  const lic = external ? 'album zewn.' : albumLicense(album).short
   return (
     <>
-      {title || who}
-      {lic && <span className="ak-lic">{[title && who ? `fot. ${who}` : null, lic].filter(Boolean).join(' · ')}</span>}
+      {album.title}
+      <span className="ak-lic">{[who && `fot. ${who}`, lic].filter(Boolean).join(' · ')}</span>
     </>
   )
 }
 
-/** A pile of up to 3 prints; the top one carries the caption and, for external albums, a stamp. */
-export const Pile: React.FC<{ pile: PileAlbum; width: string; caption?: boolean; eager?: boolean }> = ({
-  pile,
-  width,
-  caption = true,
-  eager,
-}) => {
+/** A pile of up to 3 different prints (fewer when the album has fewer); the top one, last in the DOM, carries the caption and, for external albums, a stamp. */
+export const Pile: React.FC<{ pile: PileAlbum; width: string; eager?: boolean }> = ({ pile, width, eager }) => {
   const [top, ...rest] = pile.prints
-  const under = [rest[1] ?? rest[0] ?? top, rest[0] ?? top].filter(Boolean)
   if (!top) {
     return (
       <span className="ak-pile">
@@ -140,12 +130,12 @@ export const Pile: React.FC<{ pile: PileAlbum; width: string; caption?: boolean;
   const stamp = pile.external ? <PlatformStamp platform={pile.album.platform} /> : null
   return (
     <span className="ak-pile">
-      {under.map((p, i) => (
-        <Instax key={`${p.id}-${i}`} photo={p} width={width} />
+      {rest.reverse().map((p) => (
+        <Instax key={p.id} photo={p} width={width} />
       ))}
       <Instax
         alt={photoAlt(top, pile.album.title)}
-        caption={caption ? <PrintCaption external={pile.external} photo={top} title={pile.album.title} /> : undefined}
+        caption={<PileCaption album={pile.album} external={pile.external} photo={top} />}
         eager={eager}
         photo={top}
         stamp={stamp}
@@ -159,7 +149,7 @@ export const Pile: React.FC<{ pile: PileAlbum; width: string; caption?: boolean;
 export const videoPoster = (video: Video): { src: string; width: number; height: number } | null => {
   const poster = video.poster
   if (poster && typeof poster === 'object' && poster.url) {
-    const s = poster.sizes?.small ?? poster.sizes?.medium
+    const s = poster.sizes?.medium ?? poster.sizes?.small
     return {
       src: getMediaUrl(s?.url ?? poster.url, poster.updatedAt),
       width: s?.width ?? poster.width ?? 960,
@@ -170,13 +160,23 @@ export const videoPoster = (video: Video): { src: string; width: number; height:
   return yt ? { src: `https://i.ytimg.com/vi/${yt}/hqdefault.jpg`, width: 480, height: 360 } : null
 }
 
-/** Wide instax with the video poster; links out to the platform. */
-export const VideoPrint: React.FC<{ video: Video; width?: number }> = ({ video, width = 250 }) => {
+/** Tilts of film prints, in degrees. All differ, so films lying next to each other never match. */
+const TILTS = [1.6, -1.2, 2, -2.1, 0.8]
+
+/**
+ * Wide instax with the video poster; links out to the platform. `width` is a CSS length, `index`
+ * the film's place among its neighbours (picks the tilt).
+ */
+export const VideoPrint: React.FC<{ video: Video; index: number; width?: string }> = ({
+  video,
+  index,
+  width = '300px',
+}) => {
   const poster = videoPoster(video)
   const who = authorName(video.author)
   return (
     <a className="ak-pcell ak-video" href={video.url} rel="external noopener" target="_blank">
-      <figure className="ak-instax ak-instax--wide" style={{ '--w': `${width}px` } as React.CSSProperties}>
+      <figure className="ak-instax ak-instax--wide" style={{ '--w': width, '--tilt': `${TILTS[index % TILTS.length]}deg` } as React.CSSProperties}>
         {poster ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img alt={`Kadr z filmu: ${video.title}`} height={poster.height} loading="lazy" src={poster.src} width={poster.width} />

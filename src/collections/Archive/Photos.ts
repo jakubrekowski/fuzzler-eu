@@ -2,7 +2,6 @@ import type { Access, CollectionBeforeChangeHook, CollectionConfig } from 'paylo
 
 import { adminGroups } from '@/admin/groups'
 import { authenticated } from '@/access/authenticated'
-import { DEFAULT_LICENSE, licenseOptions } from '@/archive/licenses'
 import { uploadCacheHeaders, uploadDir } from '@/utilities/storageDir'
 import { revalidateArchive, revalidateArchiveDelete } from './hooks'
 
@@ -13,41 +12,26 @@ export const visibleToPublic: Access = ({ req: { user } }) =>
   user ? true : { hidden: { not_equals: true } }
 
 /**
- * Fills author and licence from the album (then from the author's default), and stores a tiny
- * blurred preview shown while the photo loads.
+ * Fills the author from the album, and stores a tiny blurred preview shown while the photo loads.
+ * The licence is never stored here: it belongs to the album (see `albumLicense`).
  */
 const fillDefaults: CollectionBeforeChangeHook = async ({ data, req, operation, originalDoc }) => {
   const albumId =
     typeof data.album === 'object' && data.album ? data.album.id : (data.album ?? originalDoc?.album)
 
-  if ((!data.author || !data.license) && albumId) {
+  // `undefined` on update means "not sent" and keeps the stored author.
+  if (!data.author && albumId && (operation === 'create' || data.author === null)) {
     const album = await req.payload.findByID({
       collection: 'albums',
       id: albumId,
       depth: 0,
       overrideAccess: true,
       disableErrors: true,
-      select: { author: true, defaultLicense: true },
+      select: { author: true },
       req,
     })
-    if (!data.author && album?.author) data.author = album.author
-    if (!data.license && album?.defaultLicense) data.license = album.defaultLicense
+    if (album?.author) data.author = album.author
   }
-
-  if (!data.license && data.author) {
-    const authorId = typeof data.author === 'object' ? data.author.id : data.author
-    const author = await req.payload.findByID({
-      collection: 'contributors',
-      id: authorId,
-      depth: 0,
-      overrideAccess: true,
-      disableErrors: true,
-      select: { defaultLicense: true },
-      req,
-    })
-    if (author?.defaultLicense) data.license = author.defaultLicense
-  }
-  if (!data.license) data.license = DEFAULT_LICENSE
 
   // A new or replaced file: 16px blurred WebP as a data URI (~300 B), drawn under the image.
   const file = req.file as { data?: Buffer } | undefined
@@ -66,7 +50,7 @@ const fillDefaults: CollectionBeforeChangeHook = async ({ data, req, operation, 
 
 /**
  * Archive photos. Kept apart from `media` because there can be thousands of them, they need
- * other sizes (instax prints), and each one carries a required author and licence.
+ * other sizes (instax prints), and each one carries an author.
  * Files go to `<STORAGE_DIR>/photos`. EXIF (with GPS) is dropped when sharp re-encodes to WebP.
  */
 export const Photos: CollectionConfig<'photos'> = {
@@ -81,7 +65,7 @@ export const Photos: CollectionConfig<'photos'> = {
   admin: {
     group: adminGroups.media,
     useAsTitle: 'filename',
-    defaultColumns: ['filename', 'album', 'author', 'license', 'hidden'],
+    defaultColumns: ['filename', 'album', 'author', 'hidden'],
     description: 'Zdjęcia z poprzednich edycji. Najwygodniej wgrywać je z poziomu albumu.',
   },
   defaultSort: ['sortOrder', 'createdAt'],
@@ -89,7 +73,6 @@ export const Photos: CollectionConfig<'photos'> = {
     alt: true,
     album: true,
     author: true,
-    license: true,
     lqip: true,
     width: true,
     height: true,
@@ -113,28 +96,25 @@ export const Photos: CollectionConfig<'photos'> = {
     {
       name: 'alt',
       type: 'text',
-      label: 'Opis zdjęcia (alt)',
+      label: 'Opis zdjęcia (alt, opcjonalnie)',
       localized: true,
       admin: { description: 'Co widać na zdjęciu. Puste = tytuł albumu i autor.' },
     },
     {
-      type: 'row',
-      fields: [
-        {
-          name: 'author',
-          type: 'relationship',
-          relationTo: 'contributors',
-          label: 'Autor',
-          admin: { width: '50%', description: 'Puste = autor albumu.' },
-        },
-        {
-          name: 'license',
-          type: 'select',
-          label: 'Licencja',
-          options: licenseOptions,
-          admin: { width: '50%', description: 'Puste = licencja albumu albo autora.' },
-        },
-      ],
+      name: 'author',
+      type: 'relationship',
+      relationTo: 'contributors',
+      label: 'Autor',
+      admin: { description: 'Puste = autor albumu. Licencję ustawia się w albumie.' },
+    },
+    {
+      // Copies the author of the chosen album into the form of a new photo.
+      name: 'albumAuthor',
+      type: 'ui',
+      admin: {
+        disableListColumn: true,
+        components: { Field: '@/collections/Archive/components/AlbumAuthor#AlbumAuthor' },
+      },
     },
     {
       name: 'takenAt',

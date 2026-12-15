@@ -180,7 +180,7 @@ export interface Page {
   id: number;
   title: string;
   hero: {
-    type: 'none' | 'highImpact' | 'mediumImpact' | 'lowImpact' | 'subPage' | 'home';
+    type: 'none' | 'highImpact' | 'mediumImpact' | 'lowImpact' | 'subPage' | 'home' | 'archive';
     eyebrow?: string | null;
     titleType?: ('text' | 'media') | null;
     homeTitle?: string | null;
@@ -191,6 +191,16 @@ export interface Page {
           id?: string | null;
         }[]
       | null;
+    archive?: {
+      label?: string | null;
+      title: string;
+      accent?: string | null;
+      note?: string | null;
+      /**
+       * Linki do stron edycji z tej samej grupy stron.
+       */
+      showEditions?: boolean | null;
+    };
     richText?: {
       root: {
         type: string;
@@ -283,7 +293,6 @@ export interface Page {
     | SocialBlock
     | PostsArchiveBlock
     | EditionTeaserBlock
-    | ArchiveHeaderBlock
     | EditionOutlineBlock
     | AlbumBoardBlock
   )[];
@@ -666,9 +675,17 @@ export interface Season {
    */
   summary?: string | null;
   /**
-   * Duża odbitka w teczce i w zarysie edycji.
+   * Duża odbitka w teczce i w zarysie edycji. Może być z mediów (także wgrane tutaj, bez albumu) albo z albumów (Zdjęcia z archiwum). Puste = zdjęcie z albumu oficjalnego.
    */
-  cover?: (number | null) | Photo;
+  cover?:
+    | ({
+        relationTo: 'media';
+        value: number | Media;
+      } | null)
+    | ({
+        relationTo: 'photos';
+        value: number | Photo;
+      } | null);
   albums?: {
     docs?: (number | Album)[];
     hasNextPage?: boolean;
@@ -696,27 +713,9 @@ export interface Photo {
    */
   alt?: string | null;
   /**
-   * Puste = autor albumu.
+   * Puste = autor albumu. Licencję ustawia się w albumie.
    */
   author?: (number | null) | Contributor;
-  /**
-   * Puste = licencja albumu albo autora.
-   */
-  license?:
-    | (
-        | 'cc-by-4.0'
-        | 'cc-by-sa-4.0'
-        | 'cc-by-nc-4.0'
-        | 'cc-by-nc-sa-4.0'
-        | 'cc-by-3.0'
-        | 'cc-by-sa-3.0'
-        | 'cc-by-2.0'
-        | 'cc-by-sa-2.0'
-        | 'cc0'
-        | 'public-domain'
-        | 'all-rights-reserved'
-      )
-    | null;
   takenAt?: string | null;
   sortOrder?: number | null;
   /**
@@ -813,11 +812,11 @@ export interface Album {
     | null;
   itemCount?: number | null;
   /**
-   * Domyślny autor wgrywanych zdjęć (można zmienić przy zdjęciu).
+   * Trafia do każdego wgrywanego zdjęcia (można zmienić przy zdjęciu).
    */
   author?: (number | null) | Contributor;
   /**
-   * Puste = licencja domyślna autora, a bez niej „wszystkie prawa zastrzeżone”.
+   * Dotyczy wszystkich zdjęć albumu. Puste = licencja domyślna autora, a bez niej „wszystkie prawa zastrzeżone”.
    */
   defaultLicense?:
     | (
@@ -836,9 +835,9 @@ export interface Album {
     | null;
   description?: string | null;
   /**
-   * Puste = pierwsze wyróżnione albo pierwsze zdjęcie albumu.
+   * Wybierz do 3 zdjęć z tego albumu, pierwsze leży na wierzchu. Wolne miejsca zajmą wyróżnione, a potem kolejne zdjęcia albumu.
    */
-  cover?: (number | null) | Photo;
+  previews?: (number | Photo)[] | null;
   photos?: {
     docs?: (number | Photo)[];
     hasNextPage?: boolean;
@@ -876,7 +875,7 @@ export interface Contributor {
    */
   name: string;
   /**
-   * Dla nowych zdjęć tego autora, jeśli album nie ustala innej.
+   * Dla albumów tego autora, w których nie wybrano licencji.
    */
   defaultLicense?:
     | (
@@ -2085,7 +2084,13 @@ export interface EditionTeaserBlock {
    */
   seasons?: (number | Season)[] | null;
   kicker?: string | null;
+  /**
+   * Użyj [[tekst]] aby wyróżnić fragment kolorem.
+   */
   heading?: string | null;
+  /**
+   * Użyj [[tekst]] aby wyróżnić fragment kolorem.
+   */
   lead?: string | null;
   /**
    * Puste = liczba zdjęć i filmów w środku.
@@ -2113,35 +2118,6 @@ export interface EditionTeaserBlock {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "ArchiveHeaderBlock".
- */
-export interface ArchiveHeaderBlock {
-  label?: string | null;
-  title: string;
-  accent?: string | null;
-  note?: string | null;
-  /**
-   * Linki do stron edycji z tej samej grupy stron.
-   */
-  showEditions?: boolean | null;
-  /**
-   * Naklej sticker na tę sekcję. Rogi wchodzą do połowy na sąsiednią sekcję, krawędzie wystają z boku strony.
-   */
-  stickers?:
-    | {
-        sticker: number | Sticker;
-        position: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right' | 'left' | 'right';
-        size: 'sm' | 'md' | 'lg';
-        rotation?: number | null;
-        id?: string | null;
-      }[]
-    | null;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'archiveHeader';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "EditionOutlineBlock".
  */
 export interface EditionOutlineBlock {
@@ -2154,9 +2130,6 @@ export interface EditionOutlineBlock {
    */
   summary?: string | null;
   photoSide?: ('right' | 'left') | null;
-  showCommunity?: boolean | null;
-  showVideos?: boolean | null;
-  pileLimit?: number | null;
   /**
    * Naklej sticker na tę sekcję. Rogi wchodzą do połowy na sąsiednią sekcję, krawędzie wystają z boku strony.
    */
@@ -2182,6 +2155,9 @@ export interface AlbumBoardBlock {
    * Puste = edycja ustawiona na tej stronie (pole „Edycja” w panelu bocznym).
    */
   season?: (number | null) | Season;
+  /**
+   * Użyj [[tekst]] aby wyróżnić fragment kolorem.
+   */
   heading?: string | null;
   showFilters?: boolean | null;
   /**
@@ -2516,6 +2492,15 @@ export interface PagesSelect<T extends boolean = true> {
               label?: T;
               id?: T;
             };
+        archive?:
+          | T
+          | {
+              label?: T;
+              title?: T;
+              accent?: T;
+              note?: T;
+              showEditions?: T;
+            };
         richText?: T;
         stats?:
           | T
@@ -2586,7 +2571,6 @@ export interface PagesSelect<T extends boolean = true> {
         social?: T | SocialBlockSelect<T>;
         postsArchive?: T | PostsArchiveBlockSelect<T>;
         editionTeaser?: T | EditionTeaserBlockSelect<T>;
-        archiveHeader?: T | ArchiveHeaderBlockSelect<T>;
         editionOutline?: T | EditionOutlineBlockSelect<T>;
         albumBoard?: T | AlbumBoardBlockSelect<T>;
       };
@@ -3332,37 +3316,12 @@ export interface EditionTeaserBlockSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "ArchiveHeaderBlock_select".
- */
-export interface ArchiveHeaderBlockSelect<T extends boolean = true> {
-  label?: T;
-  title?: T;
-  accent?: T;
-  note?: T;
-  showEditions?: T;
-  stickers?:
-    | T
-    | {
-        sticker?: T;
-        position?: T;
-        size?: T;
-        rotation?: T;
-        id?: T;
-      };
-  id?: T;
-  blockName?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "EditionOutlineBlock_select".
  */
 export interface EditionOutlineBlockSelect<T extends boolean = true> {
   season?: T;
   summary?: T;
   photoSide?: T;
-  showCommunity?: T;
-  showVideos?: T;
-  pileLimit?: T;
   stickers?:
     | T
     | {
@@ -3476,7 +3435,7 @@ export interface AlbumsSelect<T extends boolean = true> {
   author?: T;
   defaultLicense?: T;
   description?: T;
-  cover?: T;
+  previews?: T;
   photos?: T;
   videos?: T;
   date?: T;
@@ -3495,7 +3454,6 @@ export interface PhotosSelect<T extends boolean = true> {
   album?: T;
   alt?: T;
   author?: T;
-  license?: T;
   takenAt?: T;
   sortOrder?: T;
   featured?: T;

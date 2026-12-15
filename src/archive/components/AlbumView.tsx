@@ -9,7 +9,7 @@ import { JsonLd } from '@/components/JsonLd'
 import { getMediaUrl } from '@/utilities/getMediaUrl'
 import { getJsonLdContext } from '@/utilities/jsonLd/context'
 import { absoluteUrl, breadcrumbNode, ids, webPageNode, type Crumb, type JsonLdNode } from '@/utilities/jsonLd/graph'
-import { getLicense } from '../licenses'
+import { albumLicense } from '../licenses'
 import { ALBUM_PAGE_SIZE, albumPath, type AlbumPageData } from '../data'
 import { seasonName } from '../format'
 import type { PageSkin } from '../pageTree'
@@ -48,17 +48,16 @@ export async function AlbumView({ data, season, locale, skin, editionPath, crumb
   const url = absoluteUrl(ctx.siteUrl, path)
 
   const authors = [...new Set(photos.map((p) => authorName(p.author)).filter((a): a is string => Boolean(a)))]
-  const albumLicense = getLicense(album.defaultLicense ?? photos[0]?.license)
+  const license = albumLicense(album)
 
   const items: LightboxItem[] = photos.map((p) => {
-    const l = getLicense(p.license)
     return {
       id: p.id,
       ...large(p),
       alt: photoAlt(p, album.title),
       author: authorName(p.author),
-      license: l.label,
-      licenseUrl: l.url,
+      license: license.label,
+      licenseUrl: license.url,
       date: p.takenAt ? formatDate(locale, p.takenAt, { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/Warsaw' }) : null,
       original: getMediaUrl(p.url, p.updatedAt),
       file: p.width && p.height ? `${p.width} × ${p.height}, WebP` : null,
@@ -79,7 +78,6 @@ export async function AlbumView({ data, season, locale, skin, editionPath, crumb
       ...pageNode,
       isPartOf: [{ '@id': ids.website(ctx.siteUrl) }, { '@id': ids.webpage(absoluteUrl(ctx.siteUrl, editionPath)) }],
       associatedMedia: photos.map((p) => {
-        const l = getLicense(p.license)
         const who = authorName(p.author)
         return {
           '@type': 'ImageObject',
@@ -89,7 +87,7 @@ export async function AlbumView({ data, season, locale, skin, editionPath, crumb
           height: p.height ?? undefined,
           caption: photoAlt(p, album.title),
           ...(who ? { creator: { '@type': 'Person', name: who }, creditText: who } : {}),
-          ...(l.url ? { license: l.url } : {}),
+          ...(license.url ? { license: license.url } : {}),
           acquireLicensePage: absoluteUrl(ctx.siteUrl, routes.page(locale, 'kontakt')),
           copyrightNotice: who ? `© ${who}` : undefined,
           dateCreated: p.takenAt ?? undefined,
@@ -120,7 +118,7 @@ export async function AlbumView({ data, season, locale, skin, editionPath, crumb
           </nav>
           <div className="ak-top">
             <h1>{album.title}</h1>
-            <span className="ak-stamp ak-stamp--double" style={{ fontSize: 18 }}>
+            <span className="ak-stamp ak-stamp--info" style={{ fontSize: 18 }}>
               {[t.photos(totalPhotos), videos.length ? t.videos(videos.length) : null].filter(Boolean).join(' · ')}
             </span>
           </div>
@@ -133,21 +131,20 @@ export async function AlbumView({ data, season, locale, skin, editionPath, crumb
             </span>
             <span>
               {authors.length > 0 && `${t.authorsLabel}: ${authors.join(', ')} · `}
-              {t.licenseNote(albumLicense.label)}
+              {t.licenseNote(license.label)}
             </span>
           </div>
 
           {videos.length > 0 && (
             <div className="ak-videos">
-              {videos.map((v) => (
-                <VideoPrint key={v.id} video={v} width={300} />
+              {videos.map((v, i) => (
+                <VideoPrint index={i} key={v.id} video={v} />
               ))}
             </div>
           )}
 
           <ul className="ak-grid" id={gridId}>
             {photos.map((p, i) => {
-              const l = getLicense(p.license)
               const who = authorName(p.author)
               return (
                 <li id={`zdjecie-${p.id}`} key={p.id}>
@@ -157,7 +154,7 @@ export async function AlbumView({ data, season, locale, skin, editionPath, crumb
                       caption={
                         <>
                           {who ?? ' '}
-                          <span className="ak-lic">{l.short}</span>
+                          <span className="ak-lic">{license.short}</span>
                         </>
                       }
                       eager={i < 6}

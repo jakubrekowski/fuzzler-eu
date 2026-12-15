@@ -46,6 +46,10 @@ export const hero: Field = {
           label: 'Home Hero',
           value: 'home',
         },
+        {
+          label: 'Archiwum (nagłówek)',
+          value: 'archive',
+        },
       ],
       required: true,
     },
@@ -98,8 +102,47 @@ export const hero: Field = {
       },
     },
     {
+      name: 'archive',
+      type: 'group',
+      label: 'Nagłówek archiwum',
+      admin: {
+        condition: (_, { type } = {}) => type === 'archive',
+      },
+      fields: [
+        {
+          name: 'label',
+          type: 'text',
+          label: 'Etykieta (dymo)',
+          admin: { placeholder: 'Archiwum Fuzzlera' },
+        },
+        {
+          type: 'row',
+          fields: [
+            { name: 'title', type: 'text', label: 'Tytuł', required: true, admin: { width: '60%' } },
+            {
+              name: 'accent',
+              type: 'text',
+              label: 'Dopisek w kolorze pieczątki',
+              admin: { width: '40%', placeholder: 'Fuzzlera' },
+            },
+          ],
+        },
+        { name: 'note', type: 'textarea', label: 'Karteczka' },
+        {
+          name: 'showEditions',
+          type: 'checkbox',
+          label: 'Zakładki z edycjami',
+          defaultValue: true,
+          admin: { description: 'Linki do stron edycji z tej samej grupy stron.' },
+        },
+      ],
+    },
+    {
       name: 'richText',
       type: 'richText',
+      admin: {
+        condition: (_, { type } = {}) => type !== 'archive',
+      },
       editor: lexicalEditor({
         features: ({ rootFeatures }) => {
           return [
@@ -138,6 +181,9 @@ export const hero: Field = {
     linkGroup({
       overrides: {
         maxRows: 2,
+        admin: {
+          condition: (_, { type } = {}) => type !== 'archive',
+        },
       },
     }),
     {

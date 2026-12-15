@@ -4,22 +4,25 @@ import { getPayload } from 'payload'
 
 import type {
   AlbumBoardBlock as AlbumBoardProps,
-  ArchiveHeaderBlock as ArchiveHeaderProps,
   EditionOutlineBlock as EditionOutlineProps,
   EditionTeaserBlock as EditionTeaserProps,
+  Media,
   Photo,
   Season,
 } from '@/payload-types'
+import { HighlightedText } from '@/components/HighlightedText'
 import { defaultLocale } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
 import { formatNumber } from '@/i18n/format'
 import { getMediaUrl } from '@/utilities/getMediaUrl'
 import { getPageContext } from '@/archive/pageContext'
-import { editionGroupOf, editionPageOf, getPageTree, pagePathOf } from '@/archive/pageTree'
+import { editionPageOf, getPageTree, pagePathOf } from '@/archive/pageTree'
 import { getEdition, getSeasons, type EditionData } from '@/archive/data'
 import { seasonDates, seasonName, seasonTab, seasonYear } from '@/archive/format'
 import { ArchiveDefs, Binder, Clip } from '@/archive/components/ArchiveDefs'
-import { authorName, Pile, VideoPrint, photoAlt } from '@/archive/components/Prints'
+import { AlbumMosaic, type MosaicItem } from '@/archive/components/AlbumMosaic'
+import { Pile, VideoPrint, photoAlt } from '@/archive/components/Prints'
+import { isVideoPlatform, platformLabel } from '@/archive/platforms'
 
 const idOf = (v: number | { id: number } | null | undefined) =>
   v == null ? null : typeof v === 'object' ? v.id : v
@@ -39,16 +42,30 @@ const blockSeason = async (season: number | Season | null | undefined): Promise<
 /** Archive blocks outside the archive skin (e.g. home) bring their own SVG defs. */
 const OwnDefs = () => (ctx().skin === 'archive' ? null : <ArchiveDefs />)
 
-const photoSrc = (photo: Photo, widths: ('thumb' | 'medium' | 'large')[]) => {
+/** Block heading or lead; `[[text]]` is coloured: orange on the site, stamp red on cardboard. */
+const Marked: React.FC<{ children: string }> = ({ children }) => (
+  <HighlightedText highlightClassName={ctx().skin === 'archive' ? 'ak-hl' : undefined}>{children}</HighlightedText>
+)
+
+/** An archive photo, or a picture from the media library (only as the season's photo). */
+type Picture = Photo | Media
+type Width = 'thumb' | 'medium' | 'large'
+
+const photoSrc = (photo: Picture, widths: Width[]) => {
+  const sizes: Partial<Record<Width, { url?: string | null; width?: number | null }>> = {
+    // The media library calls its smallest size `thumbnail`.
+    ...(photo.sizes && 'thumbnail' in photo.sizes ? { thumb: photo.sizes.thumbnail } : {}),
+    ...photo.sizes,
+  }
   const cands = widths
-    .map((w) => photo.sizes?.[w])
+    .map((w) => sizes[w])
     .filter((s): s is NonNullable<typeof s> => Boolean(s?.url && s.width))
   const src = getMediaUrl((cands[cands.length - 1]?.url ?? photo.url) || '', photo.updatedAt)
   const srcSet = cands.map((c) => `${getMediaUrl(c.url!, photo.updatedAt)} ${c.width}w`).join(', ')
   return { src, srcSet: srcSet || undefined }
 }
 
-const Photograph: React.FC<{ photo: Photo; alt: string; widths: ('thumb' | 'medium' | 'large')[]; sizes: string }> = ({
+const Photograph: React.FC<{ photo: Picture; alt: string; widths: Width[]; sizes: string }> = ({
   photo,
   alt,
   widths,
@@ -65,15 +82,15 @@ const Photograph: React.FC<{ photo: Photo; alt: string; widths: ('thumb' | 'medi
       sizes={sizes}
       src={src}
       srcSet={srcSet}
-      style={photo.lqip ? { backgroundImage: `url(${photo.lqip})`, backgroundSize: 'cover' } : undefined}
+      style={'lqip' in photo && photo.lqip ? { backgroundImage: `url(${photo.lqip})`, backgroundSize: 'cover' } : undefined}
       width={photo.width ?? undefined}
     />
   )
 }
 
 /** Cover of an edition: the season's photo, else the top print of the first official album. */
-const editionCover = (data: EditionData): Photo | null => {
-  const cover = data.season.cover
+const editionCover = (data: EditionData): Picture | null => {
+  const cover = data.season.cover?.value
   if (cover && typeof cover === 'object') return cover
   const official = data.albums.find((a) => a.album.kind === 'official' && a.prints[0])
   return official?.prints[0] ?? data.albums.find((a) => a.prints[0])?.prints[0] ?? null
@@ -119,8 +136,14 @@ export const EditionTeaserBlock: React.FC<EditionTeaserProps> = async (props) =>
         <div className="ak-wrap">
           <div>
             <div className="ak-kicker">{props.kicker || t.prevEdition}</div>
-            <h2>{props.heading || t.thatWas(year)}</h2>
-            {(props.lead || e.season.tagline) && <p className="ak-lead">{props.lead || e.season.tagline}</p>}
+            <h2>
+              <Marked>{props.heading || t.thatWas(year)}</Marked>
+            </h2>
+            {(props.lead || e.season.tagline) && (
+              <p className="ak-lead">
+                <Marked>{(props.lead || e.season.tagline)!}</Marked>
+              </p>
+            )}
             <div className="ak-facts">
               {e.season.attendees ? (
                 <div>
@@ -202,8 +225,14 @@ export const EditionTeaserBlock: React.FC<EditionTeaserProps> = async (props) =>
         <div className="ak-head">
           <div>
             {props.kicker && <div className="ak-kicker">{props.kicker}</div>}
-            <h2>{props.heading || t.pastEditions}</h2>
-            {props.lead && <p>{props.lead}</p>}
+            <h2>
+              <Marked>{props.heading || t.pastEditions}</Marked>
+            </h2>
+            {props.lead && (
+              <p>
+                <Marked>{props.lead}</Marked>
+              </p>
+            )}
           </div>
           {archivePath && (
             <a className="ak-btn ak-btn--ghost" href={archivePath}>
@@ -253,86 +282,6 @@ export const EditionTeaserBlock: React.FC<EditionTeaserProps> = async (props) =>
 }
 
 /* ------------------------------------------------------------------------------------------ */
-/* Archive header with edition tabs                                                            */
-/* ------------------------------------------------------------------------------------------ */
-
-export const ArchiveHeaderBlock: React.FC<ArchiveHeaderProps> = async (props) => {
-  const { id, locale, draft } = ctx()
-  const t = getDictionary(locale).editions
-  const tree = await getPageTree(draft)
-  const { group, editions } = id ? editionGroupOf(tree, id) : { group: null, editions: [] }
-  const onEdition = Boolean(id && tree.get(id)?.edition)
-  const groupPath = onEdition && group ? pagePathOf(tree, group.id, locale) : null
-
-  let tabs: { id: number; href: string; label: string; start: string }[] = []
-  if (props.showEditions !== false && editions.length) {
-    const payload = await getPayload({ config: configPromise })
-    const { docs } = await payload.find({
-      collection: 'seasons',
-      where: { id: { in: editions.map((e) => e.edition!) } },
-      depth: 0,
-      locale,
-      limit: 50,
-      joins: false,
-      select: { title: true, number: true, startDate: true, endDate: true },
-    })
-    tabs = editions
-      .map((page) => {
-        const season = docs.find((s) => s.id === page.edition) as Season | undefined
-        const href = pagePathOf(tree, page.id, locale)
-        return season && href
-          ? { id: page.id, href, label: seasonTab(season, locale), start: season.startDate ?? '' }
-          : null
-      })
-      .filter((x): x is NonNullable<typeof x> => Boolean(x))
-      .sort((a, b) => b.start.localeCompare(a.start))
-  }
-
-  const label = props.label || 'Archiwum Fuzzlera'
-  return (
-    <section className="ak-hero">
-      <div className="ak-wrap">
-        {groupPath ? (
-          <a className="ak-dymo" href={groupPath}>
-            {label}
-          </a>
-        ) : (
-          <span className="ak-dymo">{label}</span>
-        )}
-        <h1>
-          {props.title}
-          {props.accent && (
-            <>
-              {' '}
-              <span>{props.accent}</span>
-            </>
-          )}
-        </h1>
-        {props.note && (
-          <div className="ak-postit">
-            <span className="ak-tape" />
-            {props.note}
-          </div>
-        )}
-        {tabs.length > 0 && (
-          <nav aria-label={t.editions}>
-            <ul className="ak-tabs">
-              {tabs.map((tab) => (
-                <li key={tab.id}>
-                  <a aria-current={tab.id === id ? 'page' : undefined} href={tab.href}>
-                    {tab.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        )}
-      </div>
-    </section>
-  )
-}
-
-/* ------------------------------------------------------------------------------------------ */
 /* Edition outline                                                                             */
 /* ------------------------------------------------------------------------------------------ */
 
@@ -371,7 +320,6 @@ export const EditionOutlineBlock: React.FC<EditionOutlineProps> = async (props) 
   const boardHref = path ? `${path}#albumy` : null
   const firstOfficial = official.length === 1 && official[0].href && !official[0].external ? official[0].href : boardHref
   const summary = props.summary || season.summary
-  const limit = props.pileLimit ?? 4
   const flip = props.photoSide === 'left'
   const name = seasonName(season, locale)
 
@@ -379,7 +327,7 @@ export const EditionOutlineBlock: React.FC<EditionOutlineProps> = async (props) 
     !onOwnPage && path ? { label: t.report, href: path, n: null } : null,
     official.length ? { label: t.official, href: firstOfficial, n: officialCount } : null,
     community.length ? { label: t.community, href: boardHref, n: communityCount } : null,
-    data.videos.length ? { label: t.video, href: boardHref, n: data.videos.length } : null,
+    data.counts.videos ? { label: t.video, href: boardHref, n: data.counts.videos } : null,
   ].filter((x): x is NonNullable<typeof x> => Boolean(x && x.href))
 
   const where = [seasonDates(season), season.location].filter(Boolean).join(' · ')
@@ -390,7 +338,7 @@ export const EditionOutlineBlock: React.FC<EditionOutlineProps> = async (props) 
         <div className="ak-ed-text">
           {pos && <div className="ak-no">{t.editionOf(pos.n, pos.total)}</div>}
           <h2>{path && !onOwnPage ? <a href={path}>{name}</a> : name}</h2>
-          {where && <span className="ak-stamp ak-stamp--double ak-when">{where}</span>}
+          {where && <span className="ak-stamp ak-stamp--info ak-when">{where}</span>}
           <div className="ak-sheet ak-paper">
             <span className="ak-cup" />
             <span className="ak-tape" />
@@ -427,60 +375,9 @@ export const EditionOutlineBlock: React.FC<EditionOutlineProps> = async (props) 
           )}
         </div>
 
-        {props.showCommunity !== false && community.length > 0 && (
-          <div className="ak-strip">
-            <h3>{t.community}</h3>
-            <div className="ak-piles">
-              {community.slice(0, limit).map((pile) => {
-                const who = authorName(pile.album.author) ?? pile.album.title
-                const sub = pile.external ? `${platformName(pile.album.platform)} ↗` : t.photos(pile.photoCount)
-                return pile.href ? (
-                  <a
-                    className="ak-pcell"
-                    href={pile.href}
-                    key={pile.album.id}
-                    {...(pile.external ? { rel: 'external noopener', target: '_blank' } : {})}
-                  >
-                    <Pile caption={false} pile={pile} width="150px" />
-                    <span className="ak-who">
-                      {who}
-                      <small>{sub}</small>
-                    </span>
-                    {pile.external && <span className="sr-only"> {t.newTab}</span>}
-                  </a>
-                ) : null
-              })}
-            </div>
-          </div>
-        )}
-
-        {props.showVideos !== false && data.videos.length > 0 && (
-          <div className="ak-strip">
-            <h3>{t.communityVideos}</h3>
-            <div className="ak-piles">
-              {data.videos.slice(0, 3).map((v) => (
-                <VideoPrint key={v.id} video={v} />
-              ))}
-            </div>
-          </div>
-        )}
       </div>
     </section>
   )
-}
-
-const platformName = (id?: string | null) => {
-  const map: Record<string, string> = {
-    'google-photos': 'Google Photos',
-    flickr: 'Flickr',
-    icloud: 'iCloud',
-    'google-drive': 'Google Drive',
-    youtube: 'YouTube',
-    vimeo: 'Vimeo',
-    instagram: 'Instagram',
-    telegram: 'Telegram',
-  }
-  return (id && map[id]) || 'Link'
 }
 
 /* ------------------------------------------------------------------------------------------ */
@@ -496,21 +393,66 @@ export const AlbumBoardBlock: React.FC<AlbumBoardProps> = async (props) => {
   if (!data) return null
 
   const kinds = (p: EditionData['albums'][number]) =>
-    [
-      p.album.kind,
-      p.external ? 'external' : null,
-      p.videoCount > 0 || p.album.platform === 'youtube' || p.album.platform === 'vimeo' ? 'video' : null,
-    ]
-      .filter(Boolean)
-      .join(' ')
+    p.videoCount > 0 || isVideoPlatform(p.album.platform) ? [p.album.kind, 'video'] : [p.album.kind]
   const looseVideos = data.videos.filter((v) => !v.album)
-  const count = (k: string) => data.albums.filter((p) => kinds(p).split(' ').includes(k)).length + (k === 'video' ? looseVideos.length : 0)
+  const items: MosaicItem[] = [
+    ...data.albums.map((pile, i): MosaicItem => {
+      const sub = [
+        pile.external
+          ? platformLabel(pile.album.platform)
+          : pile.album.kind === 'official'
+            ? t.albumOfficial
+            : t.albumCommunity,
+        pile.photoCount ? t.photos(pile.photoCount) : null,
+        pile.videoCount ? t.videos(pile.videoCount) : null,
+      ]
+        .filter(Boolean)
+        .join(' · ')
+      const body = (
+        <>
+          <Pile eager={i < 4} pile={pile} width="(max-width: 1000px) 45vw, 290px" />
+          <span className="ak-meta">
+            <b>
+              {pile.album.title}
+              {pile.external ? ' ↗' : ''}
+            </b>
+            <span>{sub}</span>
+          </span>
+        </>
+      )
+      return {
+        id: `a-${pile.album.id}`,
+        shape: 'album',
+        kinds: kinds(pile),
+        node: pile.href ? (
+          <a
+            className="ak-pcell"
+            href={pile.href}
+            {...(pile.external ? { rel: 'external noopener', target: '_blank' } : {})}
+          >
+            {body}
+            {pile.external && <span className="sr-only"> {t.newTab}</span>}
+          </a>
+        ) : (
+          <div className="ak-pcell">{body}</div>
+        ),
+      }
+    }),
+    ...looseVideos.map(
+      (v, i): MosaicItem => ({
+        id: `v-${v.id}`,
+        shape: 'video',
+        kinds: ['video'],
+        node: <VideoPrint index={i} video={v} width="var(--print)" />,
+      }),
+    ),
+  ]
+  const count = (k: string) => items.filter((item) => item.kinds.includes(k)).length
   const filters = [
-    { id: 'all', label: t.all, n: data.albums.length + looseVideos.length },
+    { id: 'all', label: t.all, n: items.length },
     { id: 'official', label: t.kindOfficial, n: count('official') },
     { id: 'community', label: t.kindCommunity, n: count('community') },
     { id: 'video', label: t.kindVideo, n: count('video') },
-    { id: 'external', label: t.kindExternal, n: count('external') },
   ].filter((f) => f.id === 'all' || f.n > 0)
   const showFilters = props.showFilters !== false && filters.length > 2
 
@@ -527,82 +469,20 @@ export const AlbumBoardBlock: React.FC<AlbumBoardProps> = async (props) => {
       <OwnDefs />
       <div className="ak-wrap">
         <div className="ak-top">
-          <h2>{props.heading || t.board}</h2>
+          <h2>
+            <Marked>{props.heading || t.board}</Marked>
+          </h2>
           {stamp && (
-            <span className="ak-stamp ak-stamp--double" style={{ fontSize: 18 }}>
+            <span className="ak-stamp ak-stamp--info" style={{ fontSize: 18 }}>
               {stamp}
             </span>
           )}
         </div>
 
-        {showFilters &&
-          filters.map((f) => (
-            <input
-              aria-hidden="true"
-              className="ak-filter"
-              defaultChecked={f.id === 'all'}
-              id={`ak-f-${f.id}`}
-              key={f.id}
-              name="ak-filter"
-              tabIndex={-1}
-              type="radio"
-            />
-          ))}
-        {showFilters && (
-          <div aria-label={t.filters} className="ak-tabs" role="group">
-            {filters.map((f) => (
-              <label htmlFor={`ak-f-${f.id}`} key={f.id}>
-                {f.label} <span>{f.n}</span>
-              </label>
-            ))}
-          </div>
-        )}
-
-        {data.albums.length === 0 && looseVideos.length === 0 ? (
+        {items.length === 0 ? (
           <p className="ak-board-empty">{t.emptyBoard}</p>
         ) : (
-          <ul className="ak-board">
-            {data.albums.map((pile, i) => {
-              const sub = pile.external
-                ? [platformName(pile.album.platform), pile.photoCount ? t.photos(pile.photoCount) : null]
-                    .filter(Boolean)
-                    .join(' · ')
-                : [pile.album.kind === 'official' ? t.albumOfficial : t.albumCommunity, t.photos(pile.photoCount)].join(' · ')
-              const body = (
-                <>
-                  <Pile eager={i < 4} pile={pile} width="(max-width: 1000px) 45vw, 260px" />
-                  <span className="ak-meta">
-                    <b>
-                      {pile.album.title}
-                      {pile.external ? ' ↗' : ''}
-                    </b>
-                    <span>{sub}</span>
-                  </span>
-                </>
-              )
-              return (
-                <li data-kind={kinds(pile)} key={pile.album.id}>
-                  {pile.href ? (
-                    <a
-                      className="ak-pcell"
-                      href={pile.href}
-                      {...(pile.external ? { rel: 'external noopener', target: '_blank' } : {})}
-                    >
-                      {body}
-                      {pile.external && <span className="sr-only"> {t.newTab}</span>}
-                    </a>
-                  ) : (
-                    <div className="ak-pcell">{body}</div>
-                  )}
-                </li>
-              )
-            })}
-            {looseVideos.map((v) => (
-              <li data-kind="video external" key={`v-${v.id}`} style={{ gridColumn: 'span 2' }}>
-                <VideoPrint video={v} width={300} />
-              </li>
-            ))}
-          </ul>
+          <AlbumMosaic filters={showFilters ? filters : []} items={items} label={t.filters} />
         )}
       </div>
     </section>

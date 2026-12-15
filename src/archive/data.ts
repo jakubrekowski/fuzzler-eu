@@ -4,6 +4,8 @@ import { cache } from 'react'
 
 import type { Album, Contributor, Photo, Season, Video } from '@/payload-types'
 import type { Locale } from '@/i18n/config'
+import { PILE_PRINTS } from './pile'
+import { isVideoPlatform } from './platforms'
 import { editionPageOf, getPageTree, pagePathOf } from './pageTree'
 
 /** Photos on one album page. */
@@ -20,6 +22,7 @@ export type PileAlbum = {
   album: Album
   /** Top print first. Up to 3. */
   prints: Photo[]
+  /** Uploaded photos, or the item count given for an external album. */
   photoCount: number
   videoCount: number
   /** Album page (uploads) or the external link. */
@@ -33,6 +36,7 @@ export type EditionData = {
   path: string | null
   albums: PileAlbum[]
   videos: Video[]
+  /** Everything in the edition: uploads and external albums together. */
   counts: { photos: number; videos: number; authors: number }
 }
 
@@ -47,32 +51,29 @@ export const editionPathFor = async (seasonId: number, locale: Locale, draft = f
   return page ? pagePathOf(tree, page.id, locale) : null
 }
 
-const topPrints = async (album: Album, locale: Locale, limit = 3): Promise<Photo[]> => {
+/** Photos picked for the pile, in that order, topped up with featured and then first photos. */
+const topPrints = async (album: Album, locale: Locale): Promise<Photo[]> => {
   const payload = await payloadP()
-  const { docs } = await payload.find({
-    collection: 'photos',
-    where: { and: [{ album: { equals: album.id } }, visible] },
-    sort: ['-featured', 'sortOrder', 'createdAt'],
-    limit: limit + 1,
-    depth: 1,
-    locale,
-    overrideAccess: false,
-  })
-  const coverId = idOf(album.cover as Photo | number | null)
-  // Re-read the cover at depth 1 so its author is populated (the album only had it at depth 0).
-  const cover = coverId
-    ? (docs.find((d) => d.id === coverId) ??
-      (await payload.findByID({
+  const find = (where: Where, limit: number) =>
+    payload
+      .find({
         collection: 'photos',
-        id: coverId,
+        where: { and: [where, { album: { equals: album.id } }, visible] },
+        sort: ['-featured', 'sortOrder', 'createdAt'],
+        limit,
         depth: 1,
         locale,
         overrideAccess: false,
-        disableErrors: true,
-      })))
-    : null
-  const list = cover ? [cover, ...docs.filter((d) => d.id !== cover.id)] : docs
-  return list.slice(0, limit)
+      })
+      .then((r) => r.docs)
+
+  const ids = (album.previews ?? []).map((p) => idOf(p)!)
+  // Read again at depth 1, so the authors are populated.
+  const docs = ids.length ? await find({ id: { in: ids } }, ids.length) : []
+  const picked = ids.map((id) => docs.find((d) => d.id === id)).filter((d): d is Photo => Boolean(d))
+  if (picked.length >= PILE_PRINTS) return picked.slice(0, PILE_PRINTS)
+  const rest = await find(ids.length ? { id: { not_in: ids } } : {}, PILE_PRINTS - picked.length)
+  return [...picked, ...rest]
 }
 
 export const getEdition = cache(
@@ -116,15 +117,18 @@ export const getEdition = cache(
     const piles = await Promise.all(
       albums.map(async (album): Promise<PileAlbum> => {
         const external = album.source === 'external'
+        // An external YouTube / Vimeo playlist counts films, every other platform photos.
+        const playlist = external && isVideoPlatform(album.platform)
         const [prints, photoCount] = await Promise.all([
           topPrints(album, locale),
           external
-            ? Promise.resolve(album.itemCount ?? 0)
+            ? Promise.resolve(playlist ? 0 : (album.itemCount ?? 0))
             : payload
                 .count({ collection: 'photos', where: { and: [{ album: { equals: album.id } }, visible] }, overrideAccess: false })
                 .then((r) => r.totalDocs),
         ])
-        const videoCount = videos.filter((v) => idOf(v.album) === album.id).length
+        const linkedVideos = videos.filter((v) => idOf(v.album) === album.id).length
+        const videoCount = playlist ? Math.max(linkedVideos, album.itemCount ?? 0) : linkedVideos
         return {
           album,
           prints,
@@ -136,6 +140,7 @@ export const getEdition = cache(
       }),
     )
 
+    const albumIds = new Set(piles.map((p) => p.album.id))
     const authors = new Set<number>()
     for (const p of piles) {
       const a = idOf(p.album.author as Contributor | number | null)
@@ -156,8 +161,9 @@ export const getEdition = cache(
       albums: piles,
       videos,
       counts: {
-        photos: piles.reduce((n, p) => n + (p.external ? 0 : p.photoCount), 0),
-        videos: videos.length,
+        photos: piles.reduce((n, p) => n + p.photoCount, 0),
+        // Films filed under an album are already in that album's count.
+        videos: piles.reduce((n, p) => n + p.videoCount, 0) + videos.filter((v) => !albumIds.has(idOf(v.album) ?? 0)).length,
         authors: authors.size,
       },
     }

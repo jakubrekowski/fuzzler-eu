@@ -64,18 +64,17 @@ export const createEditionPage: CollectionAfterChangeHook<Season> = async ({ doc
           slug: ARCHIVE_PAGE_SLUG,
           generateSlug: false,
           _status: 'published',
-          hero: { type: 'none' },
-          appearance: { skin: 'archive' },
-          layout: [
-            {
-              blockType: 'archiveHeader',
+          hero: {
+            type: 'archive',
+            archive: {
               label: 'Archiwum Fuzzlera',
               title: 'Poprzednie edycje',
               accent: 'Fuzzlera',
               showEditions: true,
             },
-            { blockType: 'editionOutline', season: doc.id },
-          ],
+          },
+          appearance: { skin: 'archive' },
+          layout: [{ blockType: 'editionOutline', season: doc.id }],
         } as RequiredDataFromCollectionSlug<'pages'>,
       })
       groupId = group.id
@@ -91,19 +90,17 @@ export const createEditionPage: CollectionAfterChangeHook<Season> = async ({ doc
         _status: 'published',
         parent: groupId,
         edition: doc.id,
-        hero: { type: 'none' },
-        appearance: { skin: 'inherit' },
-        layout: [
-          {
-            blockType: 'archiveHeader',
+        hero: {
+          type: 'archive',
+          archive: {
             label: 'Archiwum Fuzzlera',
             title: seasonName(season, defaultLocale),
             accent: seasonYear(season),
             showEditions: true,
           },
-          { blockType: 'editionOutline', showCommunity: false, showVideos: false },
-          { blockType: 'albumBoard', showFilters: true },
-        ],
+        },
+        appearance: { skin: 'inherit' },
+        layout: [{ blockType: 'editionOutline' }, { blockType: 'albumBoard', showFilters: true }],
         meta: { description: season.summary },
       } as RequiredDataFromCollectionSlug<'pages'>,
     })

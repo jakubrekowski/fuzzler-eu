@@ -1,0 +1,52 @@
+.album-photos {
+  margin-bottom: var(--base);
+
+  &__drop {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 20px;
+    margin-bottom: var(--base);
+    padding: 20px;
+    border: 1px dashed var(--theme-elevation-250);
+    border-radius: var(--style-radius-s);
+
+    &--over {
+      border-color: var(--theme-success-500);
+      background: var(--theme-elevation-50);
+    }
+
+    p {
+      flex: 1 1 260px;
+      margin: 0;
+      color: var(--theme-elevation-600);
+    }
+
+    progress {
+      flex: 1 1 260px;
+      accent-color: var(--theme-success-500);
+    }
+  }
+
+  &__button {
+    margin: 0;
+  }
+
+  &__hint {
+    color: var(--theme-elevation-600);
+  }
+
+  &__ok {
+    color: var(--theme-success-600);
+  }
+
+  &__failed {
+    margin-bottom: var(--base);
+    color: var(--theme-error-600);
+
+    ul {
+      margin: 0 0 12px;
+      padding-left: 20px;
+    }
+  }
+}

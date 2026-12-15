@@ -121,17 +121,9 @@
 .ak-stamp--green {
   --c: var(--ak-stamp-green);
 }
-.ak-stamp--double {
-  position: relative;
+.ak-stamp--info {
   padding: 0.32em 0.7em 0.24em;
-}
-/* inner rule drawn as a line, so the paper shows through between the two rules */
-.ak-stamp--double::after {
-  content: '';
-  position: absolute;
-  inset: 3px;
-  border: 1.5px solid var(--c);
-  border-radius: 2px;
+  border-width: 2px;
 }
 
 .ak-pstamp {
@@ -274,6 +266,12 @@
 .ak-instax--wide .ak-frame {
   aspect-ratio: 99 / 62;
 }
+.ak-instax--wide figcaption {
+  font-size: min(var(--w, 200px) * 0.085, 36px);
+}
+.ak-instax--wide figcaption .ak-lic {
+  font-size: min(var(--w, 200px) * 0.046, 16px);
+}
 .ak-instax > .ak-pstamp {
   position: absolute;
   right: 5%;
@@ -306,25 +304,25 @@
   width: 100%;
   transition: transform 0.28s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
-.ak-pile .ak-instax:nth-child(1) {
-  transform: rotate(-9deg) translate(-6px, 6px);
+.ak-pile .ak-instax:nth-last-child(3) {
+  transform: var(--lie, rotate(-9deg) translate(-6px, 6px));
 }
-.ak-pile .ak-instax:nth-child(2) {
-  transform: rotate(6deg) translate(8px, 2px);
+.ak-pile .ak-instax:nth-last-child(2) {
+  transform: var(--lie, rotate(6deg) translate(8px, 2px));
 }
-.ak-pile .ak-instax:nth-child(3) {
+.ak-pile .ak-instax:nth-last-child(1) {
   transform: rotate(-2deg);
 }
-a:hover > .ak-pile .ak-instax:nth-child(1),
-a:focus-visible > .ak-pile .ak-instax:nth-child(1) {
+a:hover > .ak-pile .ak-instax:nth-last-child(3),
+a:focus-visible > .ak-pile .ak-instax:nth-last-child(3) {
   transform: rotate(-16deg) translate(-22%, 3%);
 }
-a:hover > .ak-pile .ak-instax:nth-child(2),
-a:focus-visible > .ak-pile .ak-instax:nth-child(2) {
+a:hover > .ak-pile .ak-instax:nth-last-child(2),
+a:focus-visible > .ak-pile .ak-instax:nth-last-child(2) {
   transform: rotate(13deg) translate(22%, 1%);
 }
-a:hover > .ak-pile .ak-instax:nth-child(3),
-a:focus-visible > .ak-pile .ak-instax:nth-child(3) {
+a:hover > .ak-pile .ak-instax:nth-last-child(1),
+a:focus-visible > .ak-pile .ak-instax:nth-last-child(1) {
   transform: rotate(-1deg) translateY(-6px);
 }
 .ak-pcell {
@@ -336,7 +334,7 @@ a:focus-visible > .ak-pile .ak-instax:nth-child(3) {
 .ak-pcell:focus-visible {
   outline: none;
 }
-.ak-pcell:focus-visible .ak-pile .ak-instax:nth-child(3),
+.ak-pcell:focus-visible .ak-pile .ak-instax:nth-last-child(1),
 .ak-pcell:focus-visible > .ak-instax {
   outline: 3px solid var(--ak-stamp-red);
   outline-offset: 4px;
@@ -730,10 +728,11 @@ a:focus-visible > .ak-pile .ak-instax:nth-child(3) {
 /* ============================== ARCHIVE HEADER ============================== */
 
 .ak-hero {
-  padding: 56px 0 40px;
+  padding-bottom: 40px;
 }
 .ak-hero .ak-wrap {
   position: relative;
+  padding-top: 56px;
 }
 /* embossed label-maker tape: black vinyl, letters pressed up to white, notched ends */
 .ak-dymo {
@@ -777,7 +776,7 @@ a.ak-dymo:focus-visible {
 .ak-hero .ak-postit {
   position: absolute;
   right: 0;
-  top: 30px;
+  top: 86px;
   width: 230px;
   font-size: 26px;
   --r: 4deg;
@@ -800,7 +799,7 @@ a.ak-dymo:focus-visible {
   list-style: none;
 }
 .ak-tabs a,
-.ak-tabs label {
+.ak-tabs button {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -818,21 +817,22 @@ a.ak-dymo:focus-visible {
   transition: background-color 0.15s;
 }
 .ak-tabs a span,
-.ak-tabs label span {
+.ak-tabs button span {
   font-weight: 500;
   color: var(--ak-typed-dim);
 }
-.ak-tabs a[aria-current='page'] {
+.ak-tabs a[aria-current='page'],
+.ak-tabs button[aria-pressed='true'] {
   background-color: #d4ab62;
   padding-top: 14px;
   color: #1d160e;
 }
 .ak-tabs a:hover:not([aria-current]),
-.ak-tabs label:hover {
+.ak-tabs button:hover:not([aria-pressed='true']) {
   background-color: #c39a57;
 }
 .ak-tabs a:focus-visible,
-.ak-tabs label:focus-visible {
+.ak-tabs button:focus-visible {
   outline: 3px solid var(--ak-stamp-red);
   outline-offset: 2px;
 }
@@ -850,9 +850,6 @@ a.ak-dymo:focus-visible {
 }
 .ak-ed--flip .ak-ed-text {
   order: 2;
-}
-.ak-ed--flip .ak-strip {
-  order: 3;
 }
 .ak-ed-text .ak-no {
   font: 600 13px var(--ak-f-mono);
@@ -932,58 +929,12 @@ a.ak-dymo:focus-visible {
   top: -30px;
   z-index: 2;
 }
-.ak-strip {
-  grid-column: 1 / -1;
-  margin-top: 30px;
-}
-.ak-strip h3 {
-  font: 700 13px var(--ak-f-mono);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--ink-mute);
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-.ak-strip h3::after {
-  content: '';
-  flex: 1;
-  height: 1px;
-  background: var(--line);
-}
-.ak-piles {
-  display: flex;
-  gap: 52px;
-  flex-wrap: wrap;
-  margin-top: 30px;
-  padding-left: 24px;
-}
-.ak-piles .ak-pile {
-  --w: 150px;
-}
-.ak-piles .ak-pile .ak-instax figcaption {
-  display: none;
-}
-.ak-who {
-  display: block;
-  margin-top: 22px;
-  text-align: center;
-  font: 700 26px/1 var(--ak-f-hand);
-  color: var(--ink);
-}
-.ak-who small {
-  display: block;
-  font: 500 11px var(--ak-f-mono);
-  color: var(--ink-mute);
-  margin-top: 6px;
-  letter-spacing: 0.06em;
-}
 .ak-video .ak-instax {
-  --w: 250px;
+  transform: rotate(var(--tilt, 0deg));
   transition: transform 0.2s;
 }
 .ak-video:hover .ak-instax {
-  transform: translateY(-3px) rotate(-1deg);
+  transform: translateY(-4px) rotate(calc(var(--tilt, 0deg) * -0.4));
 }
 .ak-play {
   position: absolute;
@@ -1026,6 +977,9 @@ a.ak-dymo:focus-visible {
   gap: 24px;
   flex-wrap: wrap;
 }
+.ak-hl {
+  color: var(--ak-stamp-red);
+}
 .ak-gal h2,
 .ak-album h1 {
   font-size: clamp(48px, 6vw, 88px);
@@ -1042,19 +996,54 @@ a.ak-dymo:focus-visible {
 .ak-crumbs a {
   color: var(--ink-dim);
 }
+/* mosaic: spans come from archive/mosaic.ts; the column gap is the tiles' own padding, so that
+   rows of 3, 4 and 5 tiles share one 60-column grid */
 .ak-board {
+  /* leaves air between the tilted prints of neighbouring piles */
+  --gap: 60px;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 64px 40px;
-  padding: 72px 12px 24px;
-  margin: 0;
+  grid-template-columns: repeat(60, minmax(0, 1fr));
+  grid-auto-flow: row dense;
+  align-items: start;
+  row-gap: 64px;
+  padding: 72px 0 24px;
+  margin: 0 calc(12px - var(--gap) / 2);
   list-style: none;
 }
 .ak-board > li {
+  grid-column: span var(--c);
+  grid-row: span var(--r);
+  padding-inline: calc(var(--gap) / 2);
   container-type: inline-size;
 }
+/* prints stop growing and stay in the middle of a wider cell */
+.ak-board > li > * {
+  --print: min(100cqi, var(--max, 290px));
+  width: var(--print);
+  margin-inline: auto;
+}
+/* films barely tilt, so they need less air and can be wider than a pile */
+.ak-board > .ak-film {
+  --max: 300px;
+  align-self: center;
+  padding-inline: calc(var(--gap) / 4);
+}
+.ak-board > .ak-film--big {
+  --max: 480px;
+}
+/* fanned out prints go over the neighbours */
+.ak-board > li:hover,
+.ak-board > li:focus-within {
+  z-index: 1;
+}
+.ak-board .ak-pile .ak-instax:nth-last-child(3) {
+  --lie: rotate(-6deg) translate(-2%, 2%);
+}
+.ak-board .ak-pile .ak-instax:nth-last-child(2) {
+  --lie: rotate(4.5deg) translate(3%, 1%);
+}
 .ak-board .ak-pile {
-  --w: 100cqi;
+  --w: var(--print);
   width: 100%;
 }
 .ak-board .ak-meta {
@@ -1075,33 +1064,6 @@ a.ak-dymo:focus-visible {
   font: 500 15px var(--ak-f-mono);
   color: var(--ink-mute);
 }
-/* filters without JS: radio + :has() */
-.ak-filter {
-  position: absolute;
-  opacity: 0;
-  pointer-events: none;
-}
-.ak-gal:has(#ak-f-all:checked) label[for='ak-f-all'],
-.ak-gal:has(#ak-f-official:checked) label[for='ak-f-official'],
-.ak-gal:has(#ak-f-community:checked) label[for='ak-f-community'],
-.ak-gal:has(#ak-f-video:checked) label[for='ak-f-video'],
-.ak-gal:has(#ak-f-external:checked) label[for='ak-f-external'] {
-  background-color: #d4ab62;
-  padding-top: 14px;
-  color: #1d160e;
-}
-.ak-gal:has(.ak-filter:focus-visible) .ak-tabs label:has(+ *),
-.ak-filter:focus-visible + label {
-  outline: 3px solid var(--ak-stamp-red);
-  outline-offset: 2px;
-}
-.ak-gal:has(#ak-f-official:checked) .ak-board > li:not([data-kind~='official']),
-.ak-gal:has(#ak-f-community:checked) .ak-board > li:not([data-kind~='community']),
-.ak-gal:has(#ak-f-video:checked) .ak-board > li:not([data-kind~='video']),
-.ak-gal:has(#ak-f-external:checked) .ak-board > li:not([data-kind~='external']) {
-  display: none;
-}
-
 /* ============================== ALBUM PAGE ============================== */
 
 .ak-album {
@@ -1407,8 +1369,7 @@ a.ak-dymo:focus-visible {
   .ak-ed > .ak-wrap {
     grid-template-columns: 1fr;
   }
-  .ak-ed--flip .ak-ed-text,
-  .ak-ed--flip .ak-strip {
+  .ak-ed--flip .ak-ed-text {
     order: 0;
   }
   .ak-table,
@@ -1428,8 +1389,15 @@ a.ak-dymo:focus-visible {
   .ak-table--1 .ak-folder:nth-child(1) {
     transform: rotate(-3deg);
   }
-  .ak-board {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .ak-board > li {
+    grid-column: span var(--nc);
+    grid-row: span var(--nr);
+  }
+  .ak-board > .ak-film {
+    --max: 300px;
+  }
+  .ak-board > .ak-film--narrow-big {
+    --max: 480px;
   }
   .ak-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1457,18 +1425,12 @@ a.ak-dymo:focus-visible {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .ak-board {
-    gap: 48px 24px;
-    padding-inline: 8px;
+    --gap: 36px;
+    row-gap: 48px;
+    margin-inline: calc(8px - var(--gap) / 2);
   }
   .ak-f-post {
     display: none;
-  }
-  .ak-piles {
-    gap: 40px;
-    padding-left: 12px;
-  }
-  .ak-piles .ak-pile {
-    --w: 128px;
   }
   .ak-facts {
     gap: 20px;
@@ -1479,6 +1441,7 @@ a.ak-dymo:focus-visible {
 }
 @media (prefers-reduced-motion: reduce) {
   .ak-pile .ak-instax,
+  .ak-video .ak-instax,
   .ak-folder,
   .ak-folder__sheet,
   .ak-grid .ak-instax {

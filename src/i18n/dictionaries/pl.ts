@@ -94,7 +94,6 @@ export const pl = {
     official: 'Zdjęcia oficjalne',
     community: 'Fotki uczestników',
     video: 'Wideo',
-    communityVideos: 'Wideo uczestników',
     archived: 'Archiwum',
     archivedStamp: 'Zarchiwizowano',
     pilot: 'Pilot',
@@ -118,13 +117,12 @@ export const pl = {
     kindOfficial: 'Oficjalne',
     kindCommunity: 'Uczestnicy',
     kindVideo: 'Wideo',
-    kindExternal: 'Zewnętrzne',
     albumOfficial: 'Oficjalne',
     albumCommunity: 'Uczestnik',
     emptyBoard: 'Albumy tej edycji jeszcze się nie wywołały. Zajrzyj wkrótce.',
     page: (n: number, total: number) => `strona ${n} z ${total}`,
     authorsLabel: 'Autorzy',
-    licenseNote: (license: string) => `licencja: ${license}, chyba że przy zdjęciu podano inaczej`,
+    licenseNote: (license: string) => `licencja: ${license}`,
     prevPage: 'Poprzednie',
     nextPage: (n: number) =>
       n === 1
