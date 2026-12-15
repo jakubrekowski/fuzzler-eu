@@ -55,7 +55,7 @@ export const plUi = {
     published: 'Opublikowano',
   },
   postsArchive: {
-    allNews: 'Wszystkie wieści',
+    allNews: 'Wszystkie wpisy',
   },
   homeHero: {
     eyebrow: 'Furr MeetUp · Edycja 03 · Wrzesień 2026',

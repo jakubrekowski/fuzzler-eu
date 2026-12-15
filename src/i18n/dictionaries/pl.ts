@@ -22,10 +22,10 @@ export const pl = {
   },
   common: {
     home: 'Strona główna',
-    news: 'Wieści',
+    news: 'FuzzNews',
     search: 'Szukaj',
     readMore: 'Czytaj dalej',
-    backToNews: 'Wróć do wieści',
+    backToNews: 'Wróć do FuzzNews',
     close: 'Zamknij',
     open: 'Otwórz',
     previous: 'Poprzednia',
@@ -53,12 +53,12 @@ export const pl = {
     emptyTitle: 'Nic nie znaleźliśmy',
     emptyHint: 'Spróbuj innej frazy albo wyczyść filtr kategorii.',
     archiveDescription:
-      'Wpisy z poprzednich edycji. Zostają w sieci, ale nie zaśmiecają bieżących wieści.',
+      'Wpisy z poprzednich edycji. Zostają w sieci, ale nie mieszają się z bieżącymi.',
   },
   article: {
     editorial: 'Redakcja',
     inThisPost: 'W tym wpisie',
-    allNews: 'Wszystkie wieści',
+    allNews: 'Wszystkie wpisy',
     readNextLead: 'Czytaj',
     readNextAccent: 'dalej',
     facts: {
@@ -71,8 +71,8 @@ export const pl = {
   seasons: {
     archive: 'Archiwum',
     empty: 'Ten sezon nie ma jeszcze wpisów.',
-    backToCurrent: 'Wróć do bieżących wieści',
-    metaTitleSuffix: 'archiwum wieści',
+    backToCurrent: 'Wróć do bieżących wpisów',
+    metaTitleSuffix: 'archiwum FuzzNews',
     metaDescription: (title: string) => `Wpisy z edycji ${title}.`,
     until: (date: string) => `do ${date}`,
     since: (date: string) => `od ${date}`,
@@ -157,7 +157,7 @@ export const pl = {
     description:
       'Ta strona nie istnieje albo zmieniła adres. Wróć na start i znajdź to, czego szukasz.',
     goHome: 'Wróć na start',
-    goNews: 'Zobacz wieści',
+    goNews: 'Zobacz FuzzNews',
   },
 }
 
