@@ -42,7 +42,7 @@ export async function Footer() {
                   mediaSize="thumbnail"
                   size="180px"
                   htmlElement={null}
-                  imgClassName="h-10 w-auto object-contain"
+                  imgClassName="fz-logo-ink h-10 w-auto object-contain"
                 />
               ) : useWideLogo ? (
                 <FuzzlerWordmark className="h-11 w-auto text-cream" />
@@ -127,7 +127,7 @@ export async function Footer() {
                       height={20}
                       loading="lazy"
                       decoding="async"
-                      className="size-5 object-contain"
+                      className="fz-logo-ink size-5 object-contain"
                     />
                   </Link>
                 )

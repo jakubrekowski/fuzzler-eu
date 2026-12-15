@@ -126,7 +126,7 @@ export const FormBlock: React.FC<
       {enableIntro && introContent && !hasSubmitted && (
         <RichText className="mb-8 lg:mb-12" data={introContent} enableGutter={false} locale={locale} />
       )}
-      <div className="rounded-2xl bg-graphite p-6 lg:p-8">
+      <div className="fz-sheet fz-form rounded-2xl bg-graphite p-6 lg:p-8">
         <FormProvider {...formMethods}>
           {!isLoading && hasSubmitted && confirmationType === 'message' && (
             <RichText data={confirmationMessage} locale={locale} />

@@ -186,7 +186,7 @@ const InteractiveMapInner: React.FC<Props> = ({ points, maxZoom, title }) => {
                   onFocus={() => peek(point.id, true)}
                   onBlur={() => peek(point.id, false)}
                   className={cn(
-                    'inline-flex items-center gap-2 rounded-full border border-veil/15 px-3 py-1.5 text-sm font-semibold text-cream transition-colors hover:border-orange hover:text-orange focus-visible:outline-2 focus-visible:outline-orange',
+                    'fz-place inline-flex items-center gap-2 rounded-full border border-veil/15 px-3 py-1.5 text-sm font-semibold text-cream transition-colors hover:border-orange hover:text-orange focus-visible:outline-2 focus-visible:outline-orange',
                     point.kind === 'venue' && 'border-orange/60',
                   )}
                 >

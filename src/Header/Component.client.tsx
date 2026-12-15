@@ -72,13 +72,14 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({ data }) => {
           : 'py-4 md:py-6 bg-transparent border-transparent',
         mobileMenuOpen && 'bg-graphite-dark border-veil/10',
       )}
+      data-site-header={isScrolled || mobileMenuOpen ? 'solid' : 'clear'}
       {...(theme ? { 'data-theme': theme } : {})}
     >
       <div className="container flex min-w-0 max-w-full flex-col">
         <div className="flex min-w-0 w-full max-w-full items-center justify-between gap-3">
           <Link href={routes.home(locale)} className="flex min-w-0 flex-1 shrink items-center gap-2.5 sm:gap-3.5">
             {logoType === 'media' && logoMedia ? (
-              <span className="block min-w-0 max-w-[min(8.5rem,42vw)] sm:max-w-[min(10rem,48vw)] overflow-hidden">
+              <span className="fz-logo-img block min-w-0 max-w-[min(8.5rem,42vw)] sm:max-w-[min(10rem,48vw)] overflow-hidden">
                 <Media
                   resource={logoMedia}
                   mediaSize="thumbnail"
@@ -86,7 +87,7 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({ data }) => {
                   size="160px"
                   htmlElement={null}
                   pictureClassName="block max-w-full"
-                  imgClassName="h-7 max-h-8 w-auto max-w-full object-contain object-left sm:h-8 sm:max-h-9 md:h-9 md:max-h-10"
+                  imgClassName="fz-logo-ink h-7 max-h-8 w-auto max-w-full object-contain object-left sm:h-8 sm:max-h-9 md:h-9 md:max-h-10"
                 />
               </span>
             ) : useWideLogo ? (

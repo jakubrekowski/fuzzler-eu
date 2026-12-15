@@ -21,7 +21,7 @@ export const SocialBlockComponent: React.FC<SocialBlockProps> = (props) => {
       {/* Plain link columns that share the full width, however many links there are */}
       <ul className="grid grid-cols-1 gap-x-8 sm:grid-cols-2 lg:grid-cols-[repeat(auto-fit,minmax(14rem,1fr))]">
         {links?.map((link, index) => (
-          <li key={index} className="border-t border-veil/15">
+          <li key={index} className="fz-tag border-t border-veil/15">
             <a
               href={link.url}
               target="_blank"
@@ -37,7 +37,7 @@ export const SocialBlockComponent: React.FC<SocialBlockProps> = (props) => {
                   height={28}
                   loading="lazy"
                   decoding="async"
-                  className="absolute inset-0 size-7 object-contain transition-opacity duration-200 group-hover:opacity-0"
+                  className="fz-logo-ink absolute inset-0 size-7 object-contain transition-opacity duration-200 group-hover:opacity-0"
                 />
                 <img
                   src={`https://cdn.simpleicons.org/${link.icon}${DARK_BRANDS.has(link.icon.toLowerCase()) ? '/ff9a42' : ''}`}

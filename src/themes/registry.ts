@@ -30,7 +30,7 @@ export const siteThemes = {
   water: {
     label: 'Woda — Low tide',
     modes: ['dark', 'light'],
-    themeColor: { dark: '#0a1a24', light: '#eef2ec' },
+    themeColor: { dark: '#0a1a24', light: '#eef4f3' },
   },
 } as const satisfies Record<string, SiteThemeDefinition>
 

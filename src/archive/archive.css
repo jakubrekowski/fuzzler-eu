@@ -64,6 +64,56 @@
   --secondary: rgba(42, 33, 24, 0.08);
   --secondary-foreground: var(--ak-typed);
   --ring: var(--ak-stamp-red);
+
+  /* roles the site theme paints dark: grounds become paper, washes and hairlines ink */
+  color-scheme: light;
+  --surface-0: var(--ak-paper);
+  --veil: #2a2118;
+  --background: var(--ak-paper);
+  --popover: var(--ak-paper);
+  --popover-foreground: var(--ak-typed);
+  --muted: #e6dcc3;
+  --accent-foreground: var(--ak-print);
+  --accent-strong: #7c2019;
+  --accent-glow: rgba(184, 53, 42, 0.25);
+  --signal-red: var(--ak-stamp-red);
+  --signal-green: var(--ak-stamp-green);
+  --signal-indigo: var(--ak-stamp-blue);
+  --signal-indigo-deep: #1c3363;
+  --on-signal: var(--ak-print);
+  --destructive: var(--ak-stamp-red);
+  --destructive-foreground: var(--ak-print);
+  --success: var(--ak-stamp-green);
+  --warning: #8a5a12;
+  --error: var(--ak-stamp-red);
+  --panel-bg: transparent;
+  --panel-ink: var(--ak-typed);
+  --glow-bg: transparent;
+  --glow-strong-bg: transparent;
+  --hero-art-bg: #f7f1e1 var(--ak-tx-sheet);
+  --hero-art-shadow: rgba(50, 30, 5, 0.55);
+}
+
+/* links to a section (#albumy) stop below the fixed site header */
+[data-page-skin='archive'] section[id] {
+  scroll-margin-top: var(--header-h);
+}
+
+/* site header over cardboard: printed in ink until it gets its own dark bar on scroll */
+body:has([data-page-skin='archive']) [data-site-header='clear'] {
+  --ink: #2a2118;
+  --ink-dim: #3f3426;
+  --veil: #2a2118;
+}
+body:has([data-page-skin='archive']) [data-site-header='clear'] a[lang]:hover {
+  color: #9a2b22;
+}
+[data-site-header] .fz-logo-img img {
+  transition: filter 200ms;
+}
+/* an uploaded logo is made for the dark bar (white): print it in ink too */
+body:has([data-page-skin='archive']) [data-site-header='clear'] .fz-logo-img img {
+  filter: brightness(0) opacity(0.86);
 }
 
 /* blocks sit on one sheet: no rules between them */
@@ -513,6 +563,12 @@ a:focus-visible > .ak-pile .ak-instax:nth-last-child(1) {
 .ak-btn[aria-disabled='true'] {
   opacity: 0.4;
   pointer-events: none;
+}
+
+.ak-btn--big {
+  min-height: 68px;
+  padding: 0 40px;
+  font-size: 24px;
 }
 
 .ak-kicker {
@@ -1145,6 +1201,11 @@ a.ak-dymo:focus-visible {
   font: 500 13px var(--ak-f-mono);
   color: var(--ink-mute);
 }
+.ak-back {
+  display: flex;
+  justify-content: center;
+  margin-top: 72px;
+}
 .ak-more--prev {
   margin-top: 32px;
 }
@@ -1280,81 +1341,6 @@ a.ak-dymo:focus-visible {
 }
 .ak-lb__report a {
   color: #e8e2d6;
-}
-
-/* ============================== STANDARD BLOCKS IN THE SKIN ============================== */
-
-/* CTA band → index card with a rubber-stamp button */
-[data-page-skin='archive'] [data-block='cta'] > section {
-  width: min(1200px, 100% - 2 * clamp(20px, 4vw, 48px));
-  margin: 24px auto 40px;
-  background: var(--ak-print) !important;
-  background-image:
-    linear-gradient(rgba(184, 53, 42, 0.45), rgba(184, 53, 42, 0.45)) 0 62px / 100% 2px no-repeat,
-    repeating-linear-gradient(transparent 0 31px, rgba(44, 74, 134, 0.18) 31px 32px) !important;
-  color: var(--ak-typed);
-  transform: rotate(-0.5deg);
-  box-shadow:
-    0 1px 2px rgba(80, 50, 10, 0.25),
-    0 20px 28px -18px rgba(80, 50, 10, 0.65);
-  overflow: visible;
-}
-[data-page-skin='archive'] [data-block='cta'] .text-panel-ink,
-[data-page-skin='archive'] [data-block='cta'] [class*='text-panel-ink'] {
-  color: var(--ak-typed) !important;
-}
-[data-page-skin='archive'] [data-block='cta'] h2,
-[data-page-skin='archive'] [data-block='cta'] h3 {
-  text-transform: none !important;
-}
-[data-page-skin='archive'] [data-block='cta'] p {
-  font-family: var(--ak-f-mono);
-  font-size: 15px;
-}
-[data-page-skin='archive'] [data-block='cta'] a {
-  border: 3px solid var(--ak-stamp-red) !important;
-  border-radius: 2px !important;
-  background: transparent !important;
-  color: var(--ak-stamp-red) !important;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  transform: rotate(-3deg);
-  box-shadow: none !important;
-}
-[data-page-skin='archive'] [data-block='cta'] a:hover {
-  background: var(--ak-stamp-red) !important;
-  color: var(--ak-print) !important;
-}
-
-/* content → typed sheet */
-[data-page-skin='archive'] [data-block='content'] > div {
-  border: 0;
-}
-[data-page-skin='archive'] [data-block='content'] .prose,
-[data-page-skin='archive'] [data-block='content'] p {
-  font-family: var(--ak-f-mono);
-}
-
-/* single image → print with a clip */
-[data-page-skin='archive'] [data-block='mediaBlock'] img {
-  border: 12px solid var(--ak-print);
-  border-radius: 0 !important;
-  box-shadow: 0 22px 30px -18px rgba(80, 50, 10, 0.7);
-  transform: rotate(-0.8deg);
-}
-
-/* gallery block → prints */
-[data-page-skin='archive'] [data-block='gallery'] img {
-  border: 8px solid var(--ak-instax);
-  border-bottom-width: 28px;
-  border-radius: 0 !important;
-  box-shadow: 0 10px 18px -8px rgba(80, 50, 10, 0.55);
-}
-
-/* FAQ → stamped index cards */
-[data-page-skin='archive'] [data-block='faq'] details,
-[data-page-skin='archive'] [data-block='faq'] [data-state] {
-  background: var(--ak-paper);
 }
 
 /* ============================== RESPONSIVE ============================== */

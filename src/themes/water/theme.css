@@ -1,6 +1,7 @@
 /*
  * Woda — "Low tide".
  * Palette: #C8D5C7 · #86B1AC · #3E767E · #173C4A · #0A1A24 (0 → 100 %).
+ * Living blues on top of it: #4CC4F5 (lagoon) · #1E8FE6 (azure) · #0D55B8 (cobalt).
  * Two modes: deep water (dark) and shallows (light). `data-mode` is set before first paint
  * by the inline script in the root layout; without it the theme falls back to dark.
  */
@@ -12,47 +13,75 @@
   --tide-50: #3e767e;
   --tide-75: #173c4a;
   --tide-100: #0a1a24;
+  --lagoon: #4cc4f5;
+  --azure: #1e8fe6;
+  --cobalt: #0d55b8;
   --gradient-low-tide: linear-gradient(
     180deg,
     var(--tide-0) 0%,
-    var(--tide-25) 25%,
-    var(--tide-50) 50%,
-    var(--tide-75) 75%,
+    #7cc4d8 22%,
+    var(--azure) 50%,
+    #0f4580 76%,
     var(--tide-100) 100%
   );
 
   /* Deep water */
   --surface-0: #0a1a24;
-  --surface-1: #11303b;
+  --surface-1: #0f2e42;
   --ink: #dfe8de;
-  --ink-dim: #a9c3bf;
+  --ink-dim: #a9c5cc;
   --line: rgba(200, 213, 199, 0.14);
   --veil: #c8d5c7;
 
-  --accent: #86b1ac;
-  --accent-strong: #3e767e;
-  --accent-hover: #a2c6c1;
-  --accent-glow: rgba(134, 177, 172, 0.45);
+  --accent: #62c3ec;
+  --accent-strong: #1b76b8;
+  --accent-hover: #8ad4f3;
+  --accent-glow: rgba(30, 143, 230, 0.5);
   --on-accent: #0a1a24;
 
   --signal-red: #e8907f;
   --signal-green: #a8dcbd;
-  --signal-indigo: #173c4a;
-  --signal-indigo-deep: #0a1a24;
+  --signal-indigo: #155fb5;
+  --signal-indigo-deep: #0b2f5c;
   --on-signal: #0a1a24;
 
   --panel-bg:
-    radial-gradient(60% 140% at 100% 0%, rgba(255, 255, 255, 0.28), transparent 65%),
-    linear-gradient(180deg, var(--tide-0) 0%, var(--tide-25) 100%);
+    radial-gradient(45% 140% at 0% 100%, rgba(30, 143, 230, 0.55), transparent 65%),
+    radial-gradient(60% 140% at 100% 0%, rgba(255, 255, 255, 0.4), transparent 65%),
+    linear-gradient(180deg, var(--tide-0) 0%, #74c3de 100%);
   --panel-ink: #0a1a24;
 
-  --glow-bg: linear-gradient(180deg, #1f4a57 0%, var(--tide-75) 38%, var(--tide-100) 100%);
+  --glow-bg:
+    radial-gradient(70% 70% at 85% 10%, rgba(30, 143, 230, 0.42) 0%, transparent 65%),
+    radial-gradient(60% 60% at 10% 0%, rgba(76, 196, 245, 0.2) 0%, transparent 65%),
+    linear-gradient(180deg, #17506b 0%, #123c55 38%, var(--tide-100) 100%);
   --glow-strong-bg:
-    radial-gradient(80% 60% at 25% 15%, rgba(62, 118, 126, 0.45) 0%, transparent 60%),
-    linear-gradient(180deg, #0f2833 0%, var(--tide-100) 85%);
+    radial-gradient(80% 60% at 25% 15%, rgba(30, 143, 230, 0.36) 0%, transparent 60%),
+    radial-gradient(55% 50% at 90% 75%, rgba(13, 85, 184, 0.34) 0%, transparent 60%),
+    radial-gradient(40% 35% at 85% 10%, rgba(76, 196, 245, 0.16) 0%, transparent 70%),
+    linear-gradient(180deg, #0d2c44 0%, var(--tide-100) 85%);
+
+  --hero-pool: radial-gradient(closest-side, rgba(30, 143, 230, 0.42), rgba(13, 85, 184, 0.18) 55%, transparent);
+
+  /* Ambient light behind page blocks — four pools, rotated by `.fz-block` position */
+  --pool-1: radial-gradient(42% 75% at 0% 20%, rgba(30, 143, 230, 0.26), transparent 70%);
+  --pool-2:
+    radial-gradient(38% 70% at 100% 45%, rgba(45, 160, 240, 0.2), transparent 70%),
+    radial-gradient(30% 50% at 0% 100%, rgba(13, 85, 184, 0.22), transparent 70%);
+  --pool-3:
+    radial-gradient(38% 65% at 100% 0%, rgba(13, 85, 184, 0.36), transparent 70%),
+    radial-gradient(30% 45% at 0% 100%, rgba(45, 160, 240, 0.15), transparent 70%);
+  --pool-4: radial-gradient(44% 70% at 10% 100%, rgba(30, 143, 230, 0.24), transparent 70%);
 
   --hero-art-bg: var(--gradient-low-tide);
   --hero-art-shadow: rgba(10, 26, 36, 0.8);
+
+  --hl-bg: linear-gradient(100deg, #a5e3fb 0%, var(--lagoon) 35%, #3b9df0 70%, var(--lagoon) 100%);
+  --btn-bg: linear-gradient(135deg, #8fdcf8 0%, #56bdf0 45%, #3b9df0 100%);
+  --card-sheen: radial-gradient(120% 80% at 0% 0%, rgba(30, 143, 230, 0.2), transparent 60%);
+  --footer-bg:
+    radial-gradient(60% 80% at 15% 120%, rgba(13, 85, 184, 0.6), transparent 70%),
+    radial-gradient(40% 60% at 95% 110%, rgba(76, 196, 245, 0.22), transparent 70%);
 
   /* Wave-lines decor */
   --wave-stroke: var(--tide-0);
@@ -63,34 +92,58 @@
 [data-site-theme='water'][data-mode='light'] {
   color-scheme: light;
 
-  --surface-0: #eef2ec;
-  --surface-1: #dfe7dd;
+  --surface-0: #eef4f3;
+  --surface-1: #dcebf0;
   --ink: #0a1a24;
   --ink-dim: #2e4c54;
   --line: rgba(10, 26, 36, 0.12);
   --veil: #0a1a24;
 
-  --accent: #3e767e;
-  --accent-strong: #173c4a;
-  --accent-hover: #336870;
-  --accent-glow: rgba(62, 118, 126, 0.35);
+  --accent: #0b5c9c;
+  --accent-strong: #0d4278;
+  --accent-hover: #0a4c82;
+  --accent-glow: rgba(30, 143, 230, 0.4);
   --on-accent: #f4f7f2;
 
   --signal-red: #b4473a;
   --signal-green: #2c7550;
-  --signal-indigo: #86b1ac;
-  --signal-indigo-deep: #3e767e;
+  --signal-indigo: #5bb8e6;
+  --signal-indigo-deep: #1b76b8;
   --on-signal: #f4f7f2;
 
   --panel-bg:
-    radial-gradient(60% 140% at 100% 0%, rgba(134, 177, 172, 0.3), transparent 65%),
-    linear-gradient(180deg, var(--tide-75) 0%, var(--tide-100) 100%);
+    radial-gradient(60% 140% at 100% 0%, rgba(30, 143, 230, 0.55), transparent 65%),
+    radial-gradient(45% 120% at 0% 100%, rgba(13, 85, 184, 0.5), transparent 65%),
+    linear-gradient(180deg, #14486b 0%, #0b2338 100%);
   --panel-ink: #dfe8de;
 
-  --glow-bg: linear-gradient(180deg, var(--tide-0) 0%, #a9c6c0 70%, var(--tide-25) 100%);
-  --glow-strong-bg: linear-gradient(180deg, #dbe5d9 0%, #eef2ec 85%);
+  --glow-bg:
+    radial-gradient(70% 70% at 90% 10%, rgba(76, 196, 245, 0.5) 0%, transparent 65%),
+    linear-gradient(180deg, #cfe0da 0%, #b0d8e2 65%, #8ecbe4 100%);
+  --glow-strong-bg:
+    radial-gradient(80% 60% at 25% 15%, rgba(76, 196, 245, 0.32) 0%, transparent 60%),
+    radial-gradient(55% 50% at 90% 75%, rgba(30, 143, 230, 0.16) 0%, transparent 60%),
+    linear-gradient(180deg, #d5e8ea 0%, #eef4f3 85%);
+
+  --hero-pool: radial-gradient(closest-side, rgba(30, 143, 230, 0.34), rgba(56, 182, 245, 0.16) 50%, transparent);
+
+  --pool-1: radial-gradient(42% 75% at 0% 20%, rgba(76, 196, 245, 0.34), transparent 70%);
+  --pool-2:
+    radial-gradient(38% 70% at 100% 45%, rgba(56, 182, 245, 0.28), transparent 70%),
+    radial-gradient(30% 50% at 0% 100%, rgba(90, 205, 225, 0.24), transparent 70%);
+  --pool-3:
+    radial-gradient(38% 65% at 100% 0%, rgba(76, 196, 245, 0.34), transparent 70%),
+    radial-gradient(30% 45% at 0% 100%, rgba(56, 182, 245, 0.2), transparent 70%);
+  --pool-4: radial-gradient(44% 70% at 10% 100%, rgba(40, 165, 240, 0.28), transparent 70%);
 
   --hero-art-shadow: rgba(23, 60, 74, 0.45);
+
+  --hl-bg: linear-gradient(100deg, #0d4f9e 0%, #0b5c9c 35%, #1270bf 70%, #0b5c9c 100%);
+  --btn-bg: linear-gradient(135deg, #1673bb 0%, #0f6cb0 45%, #0d55b8 100%);
+  --card-sheen: radial-gradient(120% 80% at 0% 0%, rgba(76, 196, 245, 0.3), transparent 60%);
+  --footer-bg:
+    radial-gradient(60% 80% at 15% 120%, rgba(30, 143, 230, 0.35), transparent 70%),
+    radial-gradient(40% 60% at 95% 110%, rgba(76, 196, 245, 0.4), transparent 70%);
 
   --wave-stroke: #f4f7f2;
   --wave-opacity: 0.55;
@@ -111,6 +164,30 @@
   background: var(--glow-bg);
   -webkit-mask-image: none;
   mask-image: none;
+}
+
+/* Two pools of light drifting under the lines. */
+.water-waves__pool {
+  position: absolute;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  will-change: transform;
+}
+
+.water-waves__pool--azure {
+  width: clamp(420px, 60vw, 980px);
+  right: -14%;
+  top: -35%;
+  background: var(--hero-pool);
+  animation: water-pool-a 28s ease-in-out infinite alternate;
+}
+
+.water-waves__pool--lagoon {
+  width: clamp(320px, 44vw, 720px);
+  left: -14%;
+  top: 12%;
+  background: radial-gradient(closest-side, rgba(76, 196, 245, 0.26), transparent);
+  animation: water-pool-b 34s ease-in-out infinite alternate;
 }
 
 .water-waves__layer {
@@ -170,8 +247,139 @@
   }
 }
 
+@keyframes water-pool-a {
+  to {
+    transform: translate3d(-12%, 12%, 0) scale(1.08);
+  }
+}
+
+@keyframes water-pool-b {
+  to {
+    transform: translate3d(16%, -12%, 0) scale(1.12);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .water-waves__layer {
+  .water-waves__layer,
+  .water-waves__pool {
     animation: none;
   }
+}
+
+/* ------------------------------------------------------------------ */
+/* Site-wide life (hook classes live in shared components; mirrors the */
+/* Fuzzler theme's section of the same name).                          */
+/* ------------------------------------------------------------------ */
+
+/* Ambient colour behind page blocks, painted as the wrapper's own background. */
+[data-site-theme='water'] .fz-block:not([data-full-bleed]):nth-child(4n + 1) {
+  background: var(--pool-1);
+}
+[data-site-theme='water'] .fz-block:not([data-full-bleed]):nth-child(4n + 2) {
+  background: var(--pool-2);
+}
+[data-site-theme='water'] .fz-block:not([data-full-bleed]):nth-child(4n + 3) {
+  background: var(--pool-3);
+}
+[data-site-theme='water'] .fz-block:not([data-full-bleed]):nth-child(4n) {
+  background: var(--pool-4);
+}
+
+/* Highlighted words ([[…]] in CMS text): light sliding through water. */
+[data-site-theme='water'] .fz-hl {
+  background-image: var(--hl-bg);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-site-theme='water'] .fz-hl {
+    animation: water-hl-slide 9s ease-in-out infinite alternate;
+  }
+}
+@keyframes water-hl-slide {
+  to {
+    background-position: 100% 0;
+  }
+}
+
+/* Primary button: lagoon → azure, glow and a light sweep on hover. */
+[data-site-theme='water'] .fz-btn-primary {
+  position: relative;
+  overflow: hidden;
+  background-image: var(--btn-bg);
+  box-shadow: 0 10px 28px -12px rgba(30, 143, 230, 0.8);
+  transition:
+    box-shadow 200ms ease,
+    transform 150ms ease,
+    filter 200ms ease;
+}
+[data-site-theme='water'] .fz-btn-primary::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.45) 50%, transparent 70%);
+  transform: translateX(-120%);
+  pointer-events: none;
+}
+[data-site-theme='water'] .fz-btn-primary:hover {
+  filter: saturate(1.1) brightness(1.04);
+  box-shadow:
+    0 14px 34px -12px rgba(30, 143, 230, 0.9),
+    0 0 0 4px rgba(76, 196, 245, 0.18);
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-site-theme='water'] .fz-btn-primary:hover::after {
+    transition: transform 650ms ease;
+    transform: translateX(120%);
+  }
+}
+
+/* Cards: blue sheen from the top corner; lift and a lit rim on hover. */
+[data-site-theme='water'] .fz-card {
+  background-image: var(--card-sheen);
+  transition:
+    transform 250ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 250ms ease,
+    box-shadow 250ms ease;
+}
+@media (hover: hover) {
+  [data-site-theme='water'] .fz-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(76, 196, 245, 0.45);
+    box-shadow:
+      0 24px 48px -24px rgba(4, 20, 36, 0.6),
+      0 18px 50px -30px rgba(30, 143, 230, 0.7);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-site-theme='water'] .fz-card {
+    transition: none;
+  }
+  [data-site-theme='water'] .fz-card:hover {
+    transform: none;
+  }
+}
+
+/* Footer: cobalt depth rising from below, a lit waterline on top. */
+[data-site-theme='water'] .fz-footer {
+  background: var(--footer-bg), var(--surface-0);
+}
+[data-site-theme='water'] .fz-footer::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--cobalt) 15%, var(--azure) 50%, var(--lagoon) 85%, transparent);
+  opacity: 0.8;
+}
+
+/* Hero mascot halo. */
+[data-site-theme='water'] .fz-art-halo {
+  background:
+    radial-gradient(closest-side at 35% 40%, rgba(76, 196, 245, 0.5), transparent),
+    radial-gradient(closest-side at 65% 65%, rgba(13, 85, 184, 0.7), transparent);
 }

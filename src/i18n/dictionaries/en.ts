@@ -90,6 +90,7 @@ export const en: Dictionary = {
     pilot: 'Pilot',
     prevEdition: 'Last edition',
     thatWas: (year: string) => `How ${year} went`,
+    backToFolder: 'Back to the folder',
     openFolder: (year: string) => `Open the ${year} folder`,
     allEditions: 'All editions',
     wholeArchive: 'Whole archive',

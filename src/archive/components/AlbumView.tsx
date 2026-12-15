@@ -148,14 +148,16 @@ export async function AlbumView({ data, season, locale, skin, editionPath, crumb
             totalPhotos={totalPhotos}
           />
 
+          {parent && (
+            <div className="ak-back">
+              <a className="ak-btn ak-btn--big" href={`${parent.path}#albumy`}>
+                {t.backToFolder}
+              </a>
+            </div>
+          )}
+
           <p className="ak-note">
             {t.reportPhoto} <a href={routes.page(locale, 'kontakt')}>{t.reportLink}</a>
-            {parent ? (
-              <>
-                {' · '}
-                <a href={parent.path}>← {parent.name}</a>
-              </>
-            ) : null}
           </p>
         </div>
       </section>

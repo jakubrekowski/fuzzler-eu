@@ -96,17 +96,18 @@ function ScheduleEventCard({
     <div
       onClick={() => onSelect(event)}
       className={cn(
-        'absolute left-0.5 right-0.5 sm:left-1 sm:right-1 rounded-xl sm:rounded-2xl border pointer-events-auto',
+        'fz-event absolute left-0.5 right-0.5 sm:left-1 sm:right-1 rounded-xl sm:rounded-2xl border pointer-events-auto',
         'touch-manipulation cursor-pointer flex flex-col',
         isShort ? 'p-2 px-2.5 sm:p-2.5 sm:px-3' : 'p-3 sm:p-4',
       )}
       style={{
+        '--cat': hex,
         top: `${topPx}px`,
         height: `${Math.max(heightPx, isShort ? 64 : 28)}px`,
         background: `linear-gradient(135deg, ${pastelColor} 0%, ${hex} 100%)`,
         borderColor: `${hex}40`,
         boxShadow: `0 10px 30px -10px ${hex}40, inset 0 0 0 1px rgba(255,255,255,0.1)`,
-      }}
+      } as React.CSSProperties}
     >
       <div
         className={cn(
@@ -307,7 +308,7 @@ export const ScheduleBlockComponent: React.FC<ScheduleBlockProps> = (props) => {
       <div
         key={activeDayId}
         className={cn(
-          'relative bg-graphite-dark/50 border border-veil/10 shadow-2xl',
+          'fz-schedule relative bg-graphite-dark/50 border border-veil/10 shadow-2xl',
           'max-md:-mx-[1.75rem] max-md:w-[calc(100%+3.5rem)] max-md:rounded-none max-md:border-x-0',
           'md:rounded-2xl',
         )}
@@ -333,9 +334,10 @@ export const ScheduleBlockComponent: React.FC<ScheduleBlockProps> = (props) => {
                   <button
                     key={day.id}
                     type="button"
+                    aria-pressed={activeDayId === day.id}
                     onClick={() => handleDayChange(day.id)}
                     className={cn(
-                      'snap-start shrink-0 flex flex-col items-center px-4 py-2.5 rounded-[18px] min-w-[5.5rem]',
+                      'fz-day snap-start shrink-0 flex flex-col items-center px-4 py-2.5 rounded-[18px] min-w-[5.5rem]',
                       'text-[11px] font-bold uppercase tracking-wider transition-colors duration-150',
                       activeDayId === day.id
                         ? 'bg-orange text-on-accent shadow-[0_6px_20px_-6px_var(--accent-glow)]'
@@ -360,9 +362,10 @@ export const ScheduleBlockComponent: React.FC<ScheduleBlockProps> = (props) => {
                   <button
                     key={day.id}
                     type="button"
+                    aria-pressed={activeDayId === day.id}
                     onClick={() => handleDayChange(day.id)}
                     className={cn(
-                      'px-6 py-2 rounded-full text-[13px] font-bold uppercase tracking-widest transition-colors duration-150',
+                      'fz-day px-6 py-2 rounded-full text-[13px] font-bold uppercase tracking-widest transition-colors duration-150',
                       activeDayId === day.id
                         ? 'bg-orange text-on-accent shadow-[0_8px_24px_-8px_var(--accent-glow)]'
                         : 'text-cream-dim/80 hover:text-cream hover:bg-veil/5',
@@ -550,7 +553,7 @@ export const ScheduleBlockComponent: React.FC<ScheduleBlockProps> = (props) => {
 
           <div
             className={cn(
-              'relative bg-graphite-dark border border-veil/10 w-full overflow-hidden shadow-2xl',
+              'fz-sheet relative bg-graphite-dark border border-veil/10 w-full overflow-hidden shadow-2xl',
               'rounded-t-[28px] rounded-b-none max-h-[min(92dvh,720px)] overflow-y-auto',
               'md:rounded-2xl md:max-w-2xl md:max-h-none',
             )}

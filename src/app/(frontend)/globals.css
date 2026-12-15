@@ -8,6 +8,7 @@
 @import '../../themes/water/theme.css';
 /* Edition archive: paper kit + the „archive” page skin (data-page-skin). */
 @import '../../archive/archive.css';
+@import '../../archive/blocks.css';
 
 @custom-variant dark (&:is([data-mode='dark'] *));
 @custom-variant light (&:is([data-mode='light'] *));
@@ -868,6 +869,12 @@ html[data-mode-pref='dark'] .color-mode-toggle [data-pref='dark'] {
     opacity: 1;
     transform: none;
   }
+}
+
+/* Uploaded logos and resting brand icons are made for dark grounds (white): print them in ink
+   in light mode. */
+[data-mode='light'] .fz-logo-ink {
+  filter: brightness(0) opacity(0.9);
 }
 
 .fz-art-halo {

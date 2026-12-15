@@ -18,11 +18,11 @@ export const FAQBlockComponent: React.FC<FAQBlockProps> = (props) => {
       )}
 
       {/* A plain divided list — no card per question */}
-      <div className="max-w-4xl divide-y divide-veil/10 border-y border-veil/10">
+      <div className="fz-faq max-w-4xl divide-y divide-veil/10 border-y border-veil/10">
         {questions?.map((item, index) => {
           const isOpen = openIndex === index
           return (
-            <div key={index}>
+            <div className="fz-faq-item" key={index}>
               <h3>
                 <button
                   type="button"

@@ -1,0 +1,774 @@
+/*
+ * Standard page blocks on a page with the „archive” skin: typed sheets, index cards, post-its,
+ * clippings, tags and stamps instead of the dark site theme. Block markup is shared with the
+ * rest of the site; it only carries `fz-*` hook classes, which are painted here. Colours come
+ * from the theme tokens re-pointed in archive.css.
+ */
+
+/* ============================== COMMON ============================== */
+
+/* no drifting colour blobs: the cardboard is the ground */
+[data-page-skin='archive'] .fz-block {
+  background: none !important;
+}
+[data-page-skin='archive'] :is(.fuzz-glow, .water-waves) {
+  display: none;
+}
+
+[data-page-skin='archive'] :is(.h-section, .fz-head h2) {
+  font-size: clamp(44px, 5.4vw, 76px);
+  line-height: 1.02;
+  letter-spacing: -0.01em;
+  text-transform: none;
+  color: #231c14;
+  filter: url(#ak-ink);
+}
+[data-page-skin='archive'] .fz-head p {
+  font: 400 16px/1.65 var(--ak-f-mono);
+}
+[data-page-skin='archive'] .h-item {
+  text-transform: none;
+  line-height: 1.08;
+}
+[data-page-skin='archive'] .meta {
+  font-family: var(--ak-f-mono);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--ink-mute);
+}
+[data-page-skin='archive'] .eyebrow {
+  font-family: var(--ak-f-mono);
+}
+/* [[marked]] words: red ink, no gradient */
+[data-page-skin='archive'] .fz-hl.fz-hl {
+  background: none;
+  animation: none;
+  color: var(--ak-stamp-red);
+}
+
+/* buttons: the same two as in the rest of the archive */
+[data-page-skin='archive'] .fz-btn:not(.fz-btn-link) {
+  min-height: 44px;
+  border-radius: 8px;
+  letter-spacing: 0.02em;
+}
+[data-page-skin='archive'] :is(.fz-btn-primary, .fz-btn-secondary).fz-btn {
+  background: #2a2118;
+  box-shadow: none;
+  filter: none;
+  color: var(--ak-paper);
+}
+[data-page-skin='archive'] :is(.fz-btn-primary, .fz-btn-secondary).fz-btn:hover {
+  background: #3d3125;
+}
+[data-page-skin='archive'] .fz-btn-primary.fz-btn::after {
+  content: none;
+}
+[data-page-skin='archive'] .fz-btn-outline.fz-btn {
+  border: 2px solid rgba(42, 33, 24, 0.55);
+  color: #2a2118;
+}
+[data-page-skin='archive'] .fz-btn-outline.fz-btn:hover {
+  border-color: #2a2118;
+  background: rgba(255, 250, 235, 0.45);
+}
+
+/* a hero's first link is an outline button filled with the accent */
+[data-page-skin='archive'] .fz-btn-outline.bg-orange {
+  border-color: #2a2118;
+  background: #2a2118;
+  color: var(--ak-paper);
+}
+
+/* home hero: cardboard ground, the art lies on a framed print */
+[data-page-skin='archive'] .fz-home {
+  border: 0;
+  background: none;
+}
+[data-page-skin='archive'] .fz-home .fz-art-halo,
+[data-page-skin='archive'] .fz-art-frame > div {
+  display: none;
+}
+[data-page-skin='archive'] .fz-art-frame {
+  border: 14px solid var(--ak-print);
+  border-radius: 1px;
+  transform: rotate(1.4deg);
+}
+
+/* stickers: a typed paper label, or a rubber stamp for the coloured ones */
+[data-page-skin='archive'] .fz-sticker {
+  border-radius: 0;
+  background: var(--ak-print);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  font: 600 13px/1.25 var(--ak-f-mono);
+  letter-spacing: 0.04em;
+  color: var(--ak-typed);
+}
+[data-page-skin='archive'] .fz-sticker[data-color='green'] {
+  color: var(--ak-stamp-green);
+}
+[data-page-skin='archive'] .fz-sticker[data-color='orange'] {
+  color: var(--ak-stamp-red);
+}
+[data-page-skin='archive'] .fz-sticker[data-color='indigo'] {
+  color: var(--ak-stamp-blue);
+}
+
+/* a typed sheet lying on the folder */
+[data-page-skin='archive'] .fz-sheet {
+  padding: clamp(24px, 3.4vw, 44px);
+  border: 0;
+  border-radius: 1px;
+  background: #f7f1e1 var(--ak-tx-sheet);
+  color: var(--ak-typed);
+  box-shadow:
+    0 1px 2px rgba(80, 50, 10, 0.25),
+    0 18px 24px -16px rgba(80, 50, 10, 0.6);
+}
+
+/* a photo print: white border, a little crooked */
+[data-page-skin='archive'] .fz-photo {
+  border: 10px solid var(--ak-print);
+  border-radius: 0;
+  background: #3a332a;
+  box-shadow:
+    0 1px 2px rgba(80, 50, 10, 0.3),
+    0 16px 22px -14px rgba(80, 50, 10, 0.7);
+  transform: rotate(-1.2deg);
+}
+
+/* masking tape over the top edge */
+[data-page-skin='archive']
+  :is(.fz-org, .fz-member, [data-block='mediaBlock'] .container, [data-block='content'] .fz-sheet)::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  top: -14px;
+  left: var(--tape-x, 44%);
+  width: 104px;
+  height: 28px;
+  background: rgba(238, 226, 190, 0.78);
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.12);
+  transform: rotate(-3deg);
+  clip-path: polygon(0 8%, 4% 0, 8% 10%, 12% 0, 88% 0, 92% 9%, 96% 0, 100% 8%, 100% 92%, 96% 100%, 92% 90%, 88% 100%, 12% 100%, 8% 91%, 4% 100%, 0 92%);
+  pointer-events: none;
+}
+
+/* ============================== CONTENT, MEDIA, GALLERY ============================== */
+
+[data-page-skin='archive'] [data-block='content'] > .container {
+  border: 0;
+  padding-block: 48px;
+}
+[data-page-skin='archive'] [data-block='content'] .fz-sheet {
+  position: relative;
+}
+[data-page-skin='archive'] .fz-sheet :is(.prose, p, li) {
+  font-family: var(--ak-f-mono);
+}
+[data-page-skin='archive'] [data-block='content'] .prose :is(p, li) {
+  font-size: 16px;
+  line-height: 1.7;
+}
+[data-page-skin='archive'] [data-block='content'] .prose :is(h1, h2, h3, h4) {
+  font-family: var(--ak-f-ui);
+  font-weight: 700;
+}
+[data-page-skin='archive'] [data-block='content'] .fz-btn {
+  margin-top: 20px;
+}
+[data-page-skin='archive'] .prose blockquote {
+  border: 0;
+  border-radius: 0;
+  background: var(--ak-postit);
+  color: #2b2410;
+  transform: rotate(-0.8deg);
+  box-shadow: 0 14px 14px -10px rgba(0, 0, 0, 0.35);
+}
+
+[data-page-skin='archive'] [data-block='mediaBlock'] .container {
+  position: relative;
+  margin-block: 32px;
+}
+[data-page-skin='archive'] [data-block='mediaBlock'] img {
+  border: 14px solid var(--ak-print);
+  border-radius: 0;
+  box-shadow:
+    0 1px 2px rgba(80, 50, 10, 0.3),
+    0 22px 30px -18px rgba(80, 50, 10, 0.7);
+  transform: rotate(-0.6deg);
+}
+
+/* every picture is a print with room for a caption */
+[data-page-skin='archive'] [data-block='gallery'] section > div {
+  overflow: visible;
+}
+[data-page-skin='archive'] [data-block='gallery'] img {
+  border: 9px solid var(--ak-instax);
+  border-bottom-width: 30px;
+  border-radius: 2px;
+  box-shadow:
+    0 1px 1px rgba(80, 50, 10, 0.3),
+    0 12px 18px -8px rgba(80, 50, 10, 0.55);
+}
+[data-page-skin='archive'] [data-block='gallery'] .grid > :nth-child(3n + 1) img,
+[data-page-skin='archive'] [data-block='gallery'] .columns-1 > :nth-child(3n + 1) img {
+  transform: rotate(-1deg);
+}
+[data-page-skin='archive'] [data-block='gallery'] .grid > :nth-child(3n + 2) img,
+[data-page-skin='archive'] [data-block='gallery'] .columns-1 > :nth-child(3n + 2) img {
+  transform: rotate(0.8deg);
+}
+/* main picture with a strip of thumbnails: prints cannot tilt out of the fixed frames */
+[data-page-skin='archive'] [data-block='gallery'] .grid > .relative img.object-cover {
+  transform: none;
+}
+[data-page-skin='archive'] [data-block='gallery'] button:has(img) {
+  border-radius: 2px;
+}
+[data-page-skin='archive'] [data-block='gallery'] button img {
+  border-width: 5px;
+  box-shadow: none;
+}
+
+/* ============================== CTA, EVENT BANNER ============================== */
+
+/* CTA → index card: one red rule, blue lines, rubber-stamp links */
+[data-page-skin='archive'] :is([data-block='cta'], [data-block='eventBanner']) > section {
+  width: min(1264px, 100% - 2 * clamp(20px, 2.2vw, 28px));
+  margin: 32px auto 48px;
+  overflow: visible;
+}
+[data-page-skin='archive'] [data-block='cta'] > section {
+  background:
+    linear-gradient(rgba(184, 53, 42, 0.5), rgba(184, 53, 42, 0.5)) 0 46px / 100% 2px no-repeat,
+    repeating-linear-gradient(transparent 0 31px, rgba(44, 74, 134, 0.2) 31px 32px) 0 16px,
+    var(--ak-print) !important;
+  transform: rotate(-0.5deg);
+  box-shadow:
+    0 1px 2px rgba(80, 50, 10, 0.25),
+    0 20px 28px -18px rgba(80, 50, 10, 0.65);
+}
+[data-page-skin='archive'] [data-block='cta'] .container {
+  padding: 72px clamp(24px, 3.4vw, 44px) 48px;
+}
+[data-page-skin='archive'] [data-block='cta'] :is(h1, h2, h3) {
+  text-transform: none;
+}
+[data-page-skin='archive'] [data-block='cta'] p {
+  font: 400 16px/1.65 var(--ak-f-mono);
+  color: var(--ak-typed);
+}
+[data-page-skin='archive'] :is([data-block='cta'], [data-block='eventBanner']) .fz-btn {
+  --c: var(--ak-stamp-red);
+  border: 3px solid var(--c);
+  border-radius: 5px;
+  background: var(--ak-print);
+  color: var(--c);
+  letter-spacing: 0.12em;
+  transform: rotate(-2deg);
+}
+[data-page-skin='archive'] [data-block='cta'] .fz-btn-outline.fz-btn {
+  --c: var(--ak-stamp-blue);
+  transform: rotate(1.5deg);
+}
+[data-page-skin='archive'] :is([data-block='cta'], [data-block='eventBanner']) .fz-btn:hover {
+  border-color: var(--c);
+  background: var(--c);
+  color: var(--ak-print);
+}
+
+/* event banner → admission ticket: punched sides and a tear-off line before the button */
+[data-page-skin='archive'] [data-block='eventBanner'] > section {
+  filter: drop-shadow(0 1px 1px rgba(80, 50, 10, 0.35)) drop-shadow(0 14px 12px rgba(80, 50, 10, 0.35));
+}
+[data-page-skin='archive'] [data-block='eventBanner'] .container {
+  max-width: none;
+  padding: 44px 56px;
+  background: #efc98a var(--ak-tx-sheet);
+  -webkit-mask: radial-gradient(circle 9px at 0 14px, transparent 97%, #000) 0 0 / 51% 28px repeat-y,
+    radial-gradient(circle 9px at 100% 14px, transparent 97%, #000) 100% 0 / 51% 28px repeat-y;
+  mask: radial-gradient(circle 9px at 0 14px, transparent 97%, #000) 0 0 / 51% 28px repeat-y,
+    radial-gradient(circle 9px at 100% 14px, transparent 97%, #000) 100% 0 / 51% 28px repeat-y;
+}
+[data-page-skin='archive'] [data-block='eventBanner'] h2 {
+  color: #231c14;
+  filter: url(#ak-ink);
+}
+[data-page-skin='archive'] [data-block='eventBanner'] p {
+  font-family: var(--ak-f-mono);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: #3f3426;
+}
+
+/* ============================== COUNTDOWN → tear-off calendar ============================== */
+
+[data-page-skin='archive'] [data-block='countdown'] dl {
+  gap: 16px;
+}
+[data-page-skin='archive'] .fz-unit {
+  min-width: 112px;
+  padding: 14px 14px 12px;
+  align-items: center;
+  border-top: 14px solid var(--ak-stamp-red);
+  border-radius: 3px;
+  background: var(--ak-print) var(--ak-tx-instax);
+  box-shadow:
+    0 1px 1px rgba(80, 50, 10, 0.3),
+    0 4px 0 -1px #e9e1cd,
+    0 5px 1px -1px rgba(80, 50, 10, 0.4),
+    0 16px 18px -10px rgba(80, 50, 10, 0.55);
+}
+[data-page-skin='archive'] .fz-unit dd {
+  color: #231c14;
+}
+
+/* ============================== FEATURES → post-its ============================== */
+
+[data-page-skin='archive'] .fz-feature {
+  --note: var(--ak-postit);
+  --r: -1.4deg;
+  padding: 44px 26px 26px;
+  background:
+    linear-gradient(180deg, rgba(0, 0, 0, 0.06), transparent 18%),
+    linear-gradient(0deg, rgba(0, 0, 0, 0.05), transparent 30%),
+    var(--note);
+  color: #2b2410;
+  transform: rotate(var(--r));
+  box-shadow:
+    0 1px 1px rgba(0, 0, 0, 0.12),
+    0 16px 16px -10px rgba(60, 40, 10, 0.5);
+}
+[data-page-skin='archive'] .fz-feature[data-color='brown'] {
+  --note: #ffb98a;
+}
+[data-page-skin='archive'] .fz-feature[data-color='green'] {
+  --note: #c9e08d;
+}
+[data-page-skin='archive'] .fz-feature:nth-child(3n + 2) {
+  --r: 1.1deg;
+}
+[data-page-skin='archive'] .fz-feature:nth-child(3n) {
+  --r: -0.5deg;
+}
+/* the accent bar becomes the tape that holds the note */
+[data-page-skin='archive'] .fz-feature-bar {
+  inset: -12px auto auto calc(50% - 48px);
+  width: 96px;
+  height: 28px;
+  border-radius: 0;
+  background: rgba(244, 238, 224, 0.75);
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.12);
+  transform: rotate(-2deg);
+}
+[data-page-skin='archive'] .fz-feature svg {
+  margin-bottom: 14px;
+  color: #2b2410;
+}
+[data-page-skin='archive'] .fz-feature h3 {
+  font: 700 36px/1.05 var(--ak-f-hand);
+  color: #2b2410;
+}
+[data-page-skin='archive'] .fz-feature h3 ~ div {
+  font: 600 23px/1.2 var(--ak-f-hand);
+  color: #2b2410;
+}
+[data-page-skin='archive'] .fz-feature .meta {
+  color: #4a3d1c;
+}
+
+/* ============================== POSTS → newspaper clippings ============================== */
+
+[data-page-skin='archive'] .fz-clipping {
+  --cut: 7px;
+  position: relative;
+  padding: 16px 16px calc(20px + var(--cut));
+  background: #efe7d3 var(--ak-tx-sheet);
+  filter: none;
+  transform: rotate(-0.7deg);
+  box-shadow: 0 1px 2px rgba(80, 50, 10, 0.25);
+  transition: transform 0.2s;
+  /* bottom edge cut with pinking scissors */
+  -webkit-mask:
+    linear-gradient(#000 0 0) top / 100% calc(100% - var(--cut)) no-repeat,
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / calc(2 * var(--cut)) var(--cut) repeat-x;
+  mask:
+    linear-gradient(#000 0 0) top / 100% calc(100% - var(--cut)) no-repeat,
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / calc(2 * var(--cut)) var(--cut) repeat-x;
+}
+[data-page-skin='archive'] :nth-child(even) > .fz-clipping,
+[data-page-skin='archive'] .fz-clipping:nth-child(even) {
+  transform: rotate(0.6deg);
+}
+[data-page-skin='archive'] .fz-clipping:is(:hover, :focus-within) {
+  transform: translateY(-3px);
+}
+[data-page-skin='archive'] .fz-clipping .rounded-2xl {
+  border-radius: 0;
+}
+[data-page-skin='archive'] .fz-clipping img {
+  filter: sepia(0.35) contrast(0.95);
+}
+[data-page-skin='archive'] .fz-clipping h3 {
+  text-transform: none;
+}
+[data-page-skin='archive'] .fz-clipping p:not(.meta) {
+  flex: none;
+  font: 400 14px/1.55 var(--ak-f-mono);
+}
+
+/* ============================== CREW → personnel cards ============================== */
+
+[data-page-skin='archive'] .fz-member {
+  --tape-x: 60%;
+  position: relative;
+  padding: 26px 24px 24px;
+  border: 0;
+  background: #f7f1e1 var(--ak-tx-sheet);
+  box-shadow:
+    0 1px 2px rgba(80, 50, 10, 0.25),
+    0 16px 22px -16px rgba(80, 50, 10, 0.6);
+  transform: rotate(-0.5deg);
+}
+[data-page-skin='archive'] .fz-member:nth-child(even) {
+  --tape-x: 48%;
+  transform: rotate(0.6deg);
+}
+[data-page-skin='archive'] .fz-member .fz-photo {
+  width: 96px;
+  height: 108px;
+  border-width: 6px;
+  transform: rotate(-3deg);
+}
+[data-page-skin='archive'] .fz-member p:not(.meta) {
+  font-family: var(--ak-f-mono);
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--ink-dim);
+}
+[data-page-skin='archive'] .fz-member .meta {
+  font-weight: 700;
+}
+[data-page-skin='archive'] .fz-member .meta.text-orange {
+  color: var(--ak-stamp-red);
+}
+[data-page-skin='archive'] .fz-member .meta.text-green {
+  color: var(--ak-stamp-green);
+}
+[data-page-skin='archive'] .fz-member .meta.text-cream {
+  color: var(--ak-typed);
+}
+[data-page-skin='archive'] .fz-member .meta.text-purple-400 {
+  color: #5d3a86;
+}
+/* the note is scribbled by hand */
+[data-page-skin='archive'] .fz-member p.text-sm {
+  font: 600 22px/1.15 var(--ak-f-hand);
+  color: var(--ak-stamp-blue);
+}
+
+/* ============================== FAQ → index cards ============================== */
+
+[data-page-skin='archive'] .fz-faq {
+  display: grid;
+  gap: 14px;
+  border: 0;
+}
+[data-page-skin='archive'] .fz-faq-item {
+  padding-inline: 24px;
+  border: 0;
+  background: var(--ak-print);
+  box-shadow:
+    0 1px 2px rgba(80, 50, 10, 0.3),
+    0 10px 14px -10px rgba(80, 50, 10, 0.5);
+  transform: rotate(-0.25deg);
+}
+[data-page-skin='archive'] .fz-faq-item:nth-child(even) {
+  transform: rotate(0.3deg);
+}
+[data-page-skin='archive'] .fz-faq-item h3 {
+  border-bottom: 2px solid rgba(184, 53, 42, 0.5);
+}
+[data-page-skin='archive'] .fz-faq-item h3:has([aria-expanded='false']) {
+  border-color: transparent;
+}
+[data-page-skin='archive'] .fz-faq-item h3 button {
+  padding-block: 18px 14px;
+}
+[data-page-skin='archive'] .fz-faq-item h3 span {
+  text-transform: none;
+  letter-spacing: 0;
+}
+/* ruled like the card: every line of the answer sits on a blue one */
+[data-page-skin='archive'] .fz-faq-item p {
+  max-width: none;
+  padding-bottom: 32px;
+  font: 400 16px/32px var(--ak-f-mono);
+  background: repeating-linear-gradient(transparent 0 31px, rgba(44, 74, 134, 0.2) 31px 32px);
+}
+
+/* ============================== PARTNERS, SOCIAL ============================== */
+
+[data-page-skin='archive'] .fz-orgs {
+  display: grid;
+  gap: 40px;
+  border: 0;
+}
+[data-page-skin='archive'] .fz-org {
+  --tape-x: 12%;
+  position: relative;
+  padding: 28px;
+  border: 0;
+  background: #f7f1e1 var(--ak-tx-sheet);
+  box-shadow:
+    0 1px 2px rgba(80, 50, 10, 0.25),
+    0 18px 24px -16px rgba(80, 50, 10, 0.6);
+  transform: rotate(-0.4deg);
+}
+[data-page-skin='archive'] .fz-org:nth-child(even) {
+  --tape-x: 76%;
+  transform: rotate(0.4deg);
+}
+[data-page-skin='archive'] .fz-org p {
+  font: 400 16px/1.65 var(--ak-f-mono);
+}
+
+/* social links → luggage tags with an eyelet */
+[data-page-skin='archive'] [data-block='social'] ul {
+  gap: 18px;
+}
+[data-page-skin='archive'] .fz-tag {
+  border: 0;
+  filter: drop-shadow(0 1px 1px rgba(80, 50, 10, 0.4)) drop-shadow(0 8px 7px rgba(80, 50, 10, 0.3));
+}
+[data-page-skin='archive'] .fz-tag a {
+  padding: 18px 18px 18px 46px;
+  height: 100%;
+  background: #f3e6c6 var(--ak-tx-sheet);
+  clip-path: polygon(18px 0, 100% 0, 100% 100%, 18px 100%, 0 calc(100% - 18px), 0 18px);
+  -webkit-mask: radial-gradient(circle 6px at 22px 50%, transparent 96%, #000);
+  mask: radial-gradient(circle 6px at 22px 50%, transparent 96%, #000);
+}
+[data-page-skin='archive'] .fz-tag a:focus-visible {
+  outline: 3px solid var(--ak-stamp-red);
+  outline-offset: -5px;
+}
+/* the resting brand mark is a cream SVG: print it in ink */
+[data-page-skin='archive'] .fz-tag img:first-child {
+  filter: brightness(0) opacity(0.85);
+}
+
+/* ============================== PRICING → typed price list ============================== */
+
+[data-page-skin='archive'] .fz-pricing-more {
+  margin-top: 40px;
+  padding-top: 0;
+  border: 0;
+  gap: 40px;
+  align-items: start;
+}
+[data-page-skin='archive'] .fz-pricing-more > .fz-sheet:last-child {
+  transform: rotate(0.5deg);
+}
+[data-page-skin='archive'] [role='table'] [role='rowheader'] :is(summary, summary span, :not(details) > p) {
+  font-family: var(--ak-f-ui);
+  text-transform: none;
+}
+
+/* ============================== DASHBOARD → printed map and a note sheet ============================== */
+
+[data-page-skin='archive'] .fz-map {
+  border: 12px solid var(--ak-print);
+  border-radius: 0;
+  box-shadow:
+    0 1px 2px rgba(80, 50, 10, 0.3),
+    0 20px 26px -16px rgba(80, 50, 10, 0.7);
+}
+[data-page-skin='archive'] .fz-map .leaflet-tile-pane.leaflet-tile-pane {
+  filter: sepia(0.55) saturate(0.7) contrast(0.95);
+}
+/* creases of a map that has been folded twice */
+[data-page-skin='archive'] .fz-map::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 500;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, transparent calc(50% - 14px), rgba(60, 40, 10, 0.16) 50%, rgba(255, 255, 255, 0.25) calc(50% + 1px), transparent calc(50% + 14px)),
+    linear-gradient(transparent calc(50% - 14px), rgba(60, 40, 10, 0.14) 50%, rgba(255, 255, 255, 0.25) calc(50% + 1px), transparent calc(50% + 14px));
+}
+[data-page-skin='archive'] .fz-map .fz-map-title {
+  border-radius: 0;
+  font: 600 13px/1.4 var(--ak-f-mono);
+  letter-spacing: 0.04em;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+[data-page-skin='archive'] .fz-place {
+  border-radius: 0;
+  border-color: transparent;
+  background: var(--ak-print);
+  box-shadow: 0 1px 2px rgba(80, 50, 10, 0.35);
+}
+
+/* ============================== FORM → paper form ============================== */
+
+[data-page-skin='archive'] .fz-form label {
+  font: 600 13px/1.4 var(--ak-f-mono);
+}
+[data-page-skin='archive'] .fz-form :is(input:not([type='hidden']), textarea, [data-slot='select-trigger']) {
+  height: auto;
+  min-height: 44px;
+  padding-inline: 4px;
+  border: 0;
+  border-bottom: 2px solid rgba(38, 34, 29, 0.55);
+  border-radius: 0;
+  background: rgba(44, 74, 134, 0.05);
+  box-shadow: none;
+  font: 500 17px/1.5 var(--ak-f-mono);
+  color: var(--ak-stamp-blue);
+}
+[data-page-skin='archive'] .fz-form :is(input, textarea, [data-slot='select-trigger']):focus-visible {
+  outline: 2px solid var(--ak-stamp-blue);
+  outline-offset: 2px;
+}
+[data-page-skin='archive'] .fz-form [data-slot='checkbox'] {
+  border: 2px solid rgba(38, 34, 29, 0.7);
+  border-radius: 0;
+}
+/* the list of a select opens in a portal, outside the skin */
+body:has([data-page-skin='archive']) [data-slot='select-content'] {
+  --accent: #2a2118;
+  --accent-foreground: #f4eee0;
+  --muted-foreground: #5d554a;
+  border: 1px solid rgba(70, 45, 10, 0.28);
+  border-radius: 0;
+  background: #fbf8ef;
+  font-family: var(--ak-f-mono);
+  color: #26221d;
+}
+
+/* ============================== SCHEDULE → wall timetable ============================== */
+
+/* no transform or filter here: the header sticks and the event card is position: fixed */
+[data-page-skin='archive'] .fz-schedule.fz-schedule {
+  border: 0;
+  border-radius: 0;
+  background: var(--ak-paper) var(--ak-tx-sheet);
+  box-shadow:
+    0 1px 2px rgba(80, 50, 10, 0.25),
+    0 20px 26px -16px rgba(80, 50, 10, 0.6);
+}
+[data-page-skin='archive'] .fz-schedule :is(.sticky, .sticky ~ div) {
+  border-radius: 0;
+}
+[data-page-skin='archive'] .fz-schedule .sticky .rounded-full:has(> .fz-day) {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+[data-page-skin='archive'] .fz-schedule .fz-day {
+  border: 0;
+  border-radius: 0;
+  background: #c79d55 var(--ak-tx-folder);
+  box-shadow: none;
+  font-family: var(--ak-f-mono);
+  letter-spacing: 0.04em;
+  color: var(--ak-typed);
+  clip-path: polygon(8px 0, calc(100% - 8px) 0, 100% 100%, 0 100%);
+}
+[data-page-skin='archive'] .fz-schedule .fz-day[aria-pressed='true'] {
+  background: #2a2118;
+  color: var(--ak-paper);
+}
+[data-page-skin='archive'] .fz-schedule button.inline-flex {
+  border: 2px solid rgba(42, 33, 24, 0.55);
+  border-radius: 8px;
+  background: none;
+  color: #2a2118;
+}
+/* card of an event: the category strip runs edge to edge */
+[data-page-skin='archive'] [data-block='schedule'] .fixed .fz-sheet {
+  padding: 0;
+}
+[data-page-skin='archive'] .fz-event.fz-event {
+  border: 0;
+  border-left: 6px solid var(--cat);
+  border-radius: 1px;
+  background: color-mix(in srgb, var(--cat) 20%, var(--ak-print)) !important;
+  box-shadow: 0 1px 3px rgba(80, 50, 10, 0.45) !important;
+}
+[data-page-skin='archive'] .fz-event :is(span, h5, p) {
+  color: var(--ak-typed);
+  opacity: 1;
+}
+[data-page-skin='archive'] .fz-event > div:first-child > span:first-child {
+  padding-inline: 0;
+  background: none;
+  font-family: var(--ak-f-mono);
+}
+
+/* ============================== RESPONSIVE ============================== */
+
+@media (max-width: 1023px) {
+  [data-page-skin='archive'] [data-block='eventBanner'] .container {
+    padding-inline: 34px;
+  }
+}
+@media (max-width: 639px) {
+  [data-page-skin='archive'] .fz-block:not([data-block='mediaBlock']) > .container {
+    padding-block: 48px;
+  }
+  /* three or four price columns have to fit on a phone */
+  [data-page-skin='archive'] .fz-sheet[role='table'] {
+    padding: 24px 12px;
+  }
+  [data-page-skin='archive'] .fz-sheet[role='table'] [role='row'] {
+    grid-template-columns: 84px;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+  }
+  [data-page-skin='archive'] .fz-sheet[role='table'] [role='columnheader'] {
+    padding-inline: 2px;
+  }
+  [data-page-skin='archive'] .fz-sheet[role='table'] [role='columnheader'] p {
+    font-family: var(--ak-f-ui);
+    font-size: 26px;
+    letter-spacing: 0;
+  }
+  [data-page-skin='archive'] .fz-sheet[role='table'] [role='columnheader'] p > span {
+    margin-left: 1px;
+    font-size: 13px;
+  }
+  [data-page-skin='archive'] .fz-sheet[role='table'] [role='columnheader'] p.eyebrow,
+  [data-page-skin='archive'] .fz-sheet[role='table'] [role='columnheader'] p.eyebrow > span {
+    margin-left: 0;
+    font-size: 11px;
+  }
+  [data-page-skin='archive'] .fz-sheet[role='table'] [role='columnheader'] .fz-sticker {
+    max-width: 100%;
+    padding: 4px;
+    font-size: 8px;
+    letter-spacing: 0;
+    white-space: normal;
+  }
+  [data-page-skin='archive'] .fz-unit {
+    min-width: 0;
+    flex: 1 1 40%;
+  }
+  [data-page-skin='archive'] .fz-org {
+    padding: 22px 18px;
+  }
+  /* posts are a divided list on phones: separate clippings here */
+  [data-page-skin='archive'] .divide-y:has(> .fz-clipping) {
+    gap: 18px;
+    border: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-page-skin='archive'] .fz-clipping {
+    transition: none;
+  }
+}

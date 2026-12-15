@@ -99,6 +99,7 @@ export const pl = {
     pilot: 'Pilot',
     prevEdition: 'Poprzednia edycja',
     thatWas: (year: string) => `Tak było w ${year}`,
+    backToFolder: 'Wróć do teczki',
     openFolder: (year: string) => `Otwórz teczkę ${year}`,
     allEditions: 'Wszystkie edycje',
     wholeArchive: 'Całe archiwum',
