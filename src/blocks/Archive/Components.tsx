@@ -21,6 +21,7 @@ import { getEdition, getSeasons, type EditionData } from '@/archive/data'
 import { seasonDates, seasonName, seasonTab, seasonYear } from '@/archive/format'
 import { ArchiveDefs, Binder, Clip } from '@/archive/components/ArchiveDefs'
 import { AlbumMosaic, type MosaicItem } from '@/archive/components/AlbumMosaic'
+import { FolderSheet, tableDoodles } from '@/archive/components/FolderSheet'
 import { Pile, VideoPrint, photoAlt } from '@/archive/components/Prints'
 import { isVideoPlatform, platformLabel } from '@/archive/platforms'
 
@@ -185,7 +186,7 @@ export const EditionTeaserBlock: React.FC<EditionTeaserProps> = async (props) =>
             >
               <span className="ak-folder__back" />
               <span className="ak-folder__tab">{seasonTab(e.season, locale)}</span>
-              <span className="ak-folder__sheet ak-paper" />
+              <FolderSheet />
               <span className="ak-folder__front">
                 {cover && (
                   <span className="ak-f-cover">
@@ -241,7 +242,7 @@ export const EditionTeaserBlock: React.FC<EditionTeaserProps> = async (props) =>
           )}
         </div>
         <div className={`ak-table ak-table--${table.length}`}>
-          {table.map((e) => {
+          {table.map((e, i) => {
             const cover = editionCover(e)
             const year = seasonYear(e.season)
             const pilot = e.season.number === 0
@@ -254,7 +255,7 @@ export const EditionTeaserBlock: React.FC<EditionTeaserProps> = async (props) =>
               >
                 <span className="ak-folder__back" />
                 <span className="ak-folder__tab">{seasonTab(e.season, locale)}</span>
-                <span className="ak-folder__sheet ak-paper" />
+                <FolderSheet doodle={tableDoodles[i % tableDoodles.length]} />
                 <span className="ak-folder__front">
                   {cover && (
                     <span className="ak-mini-cover">
