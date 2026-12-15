@@ -648,6 +648,10 @@ export interface Season {
    */
   relabel?: boolean | null;
   /**
+   * Jednorazowo: przy zapisie od razu publikuje stronę /poprzednie-edycje/<slug sezonu>, a jeśli trzeba, także „Poprzednie edycje”. Gdy edycja ma już stronę, nic nie zmienia.
+   */
+  createPage?: boolean | null;
+  /**
    * 0 = pilot.
    */
   number?: number | null;
@@ -3444,6 +3448,7 @@ export interface SeasonsSelect<T extends boolean = true> {
   endDate?: T;
   archived?: T;
   relabel?: T;
+  createPage?: T;
   number?: T;
   location?: T;
   attendees?: T;
