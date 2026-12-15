@@ -430,6 +430,44 @@ a:focus-visible > .ak-pile .ak-instax:nth-last-child(1) {
   transform: rotate(1.2deg);
   transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
+  container-type: inline-size;
+}
+/* scribbles on the sheet: at rest they sit just below the front's edge, the raised sheet bares them */
+.ak-folder__note {
+  position: absolute;
+  left: 9%;
+  top: 7.6cqw;
+  display: flex;
+  align-items: center;
+  gap: 2cqw;
+  height: 9.5cqw;
+  font: 700 11cqw/1 var(--ak-f-hand);
+  white-space: nowrap;
+  color: #2b4a8f;
+  transform: rotate(-1.2deg);
+  transform-origin: 0 0;
+}
+.ak-folder__note svg {
+  height: 100%;
+  width: auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 4.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ak-folder__note[data-doodle='paws'] {
+  color: #3a3631;
+}
+.ak-folder__note[data-doodle='paws'] svg {
+  height: 78%;
+  transform: translateY(12%) rotate(-14deg);
+}
+.ak-folder__note[data-doodle='paws'] svg + svg {
+  transform: translateY(-12%) rotate(12deg);
+}
+.ak-folder__note[data-doodle='fox'] {
+  color: #b5481f;
 }
 .ak-folder__front {
   position: absolute;
@@ -458,7 +496,7 @@ a:focus-visible > .ak-pile .ak-instax:nth-last-child(1) {
 }
 .ak-folder:hover .ak-folder__sheet,
 .ak-folder:focus-visible .ak-folder__sheet {
-  transform: rotate(1.2deg) translateY(-7%);
+  transform: rotate(1.2deg) translateY(-17%);
 }
 .ak-folder:hover {
   transform: translateY(-2px);
