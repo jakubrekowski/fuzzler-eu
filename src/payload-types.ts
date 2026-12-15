@@ -640,7 +640,7 @@ export interface Season {
    */
   endDate?: string | null;
   /**
-   * Wpisy z sezonu znikają z listy wieści i trafiają do archiwum (/posts/archiwum/…). Artykuły nadal działają pod swoimi adresami.
+   * Wpisy z sezonu znikają z listy FuzzNews i trafiają do archiwum (/posts/archiwum/…). Artykuły nadal działają pod swoimi adresami.
    */
   archived?: boolean | null;
   /**
