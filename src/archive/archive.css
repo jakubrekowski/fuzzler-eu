@@ -99,6 +99,23 @@
   scroll-margin-top: var(--header-h);
 }
 
+/* site header over cardboard: printed in ink until it gets its own dark bar on scroll */
+body:has([data-page-skin='archive']) [data-site-header='clear'] {
+  --ink: #2a2118;
+  --ink-dim: #3f3426;
+  --veil: #2a2118;
+}
+body:has([data-page-skin='archive']) [data-site-header='clear'] a[lang]:hover {
+  color: #9a2b22;
+}
+[data-site-header] .fz-logo-img img {
+  transition: filter 200ms;
+}
+/* an uploaded logo is made for the dark bar (white): print it in ink too */
+body:has([data-page-skin='archive']) [data-site-header='clear'] .fz-logo-img img {
+  filter: brightness(0) opacity(0.86);
+}
+
 /* blocks sit on one sheet: no rules between them */
 [data-page-skin='archive'] .divide-y > * {
   border-color: transparent;

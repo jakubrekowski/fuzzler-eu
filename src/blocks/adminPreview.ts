@@ -3,6 +3,8 @@ import type { Block } from 'payload'
 type Preview = {
   label: string
   body: string
+  /** Archive blocks are drawn on cardboard, so they stand out from the site's own blocks. */
+  ground?: 'cardboard'
 }
 
 const previews: Record<string, Preview> = {
@@ -78,6 +80,21 @@ const previews: Record<string, Preview> = {
     label: 'POSTS ARCHIVE',
     body: '<rect x="28" y="29" width="119" height="11" rx="3" fill="#f8f4ec"/><g fill="#b48b62"><rect x="28" y="55" width="55" height="35" rx="4"/><rect x="93" y="55" width="55" height="35" rx="4"/><rect x="158" y="55" width="55" height="35" rx="4"/></g><g fill="#f8f4ec"><rect x="28" y="99" width="49" height="6" rx="2"/><rect x="93" y="99" width="49" height="6" rx="2"/><rect x="158" y="99" width="49" height="6" rx="2"/></g>',
   },
+  editionTeaser: {
+    label: 'POPRZEDNIE EDYCJE',
+    ground: 'cardboard',
+    body: '<rect x="20" y="44" width="30" height="4" rx="1" fill="#b8352a"/><rect x="20" y="54" width="68" height="11" rx="2" fill="#2a2118"/><rect x="20" y="69" width="44" height="11" rx="2" fill="#2a2118"/><rect x="20" y="88" width="66" height="4" rx="1" fill="#8d7f68"/><rect x="20" y="96" width="54" height="4" rx="1" fill="#8d7f68"/><rect x="20" y="109" width="44" height="13" rx="3" fill="#2a2118"/><path d="M108 42h40l6 9h68v72H108z" fill="#a9803f"/><path d="M114 47l104-3v60H114z" fill="#faf5e6"/><rect x="104" y="57" width="120" height="68" rx="2" fill="#d9b36c" stroke="#a9803f"/><g transform="rotate(-4 139 91)"><rect x="114" y="66" width="50" height="48" fill="#fffdf6"/><rect x="118" y="70" width="42" height="34" fill="#6f8f96"/><circle cx="148.24" cy="80.2" r="4.08" fill="#f3e3b0"/><path d="M118 104v-10.2l13.44-9.52 10.92 8.16 7.56-4.08 10.08 6.8v8.84z" fill="#35505a"/></g><rect x="172" y="68" width="44" height="7" fill="#fffdf6"/><rect x="172" y="79" width="34" height="7" fill="#fffdf6"/><g transform="rotate(-8 194 107)"><rect x="172" y="100" width="44" height="13" rx="1" fill="none" stroke="#b8352a" stroke-width="2"/><rect x="178" y="105" width="32" height="3" rx="1" fill="#b8352a"/></g>',
+  },
+  editionOutline: {
+    label: 'ZARYS EDYCJI',
+    ground: 'cardboard',
+    body: '<rect x="20" y="34" width="74" height="11" rx="2" fill="#2a2118"/><rect x="20" y="51" width="62" height="10" fill="none" stroke="#b8352a" stroke-width="1.5"/><rect x="25" y="54.5" width="52" height="3" rx="1" fill="#b8352a"/><rect x="20" y="69" width="98" height="59" fill="#fbf6e8"/><rect x="54" y="65" width="28" height="8" fill="#ead9a4"/><rect x="28" y="80" width="80" height="4" rx="1" fill="#8d7f68"/><rect x="28" y="87" width="66" height="4" rx="1" fill="#8d7f68"/><path d="M60 101.5H98" stroke="#8d7f68" stroke-dasharray="1.5 2.5"/><rect x="28" y="98" width="28" height="4" rx="1" fill="#2a2118"/><rect x="101" y="98" width="8" height="4" rx="1" fill="#b8352a"/><path d="M68 110.5H98" stroke="#8d7f68" stroke-dasharray="1.5 2.5"/><rect x="28" y="107" width="36" height="4" rx="1" fill="#2a2118"/><rect x="101" y="107" width="8" height="4" rx="1" fill="#b8352a"/><path d="M52 119.5H98" stroke="#8d7f68" stroke-dasharray="1.5 2.5"/><rect x="28" y="116" width="20" height="4" rx="1" fill="#2a2118"/><rect x="101" y="116" width="8" height="4" rx="1" fill="#b8352a"/><g transform="rotate(2 176 81)"><rect x="132" y="40" width="88" height="80" fill="#fffdf6"/><rect x="138" y="46" width="76" height="68" fill="#6f8f96"/><circle cx="192.72" cy="66.4" r="8.16" fill="#f3e3b0"/><path d="M138 114v-20.4l24.32-19.04 19.76 16.32 13.68-8.16 18.24 13.6v17.68z" fill="#35505a"/><path d="M166 35h20v10h-20z" fill="#2a2118"/><path d="M170 35c0-8 12-8 12 0" fill="none" stroke="#8c8c8c" stroke-width="2"/></g>',
+  },
+  albumBoard: {
+    label: 'ALBUMY EDYCJI',
+    ground: 'cardboard',
+    body: '<rect x="20" y="32" width="72" height="11" rx="2" fill="#2a2118"/><g transform="rotate(-4 194 38)"><rect x="166" y="31" width="54" height="13" fill="none" stroke="#b8352a" stroke-width="2"/><rect x="172" y="36" width="42" height="3" rx="1" fill="#b8352a"/></g><path d="M20 57l3-8h26l3 8z" fill="#b08a48"/><path d="M54 57l3-8h26l3 8zM88 57l3-8h26l3 8z" fill="#c29c5a"/><path d="M20 57.5h200" stroke="#a9803f" stroke-width="1.5"/><rect x="24" y="66" width="42" height="52" fill="#e9e2d0" transform="rotate(7 45 92)"/><rect x="24" y="66" width="42" height="52" fill="#f4eede" transform="rotate(-6 45 92)"/><rect x="24" y="66" width="42" height="52" fill="#fffdf6"/><rect x="28" y="70" width="34" height="36" fill="#6f8f96"/><circle cx="52.48" cy="80.8" r="4.32" fill="#f3e3b0"/><path d="M28 106v-10.8l10.88-10.08 8.84 8.64 6.12-4.32 8.16 7.2v9.36z" fill="#35505a"/><rect x="28" y="110" width="22" height="3" rx="1" fill="#2a2118"/><rect x="76" y="66" width="42" height="52" fill="#e9e2d0" transform="rotate(7 97 92)"/><rect x="76" y="66" width="42" height="52" fill="#f4eede" transform="rotate(-6 97 92)"/><rect x="76" y="66" width="42" height="52" fill="#fffdf6"/><rect x="80" y="70" width="34" height="36" fill="#6f8f96"/><circle cx="104.48" cy="80.8" r="4.32" fill="#f3e3b0"/><path d="M80 106v-10.8l10.88-10.08 8.84 8.64 6.12-4.32 8.16 7.2v9.36z" fill="#35505a"/><rect x="80" y="110" width="22" height="3" rx="1" fill="#2a2118"/><rect x="127" y="66" width="42" height="52" fill="#e9e2d0" transform="rotate(7 148 92)"/><rect x="127" y="66" width="42" height="52" fill="#f4eede" transform="rotate(-6 148 92)"/><rect x="127" y="66" width="42" height="52" fill="#fffdf6"/><rect x="131" y="70" width="34" height="36" fill="#6f8f96"/><circle cx="155.48" cy="80.8" r="4.32" fill="#f3e3b0"/><path d="M131 106v-10.8l10.88-10.08 8.84 8.64 6.12-4.32 8.16 7.2v9.36z" fill="#35505a"/><rect x="131" y="110" width="22" height="3" rx="1" fill="#2a2118"/><g transform="rotate(3 198 77)"><rect x="177" y="65" width="42" height="25" fill="#fffdf6"/><rect x="180" y="68" width="36" height="17" fill="#35505a"/><path d="M195 72l8 4.5-8 4.5z" fill="#fffdf6"/></g><g transform="rotate(-2 198 107)"><rect x="177" y="95" width="42" height="25" fill="#fffdf6"/><rect x="180" y="98" width="36" height="17" fill="#35505a"/><path d="M195 102l8 4.5-8 4.5z" fill="#fffdf6"/></g>',
+  },
 }
 
 /** Adds an informative thumbnail to the Payload block picker without changing the block itself. */
@@ -85,7 +102,9 @@ export const withAdminPreview = (block: Block): Block => {
   const preview = previews[block.slug]
   if (!preview) return block
 
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 140"><rect width="240" height="140" rx="8" fill="#242321"/><text x="28" y="20" fill="#a9a399" font-family="Arial, sans-serif" font-size="8" font-weight="700" letter-spacing="1.2">${preview.label}</text>${preview.body}</svg>`
+  const [ground, labelColor, labelX] =
+    preview.ground === 'cardboard' ? ['#cdb07a', '#5c4a2a', 20] : ['#242321', '#a9a399', 28]
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 140"><rect width="240" height="140" rx="8" fill="${ground}"/><text x="${labelX}" y="20" fill="${labelColor}" font-family="Arial, sans-serif" font-size="8" font-weight="700" letter-spacing="1.2">${preview.label}</text>${preview.body}</svg>`
 
   return {
     ...block,
