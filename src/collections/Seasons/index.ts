@@ -4,6 +4,7 @@ import { slugField } from 'payload'
 import { adminGroups } from '@/admin/groups'
 import { anyone } from '../../access/anyone'
 import { authenticated } from '../../access/authenticated'
+import { createEditionPage } from './createEditionPage'
 import { labelPostsInSeason, revalidateSeason, revalidateSeasonDelete } from './hooks'
 
 /**
@@ -102,9 +103,20 @@ export const Seasons: CollectionConfig<'seasons'> = {
       admin: {
         initCollapsed: false,
         description:
-          'Dane do teczki edycji (strona główna, strona „Poprzednie edycje”, strona edycji). Stronę edycji łączysz z sezonem w polu „Edycja” na stronie.',
+          'Dane do teczki edycji (strona główna, strona „Poprzednie edycje”, strona edycji). Sam sezon nie ma adresu: zaznacz „Utwórz stronę edycji” albo wybierz sezon w polu „Edycja” na istniejącej stronie.',
       },
       fields: [
+        {
+          name: 'createPage',
+          type: 'checkbox',
+          label: 'Utwórz stronę edycji',
+          defaultValue: false,
+          virtual: true,
+          admin: {
+            description:
+              'Jednorazowo: przy zapisie od razu publikuje stronę /poprzednie-edycje/<slug sezonu>, a jeśli trzeba, także „Poprzednie edycje”. Gdy edycja ma już stronę, nic nie zmienia.',
+          },
+        },
         {
           type: 'row',
           fields: [
@@ -168,7 +180,7 @@ export const Seasons: CollectionConfig<'seasons'> = {
     slugField({ position: undefined }),
   ],
   hooks: {
-    afterChange: [labelPostsInSeason, revalidateSeason],
+    afterChange: [labelPostsInSeason, createEditionPage, revalidateSeason],
     afterDelete: [revalidateSeasonDelete],
   },
 }
