@@ -93,7 +93,7 @@ export const CountdownBlockComponent: React.FC<CountdownBlockProps> = (props) =>
             aria-live="off"
           >
             {units.map((unit) => (
-              <div key={unit.label} className="flex flex-col-reverse">
+              <div key={unit.label} className="fz-unit flex flex-col-reverse">
                 <dt className="meta mt-2">{unit.label}</dt>
                 <dd
                   className={cn(

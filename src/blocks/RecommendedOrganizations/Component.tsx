@@ -21,7 +21,7 @@ export const RecommendedOrganizationsBlockComponent: React.FC<
     <section className="container py-24" id={anchor || undefined}>
       <SectionHeader tagline={tagline} title={title} description={description} />
 
-      <ul className="divide-y divide-veil/10 border-y border-veil/10">
+      <ul className="fz-orgs divide-y divide-veil/10 border-y border-veil/10">
         {items.map((organization, index) => {
           const image =
             typeof organization.image === 'object' ? (organization.image as Media) : null
@@ -31,9 +31,9 @@ export const RecommendedOrganizationsBlockComponent: React.FC<
           return (
             <li
               key={organization.id ?? index}
-              className="group grid gap-6 py-8 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] md:gap-10"
+              className="fz-org group grid gap-6 py-8 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] md:gap-10"
             >
-              <div className="relative aspect-video overflow-hidden rounded-2xl bg-graphite">
+              <div className="fz-photo relative aspect-video overflow-hidden rounded-2xl bg-graphite">
                 {image && (
                   <MediaComponent
                     resource={image}

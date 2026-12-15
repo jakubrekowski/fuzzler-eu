@@ -40,7 +40,7 @@ export const HomeHero: React.FC<Page['hero']> = (props) => {
   ]
 
   return (
-    <section className="isolate relative overflow-hidden bg-graphite-dark border-b border-veil/10 font-rajdhani text-cream selection:bg-orange/30">
+    <section className="fz-home isolate relative overflow-hidden bg-graphite-dark border-b border-veil/10 font-rajdhani text-cream selection:bg-orange/30">
         <ThemeDecor slot="hero" ground />
       <div className="container relative grid min-w-0 lg:grid-cols-[1.15fr_1fr] gap-12 items-center pt-[calc(var(--header-h)+2.5rem)] pb-16 lg:pt-40 lg:pb-24">
         <div className="fz-rise flex min-w-0 max-w-full flex-col">
@@ -132,7 +132,7 @@ export const HomeHero: React.FC<Page['hero']> = (props) => {
           <div className="fz-art-in absolute inset-0 grid place-items-center">
             <div aria-hidden="true" className="fz-art-halo absolute inset-[12%] rounded-full" />
             <div
-              className="absolute inset-[6%] rounded-[32px] overflow-hidden"
+              className="fz-art-frame absolute inset-[6%] rounded-[32px] overflow-hidden"
               style={{
                 background: 'var(--hero-art-bg)',
                 boxShadow:

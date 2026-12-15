@@ -50,7 +50,7 @@ export const PricingBlockComponent: React.FC<PricingBlockProps> = (props) => {
 
       {/* Comparison table — rows and columns, no card around it */}
       {numPlans > 0 && (
-        <div role="table" aria-label={title} className="min-w-0">
+        <div role="table" aria-label={title} className="fz-sheet min-w-0">
           <div role="row" className={cn(gridClass, 'border-b border-veil/15 pb-6')} style={gridStyle}>
             <div role="columnheader" className="meta self-end pr-3">
               Co dostajesz
@@ -121,11 +121,11 @@ export const PricingBlockComponent: React.FC<PricingBlockProps> = (props) => {
       )}
 
       {/* Accommodation + package — two plain columns under one hairline */}
-      <div className="mt-20 grid gap-12 border-t border-veil/15 pt-12 lg:grid-cols-2 lg:gap-16">
+      <div className="fz-pricing-more mt-20 grid gap-12 border-t border-veil/15 pt-12 lg:grid-cols-2 lg:gap-16">
         {hasHotel && (
-          <div>
+          <div className="fz-sheet">
             {hotelCard?.image && (
-              <div className="relative mb-8 aspect-[16/10] overflow-hidden rounded-2xl bg-graphite">
+              <div className="fz-photo relative mb-8 aspect-[16/10] overflow-hidden rounded-2xl bg-graphite">
                 <Media
                   resource={hotelCard.image}
                   mediaSize="medium"
@@ -165,9 +165,9 @@ export const PricingBlockComponent: React.FC<PricingBlockProps> = (props) => {
           </div>
         )}
 
-        <div className="flex flex-col">
+        <div className={cn('flex flex-col', packageType !== 'media' && 'fz-sheet')}>
           {packageType === 'media' && packageMedia ? (
-            <div className="relative aspect-[16/10] overflow-hidden rounded-2xl bg-graphite">
+            <div className="fz-photo relative aspect-[16/10] overflow-hidden rounded-2xl bg-graphite">
               <Media
                 resource={packageMedia}
                 mediaSize="medium"

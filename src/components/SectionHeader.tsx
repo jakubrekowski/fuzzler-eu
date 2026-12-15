@@ -18,7 +18,7 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({
   return (
     <div
       className={cn(
-        'flex flex-col lg:flex-row lg:items-end justify-between gap-6 lg:gap-12 mb-14 md:mb-16',
+        'fz-head flex flex-col lg:flex-row lg:items-end justify-between gap-6 lg:gap-12 mb-14 md:mb-16',
         className,
       )}
     >

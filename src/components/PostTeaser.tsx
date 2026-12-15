@@ -87,7 +87,7 @@ export function PostTeaser({
   const isDefault = variant === 'default'
 
   return (
-    <article className={cn(isDefault && 'max-sm:py-5', className)}>
+    <article className={cn('fz-clipping', isDefault && 'max-sm:py-5', className)}>
       <Link
         href={slug ? routes.post(locale, slug) : routes.posts(locale)}
         className={cn(

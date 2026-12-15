@@ -146,7 +146,7 @@ export const DashboardBlockComponent: React.FC<DashboardBlockProps> = (props) =>
             <InteractiveMap points={mapPoints} maxZoom={map?.zoom || 16} title={mainMedia?.title?.replace(/\[\[|\]\]/g, '')} />
           </div>
         ) : (
-          <div className="lg:flex-[3] relative rounded-2xl overflow-hidden bg-graphite min-h-[360px] lg:min-h-[480px]">
+          <div className="fz-photo lg:flex-[3] relative rounded-2xl overflow-hidden bg-graphite min-h-[360px] lg:min-h-[480px]">
             {googleEmbedUrl ? (
               <iframe
                 src={googleEmbedUrl}
@@ -182,7 +182,7 @@ export const DashboardBlockComponent: React.FC<DashboardBlockProps> = (props) =>
         )}
 
         {/* Sidebar — plain typography, separated by hairlines (no stat cards / icon boxes) */}
-        <div className="lg:flex-[2] flex flex-col gap-10 min-w-0">
+        <div className="fz-sheet lg:flex-[2] flex flex-col gap-10 min-w-0">
           {stats.length > 0 && (
             <dl className="grid grid-cols-2 gap-6">
               {stats.map((stat, i) => (

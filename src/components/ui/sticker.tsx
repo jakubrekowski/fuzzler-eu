@@ -30,10 +30,11 @@ export function Sticker({
   return (
     <span
       className={cn(
-        'inline-flex w-fit items-center justify-center rounded-lg px-3 py-2 font-rajdhani text-[13px] font-bold uppercase leading-none tracking-[0.12em] shadow-[0_4px_0_0_rgba(0,0,0,0.3)] transition-transform duration-200 group-hover:rotate-0',
+        'fz-sticker inline-flex w-fit items-center justify-center rounded-lg px-3 py-2 font-rajdhani text-[13px] font-bold uppercase leading-none tracking-[0.12em] shadow-[0_4px_0_0_rgba(0,0,0,0.3)] transition-transform duration-200 group-hover:rotate-0',
         colors[color],
         className,
       )}
+      data-color={color}
       style={{ rotate: `${rotate}deg` }}
     >
       {/*

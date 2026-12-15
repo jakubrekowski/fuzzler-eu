@@ -40,7 +40,7 @@ export const Card: React.FC<{
   return (
     <article
       className={cn(
-        'group flex flex-col cursor-pointer',
+        'fz-clipping group flex flex-col cursor-pointer',
         className,
       )}
       ref={card.ref}

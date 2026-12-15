@@ -43,12 +43,12 @@ export function FeatureCard({
   const footer = [footerLeft, href ? null : footerRight].filter(Boolean).join(' · ')
 
   return (
-    <div className={cn('group relative flex flex-col pt-8', className)}>
+    <div className={cn('fz-feature group relative flex flex-col pt-8', className)} data-color={color ?? 'purple'}>
       {/* Brand-gradient bar instead of a tinted card */}
       <span
         aria-hidden
         className={cn(
-          'absolute inset-x-0 top-0 h-1 rounded-full bg-gradient-to-r',
+          'fz-feature-bar absolute inset-x-0 top-0 h-1 rounded-full bg-gradient-to-r',
           accentBar[color ?? 'purple'] ?? accentBar.purple,
         )}
       />

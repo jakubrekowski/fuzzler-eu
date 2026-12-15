@@ -4,16 +4,16 @@ import { type VariantProps, cva } from 'class-variance-authority'
 import * as React from 'react'
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full font-bold uppercase tracking-[0.08em] transition-[background-color,border-color,color,transform] duration-150 active:translate-y-px disabled:pointer-events-none [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 [&_svg]:shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange/60 font-rajdhani",
+  "fz-btn inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full font-bold uppercase tracking-[0.08em] transition-[background-color,border-color,color,transform] duration-150 active:translate-y-px disabled:pointer-events-none [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 [&_svg]:shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange/60 font-rajdhani",
   {
     variants: {
       variant: {
         default: 'fz-btn-primary bg-orange text-on-accent hover:bg-accent-hover',
         destructive: 'bg-red text-cream hover:bg-red/90',
-        outline: 'border border-veil/15 bg-transparent text-cream hover:border-cream/40 hover:bg-veil/[0.04]',
-        secondary: 'bg-graphite-dark text-cream hover:bg-graphite',
+        outline: 'fz-btn-outline border border-veil/15 bg-transparent text-cream hover:border-cream/40 hover:bg-veil/[0.04]',
+        secondary: 'fz-btn-secondary bg-graphite-dark text-cream hover:bg-graphite',
         ghost: 'text-cream hover:bg-veil/[0.06]',
-        link: 'text-orange underline-offset-4 hover:underline font-semibold uppercase tracking-[0.06em] active:translate-y-0',
+        link: 'fz-btn-link text-orange underline-offset-4 hover:underline font-semibold uppercase tracking-[0.06em] active:translate-y-0',
         disabled: 'bg-veil/[0.06] text-cream-dim/50 cursor-not-allowed pointer-events-none',
       },
       size: {

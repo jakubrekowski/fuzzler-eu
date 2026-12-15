@@ -8,6 +8,7 @@
 @import '../../themes/water/theme.css';
 /* Edition archive: paper kit + the „archive” page skin (data-page-skin). */
 @import '../../archive/archive.css';
+@import '../../archive/blocks.css';
 
 @custom-variant dark (&:is([data-mode='dark'] *));
 @custom-variant light (&:is([data-mode='light'] *));

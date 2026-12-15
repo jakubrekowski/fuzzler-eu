@@ -21,7 +21,7 @@ export const SocialBlockComponent: React.FC<SocialBlockProps> = (props) => {
       {/* Plain link columns that share the full width, however many links there are */}
       <ul className="grid grid-cols-1 gap-x-8 sm:grid-cols-2 lg:grid-cols-[repeat(auto-fit,minmax(14rem,1fr))]">
         {links?.map((link, index) => (
-          <li key={index} className="border-t border-veil/15">
+          <li key={index} className="fz-tag border-t border-veil/15">
             <a
               href={link.url}
               target="_blank"
