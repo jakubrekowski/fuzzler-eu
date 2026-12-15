@@ -1,21 +1,22 @@
 import React from 'react'
 
-import type { Photo, Season } from '@/payload-types'
+import type { Season } from '@/payload-types'
 import type { Locale } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
-import { formatDate } from '@/i18n/format'
 import { routes } from '@/i18n/paths'
 import { JsonLd } from '@/components/JsonLd'
 import { getMediaUrl } from '@/utilities/getMediaUrl'
 import { getJsonLdContext } from '@/utilities/jsonLd/context'
 import { absoluteUrl, breadcrumbNode, ids, webPageNode, type Crumb, type JsonLdNode } from '@/utilities/jsonLd/graph'
 import { albumLicense } from '../licenses'
-import { ALBUM_PAGE_SIZE, albumPath, type AlbumPageData } from '../data'
+import { ALBUM_PAGE_SIZE, albumPath } from '../albumPaths'
+import type { AlbumPageData } from '../data'
 import { seasonName } from '../format'
+import { toGalleryPhoto } from '../galleryPhoto'
 import type { PageSkin } from '../pageTree'
 import { SkinFrame } from './SkinFrame'
-import { Lightbox, type LightboxItem } from './Lightbox'
-import { authorName, Instax, photoAlt, VideoPrint } from './Prints'
+import { AlbumGallery } from './AlbumGallery'
+import { authorName, photoAlt, VideoPrint } from './Prints'
 
 type Props = {
   data: AlbumPageData
@@ -27,42 +28,16 @@ type Props = {
   crumbs: Crumb[]
 }
 
-const large = (photo: Photo) => {
-  const cands = [photo.sizes?.medium, photo.sizes?.large].filter((s) => s?.url && s.width)
-  const last = cands[cands.length - 1]
-  return {
-    src: getMediaUrl(last?.url ?? photo.url ?? '', photo.updatedAt),
-    srcSet: cands.map((c) => `${getMediaUrl(c!.url!, photo.updatedAt)} ${c!.width}w`).join(', ') || undefined,
-    width: last?.width ?? photo.width,
-    height: last?.height ?? photo.height,
-  }
-}
-
-/** Album page: every photo as an instax print, 60 per page, with a preview dialog. */
+/** Album page: every photo as an instax print, more loaded on scroll, with a preview dialog. */
 export async function AlbumView({ data, season, locale, skin, editionPath, crumbs }: Props) {
   const t = getDictionary(locale).editions
   const common = getDictionary(locale).common
-  const { album, photos, videos, page, totalPages, totalPhotos } = data
+  const { album, photos, videos, page, totalPages, totalPhotos, authors } = data
   const path = albumPath(editionPath, album.slug, page)
   const ctx = await getJsonLdContext(locale)
   const url = absoluteUrl(ctx.siteUrl, path)
 
-  const authors = [...new Set(photos.map((p) => authorName(p.author)).filter((a): a is string => Boolean(a)))]
   const license = albumLicense(album)
-
-  const items: LightboxItem[] = photos.map((p) => {
-    return {
-      id: p.id,
-      ...large(p),
-      alt: photoAlt(p, album.title),
-      author: authorName(p.author),
-      license: license.label,
-      licenseUrl: license.url,
-      date: p.takenAt ? formatDate(locale, p.takenAt, { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/Warsaw' }) : null,
-      original: getMediaUrl(p.url, p.updatedAt),
-      file: p.width && p.height ? `${p.width} × ${p.height}, WebP` : null,
-    }
-  })
 
   // ImageGallery with one ImageObject per photo: licence, creator and credit let image search
   // show the licence and author; the gallery is part of the edition page.
@@ -127,7 +102,6 @@ export async function AlbumView({ data, season, locale, skin, editionPath, crumb
           <div className="ak-bar">
             <span>
               <b>{album.kind === 'official' ? t.albumOfficial : t.albumCommunity}</b> · {t.photos(totalPhotos)}
-              {totalPages > 1 ? ` · ${t.page(page, totalPages)}` : ''}
             </span>
             <span>
               {authors.length > 0 && `${t.authorsLabel}: ${authors.join(', ')} · `}
@@ -143,45 +117,36 @@ export async function AlbumView({ data, season, locale, skin, editionPath, crumb
             </div>
           )}
 
-          <ul className="ak-grid" id={gridId}>
-            {photos.map((p, i) => {
-              const who = authorName(p.author)
-              return (
-                <li id={`zdjecie-${p.id}`} key={p.id}>
-                  <a data-lb={i} href={getMediaUrl(p.sizes?.large?.url ?? p.url, p.updatedAt)}>
-                    <Instax
-                      alt={photoAlt(p, album.title)}
-                      caption={
-                        <>
-                          {who ?? ' '}
-                          <span className="ak-lic">{license.short}</span>
-                        </>
-                      }
-                      eager={i < 6}
-                      photo={p}
-                      width="(max-width: 560px) 45vw, (max-width: 1000px) 30vw, 180px"
-                    />
-                  </a>
-                </li>
-              )
-            })}
-          </ul>
-
-          {totalPages > 1 && (
-            <nav aria-label={common.pagination} className="ak-more">
-              {page > 1 ? (
-                <a className="ak-btn ak-btn--ghost" href={albumPath(editionPath, album.slug, page - 1)} rel="prev">
-                  {t.prevPage}
-                </a>
-              ) : null}
-              <span>{t.page(page, totalPages)}</span>
-              {page < totalPages ? (
-                <a className="ak-btn" href={albumPath(editionPath, album.slug, page + 1)} rel="next">
-                  {t.nextPage(Math.min(ALBUM_PAGE_SIZE, totalPhotos - page * ALBUM_PAGE_SIZE))}
-                </a>
-              ) : null}
-            </nav>
-          )}
+          <AlbumGallery
+            album={{ id: album.id, title: album.title, url: albumPath(editionPath, album.slug) }}
+            key={`${album.id}-${page}`}
+            labels={{
+              prevPage: t.prevPage,
+              nextPage: t.nextPage(Math.min(ALBUM_PAGE_SIZE, totalPhotos - page * ALBUM_PAGE_SIZE)),
+              loading: t.loadingPhotos,
+              loadFailed: t.loadFailed,
+              pagination: common.pagination,
+              close: common.close,
+              author: t.lbAuthor,
+              album: t.lbAlbum,
+              date: t.lbDate,
+              file: t.lbFile,
+              license: t.lbLicense,
+              download: t.download,
+              prev: t.prevPhoto,
+              next: t.nextPhoto,
+              report: t.reportPhoto,
+              reportLink: t.reportLink,
+              photoOf: t.photoOf(-1, -2).replace('-1', '{n}').replace('-2', '{total}'),
+            }}
+            license={license}
+            locale={locale}
+            page={page}
+            photos={photos.map((p) => toGalleryPhoto(p, album.title, locale))}
+            reportHref={routes.page(locale, 'kontakt')}
+            totalPages={totalPages}
+            totalPhotos={totalPhotos}
+          />
 
           <p className="ak-note">
             {t.reportPhoto} <a href={routes.page(locale, 'kontakt')}>{t.reportLink}</a>
@@ -194,26 +159,6 @@ export async function AlbumView({ data, season, locale, skin, editionPath, crumb
           </p>
         </div>
       </section>
-      <Lightbox
-        albumTitle={album.title}
-        gridId={gridId}
-        items={items}
-        labels={{
-          close: common.close,
-          author: t.lbAuthor,
-          album: t.lbAlbum,
-          date: t.lbDate,
-          file: t.lbFile,
-          license: t.lbLicense,
-          download: t.download,
-          prev: t.prevPhoto,
-          next: t.nextPhoto,
-          report: t.reportPhoto,
-          reportLink: t.reportLink,
-          photoOf: t.photoOf(-1, -2).replace('-1', '{n}').replace('-2', '{total}'),
-        }}
-        reportHref={routes.page(locale, 'kontakt')}
-      />
     </SkinFrame>
   )
 }

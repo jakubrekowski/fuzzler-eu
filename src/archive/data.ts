@@ -4,14 +4,10 @@ import { cache } from 'react'
 
 import type { Album, Contributor, Photo, Season, Video } from '@/payload-types'
 import type { Locale } from '@/i18n/config'
+import { ALBUM_PAGE_SIZE, albumPath } from './albumPaths'
 import { PILE_PRINTS } from './pile'
 import { isVideoPlatform } from './platforms'
 import { editionPageOf, getPageTree, pagePathOf } from './pageTree'
-
-/** Photos on one album page. */
-export const ALBUM_PAGE_SIZE = 60
-/** URL segment of album pages 2+: `/<album>/strona/2`. */
-export const PAGE_SEGMENT = 'strona'
 
 const payloadP = () => getPayload({ config: configPromise })
 
@@ -41,9 +37,6 @@ export type EditionData = {
 }
 
 const visible: Where = { hidden: { not_equals: true } }
-
-export const albumPath = (editionPath: string, albumSlug: string, page = 1) =>
-  `${editionPath}/${encodeURIComponent(albumSlug)}${page > 1 ? `/${PAGE_SEGMENT}/${page}` : ''}`
 
 export const editionPathFor = async (seasonId: number, locale: Locale, draft = false) => {
   const tree = await getPageTree(draft)
@@ -193,6 +186,62 @@ export type AlbumPageData = {
   page: number
   totalPages: number
   totalPhotos: number
+  /** Authors of all photos in the album, not just of this page. */
+  authors: string[]
+}
+
+/** One page of an album's visible photos. `id` settles ties, so pages never overlap. */
+const findAlbumPhotos = async (albumId: number, page: number, locale: Locale) =>
+  (await payloadP()).find({
+    collection: 'photos',
+    where: { and: [{ album: { equals: albumId } }, visible] },
+    sort: ['sortOrder', 'takenAt', 'createdAt', 'id'],
+    limit: ALBUM_PAGE_SIZE,
+    page,
+    depth: 1,
+    locale,
+    overrideAccess: false,
+  })
+
+/** Next batch of photos for an album already open in the browser. */
+export const getAlbumBatch = async (
+  albumId: number,
+  page: number,
+  locale: Locale,
+): Promise<{ album: Album; photos: Photo[] } | null> => {
+  const payload = await payloadP()
+  const { docs } = await payload.find({
+    collection: 'albums',
+    where: { and: [{ id: { equals: albumId } }, { source: { equals: 'upload' } }, visible] },
+    limit: 1,
+    depth: 0,
+    locale,
+    overrideAccess: false,
+    joins: false,
+  })
+  if (!docs[0]) return null
+  return { album: docs[0], photos: (await findAlbumPhotos(albumId, page, locale)).docs }
+}
+
+const albumAuthors = async (albumId: number): Promise<string[]> => {
+  const payload = await payloadP()
+  const { values } = await payload.findDistinct({
+    collection: 'photos',
+    field: 'author',
+    where: { and: [{ album: { equals: albumId } }, visible] },
+    overrideAccess: false,
+  })
+  const ids = values.map((v) => idOf(v.author as Contributor | number | null)).filter((id): id is number => id != null)
+  if (!ids.length) return []
+  const { docs } = await payload.find({
+    collection: 'contributors',
+    where: { id: { in: ids } },
+    sort: 'name',
+    pagination: false,
+    depth: 0,
+    overrideAccess: false,
+  })
+  return docs.map((d) => d.name)
 }
 
 export const getAlbumPage = cache(
@@ -210,17 +259,9 @@ export const getAlbumPage = cache(
     const album = docs[0]
     if (!album) return null
 
-    const [photos, videos] = await Promise.all([
-      payload.find({
-        collection: 'photos',
-        where: { and: [{ album: { equals: album.id } }, visible] },
-        sort: ['sortOrder', 'takenAt', 'createdAt'],
-        limit: ALBUM_PAGE_SIZE,
-        page,
-        depth: 1,
-        locale,
-        overrideAccess: false,
-      }),
+    const [photos, authors, videos] = await Promise.all([
+      findAlbumPhotos(album.id, page, locale),
+      albumAuthors(album.id),
       payload.find({
         collection: 'videos',
         where: { and: [{ album: { equals: album.id } }, visible] },
@@ -239,6 +280,7 @@ export const getAlbumPage = cache(
       page: photos.page ?? page,
       totalPages: Math.max(1, photos.totalPages),
       totalPhotos: photos.totalDocs,
+      authors,
     }
   },
 )

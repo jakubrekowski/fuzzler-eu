@@ -120,10 +120,11 @@ export const pl = {
     albumOfficial: 'Oficjalne',
     albumCommunity: 'Uczestnik',
     emptyBoard: 'Albumy tej edycji jeszcze się nie wywołały. Zajrzyj wkrótce.',
-    page: (n: number, total: number) => `strona ${n} z ${total}`,
     authorsLabel: 'Autorzy',
     licenseNote: (license: string) => `licencja: ${license}`,
-    prevPage: 'Poprzednie',
+    prevPage: 'Wcześniejsze zdjęcia',
+    loadingPhotos: 'Wczytuję kolejne zdjęcia…',
+    loadFailed: 'Nie udało się wczytać zdjęć.',
     nextPage: (n: number) =>
       n === 1
         ? 'Następne zdjęcie'

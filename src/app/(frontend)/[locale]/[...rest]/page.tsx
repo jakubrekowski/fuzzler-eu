@@ -22,7 +22,8 @@ import {
   skinOf,
   type PageTree,
 } from '@/archive/pageTree'
-import { albumPath, getAlbumPage, PAGE_SEGMENT } from '@/archive/data'
+import { albumPath, PAGE_SEGMENT } from '@/archive/albumPaths'
+import { getAlbumPage } from '@/archive/data'
 import { seasonName } from '@/archive/format'
 import { AlbumView } from '@/archive/components/AlbumView'
 import { PageView } from '../PageView'

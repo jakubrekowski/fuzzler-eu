@@ -8,7 +8,12 @@ import type { PileAlbum } from '../data'
 
 type Size = { url?: string | null; width?: number | null; height?: number | null }
 
-const url = (photo: Photo, size?: Size | null) =>
+/** The part of a photo an instax print is made of. */
+export type InstaxPhoto = Pick<Photo, 'url' | 'updatedAt' | 'lqip'> & {
+  sizes?: Pick<NonNullable<Photo['sizes']>, 'instax' | 'instaxSm'>
+}
+
+const url = (photo: InstaxPhoto, size?: Size | null) =>
   size?.url ? getMediaUrl(size.url, photo.updatedAt) : getMediaUrl(photo.url, photo.updatedAt)
 
 export const authorName = (author: Photo['author'] | Album['author'] | Video['author']) =>
@@ -69,7 +74,7 @@ export const PlatformStamp: React.FC<{
  * `instax` / `instaxSm` sizes). `width` is the rendered width in CSS px, for `sizes`.
  */
 export const Instax: React.FC<{
-  photo: Photo
+  photo: InstaxPhoto
   alt?: string
   caption?: React.ReactNode
   stamp?: React.ReactNode
