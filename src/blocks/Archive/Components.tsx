@@ -6,8 +6,6 @@ import type {
   AlbumBoardBlock as AlbumBoardProps,
   EditionOutlineBlock as EditionOutlineProps,
   EditionTeaserBlock as EditionTeaserProps,
-  Media,
-  Photo,
   Season,
 } from '@/payload-types'
 import { HighlightedText } from '@/components/HighlightedText'
@@ -17,7 +15,7 @@ import { formatNumber } from '@/i18n/format'
 import { getMediaUrl } from '@/utilities/getMediaUrl'
 import { getPageContext } from '@/archive/pageContext'
 import { editionPageOf, getPageTree, pagePathOf } from '@/archive/pageTree'
-import { getEdition, getSeasons, type EditionData } from '@/archive/data'
+import { editionCover, getEdition, getSeasons, type EditionData, type Picture } from '@/archive/data'
 import { seasonDates, seasonName, seasonTab, seasonYear } from '@/archive/format'
 import { ArchiveDefs, Binder, Clip } from '@/archive/components/ArchiveDefs'
 import { AlbumMosaic, type MosaicItem } from '@/archive/components/AlbumMosaic'
@@ -48,8 +46,6 @@ const Marked: React.FC<{ children: string }> = ({ children }) => (
   <HighlightedText highlightClassName={ctx().skin === 'archive' ? 'ak-hl' : undefined}>{children}</HighlightedText>
 )
 
-/** An archive photo, or a picture from the media library (only as the season's photo). */
-type Picture = Photo | Media
 type Width = 'thumb' | 'medium' | 'large'
 
 const photoSrc = (photo: Picture, widths: Width[]) => {
@@ -87,14 +83,6 @@ const Photograph: React.FC<{ photo: Picture; alt: string; widths: Width[]; sizes
       width={photo.width ?? undefined}
     />
   )
-}
-
-/** Cover of an edition: the season's photo, else the top print of the first official album. */
-const editionCover = (data: EditionData): Picture | null => {
-  const cover = data.season.cover?.value
-  if (cover && typeof cover === 'object') return cover
-  const official = data.albums.find((a) => a.album.kind === 'official' && a.prints[0])
-  return official?.prints[0] ?? data.albums.find((a) => a.prints[0])?.prints[0] ?? null
 }
 
 const groupPathFor = async (seasonIds: number[]) => {

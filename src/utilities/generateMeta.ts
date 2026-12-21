@@ -6,7 +6,7 @@ import { locales, ogLocales, type Locale } from '@/i18n/config'
 import { getSiteLocales, primarySiteLocale } from '@/i18n/site'
 import { docPath } from '@/i18n/paths'
 import { getMediaUrl } from './og/getMediaUrl'
-import { getPageOgImageUrl, getPostOgImageUrl } from './og/url'
+import { getPageOgImageUrl, getPostOgImageUrl, getSiteOgImageUrl } from './og/url'
 import { mergeOpenGraph } from './mergeOpenGraph'
 
 const getImageURL = (image?: Media | Config['db']['defaultIDType'] | null) => {
@@ -50,7 +50,7 @@ export const generateMeta = async (args: {
         ? getPostOgImageUrl(slug, locale)
         : getPageOgImageUrl(slug, locale)
       : null
-  const ogImage = cmsImage ?? dynamicOgImage
+  const ogImage = cmsImage ?? dynamicOgImage ?? getSiteOgImageUrl(locale)
 
   const pageTitle = doc?.meta?.title || doc?.title
   const title = pageTitle ? `${pageTitle} | Fuzzler` : 'Fuzzler'
@@ -63,15 +63,7 @@ export const generateMeta = async (args: {
     openGraph: mergeOpenGraph({
       description: doc?.meta?.description || '',
       locale: ogLocales[locale],
-      ...(ogImage
-        ? {
-            images: [
-              {
-                url: ogImage,
-              },
-            ],
-          }
-        : {}),
+      images: [{ url: ogImage }],
       title,
       url: path,
     }),

@@ -1,4 +1,4 @@
-import type { Season } from '@/payload-types'
+import type { Album, Season } from '@/payload-types'
 import type { Locale } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
 
@@ -29,6 +29,18 @@ export const seasonDates = (season: Pick<Season, 'startDate' | 'endDate'>): stri
 /** `Sezon 2` from the number, else the season's own title. */
 export const seasonName = (season: Pick<Season, 'number' | 'title'>, locale: Locale) =>
   season.number != null ? getDictionary(locale).editions.season(season.number) : season.title
+
+/** Album summary for link previews: its description, else `Sezon 1 · Ameliówka · 8 zdjęć`. */
+export const albumDescription = (
+  album: Pick<Album, 'description'>,
+  season: Pick<Season, 'number' | 'title' | 'location'>,
+  photos: number,
+  locale: Locale,
+) =>
+  album.description ||
+  [seasonName(season, locale), season.location, photos ? getDictionary(locale).editions.photos(photos) : null]
+    .filter(Boolean)
+    .join(' · ')
 
 /** Folder tab: `Sezon 2 · 2025`. */
 export const seasonTab = (season: Season, locale: Locale) =>

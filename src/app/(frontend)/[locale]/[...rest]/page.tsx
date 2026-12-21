@@ -6,13 +6,13 @@ import { notFound, permanentRedirect, redirect } from 'next/navigation'
 import React, { cache } from 'react'
 
 import type { Locale } from '@/i18n/config'
-import { locales } from '@/i18n/config'
+import { locales, ogLocales } from '@/i18n/config'
 import { getDocAlternates } from '@/i18n/cms'
 import { setRequestLocale } from '@/i18n/server'
 import { getSiteLocales } from '@/i18n/site'
 import { generateMeta, localeAlternates } from '@/utilities/generateMeta'
 import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
-import { getMediaUrl } from '@/utilities/getMediaUrl'
+import { getAlbumOgImageUrl } from '@/utilities/og/url'
 import {
   chainOf,
   findPageByPath,
@@ -24,7 +24,7 @@ import {
 } from '@/archive/pageTree'
 import { albumPath, PAGE_SEGMENT } from '@/archive/albumPaths'
 import { getAlbumPage } from '@/archive/data'
-import { seasonName } from '@/archive/format'
+import { albumDescription, seasonName } from '@/archive/format'
 import { AlbumView } from '@/archive/components/AlbumView'
 import { PageView } from '../PageView'
 
@@ -156,11 +156,7 @@ export async function generateMetadata({ params }: Args): Promise<Metadata> {
   ) as Partial<Record<Locale, string>>
   const pageSuffix = resolved.page > 1 ? ` (${resolved.page})` : ''
   const title = `${data.album.title}${pageSuffix} · ${seasonName(season, locale)} | Fuzzler`
-  const description =
-    data.album.description ||
-    [seasonName(season, locale), season.location, `${data.totalPhotos}`].filter(Boolean).join(' · ')
-  const cover = data.photos[0]
-  const og = cover?.sizes?.large?.url ?? cover?.url
+  const description = albumDescription(data.album, season, data.totalPhotos, locale)
 
   return {
     title,
@@ -169,8 +165,10 @@ export async function generateMetadata({ params }: Args): Promise<Metadata> {
     openGraph: mergeOpenGraph({
       title,
       description,
+      locale: ogLocales[locale],
       url: paths[locale],
-      ...(og ? { images: [{ url: getMediaUrl(og, cover?.updatedAt) }] } : {}),
+      // Card with the logo and the album's title over its cover photo (api/og/album).
+      images: [{ url: getAlbumOgImageUrl(data.album.id, locale) }],
     }),
   }
 }

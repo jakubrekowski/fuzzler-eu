@@ -19,6 +19,14 @@ export function getPostsListOgImageUrl(locale: Locale = defaultLocale): string {
   return withLocale('/api/og/posts', locale)
 }
 
+export function getAlbumOgImageUrl(id: number, locale: Locale = defaultLocale): string {
+  return withLocale(`/api/og/album/${id}`, locale)
+}
+
+export function getSeasonOgImageUrl(slug: string, locale: Locale = defaultLocale): string {
+  return withLocale(`/api/og/season/${encodeURIComponent(slug)}`, locale)
+}
+
 /** Reads the `?locale=` query of an OG image request. */
 export const ogLocaleFromRequest = (request: Request): string | null =>
   new URL(request.url).searchParams.get('locale')

@@ -35,7 +35,7 @@ function truncate(text: string, maxLength: number): string {
   return `${text.slice(0, maxLength - 1).trimEnd()}…`
 }
 
-export type OgImageKind = 'site' | 'page' | 'post'
+export type OgImageKind = 'site' | 'page' | 'post' | 'album'
 
 export type RenderOgImageOptions = {
   title: string
@@ -49,6 +49,7 @@ const kindLabels: Record<OgImageKind, string> = {
   site: 'FUZZLER',
   page: 'STRONA',
   post: 'FUZZ NEWS',
+  album: 'ALBUM',
 }
 
 export async function renderOgImage({

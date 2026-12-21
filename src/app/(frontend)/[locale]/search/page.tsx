@@ -14,6 +14,7 @@ import { defaultLocale, ogLocales } from '@/i18n/config'
 import { routes } from '@/i18n/paths'
 import { getListingMeta } from '@/utilities/listingMeta'
 import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
+import { getSiteOgImageUrl } from '@/utilities/og/url'
 
 // Results depend on `?q=`, so this route must render per request. Without this it inherits ISR
 // from the locale layout's generateStaticParams, and reading searchParams there throws
@@ -153,7 +154,7 @@ export async function generateMetadata({ params }: Pick<Args, 'params'>): Promis
       ...(description ? { description } : {}),
       locale: ogLocales[locale],
       url: routes.search(locale),
-      ...(custom.imageUrl ? { images: [{ url: custom.imageUrl }] } : {}),
+      images: [{ url: custom.imageUrl ?? getSiteOgImageUrl(locale) }],
     }),
     // Search result pages stay out of search engines, whatever the settings.
     robots: { index: false, follow: true },
