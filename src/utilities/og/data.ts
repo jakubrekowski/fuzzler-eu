@@ -1,4 +1,9 @@
+import configPromise from '@payload-config'
+import { getPayload } from 'payload'
+
 import type { Page } from '@/payload-types'
+import { albumCover, editionCover, getEdition } from '@/archive/data'
+import { albumDescription } from '@/archive/format'
 import { homeStatic } from '@/endpoints/seed/home-static'
 import { getOgBranding } from '@/utilities/og/branding'
 import { getMediaUrl } from '@/utilities/og/getMediaUrl'
@@ -11,6 +16,13 @@ import { getDictionary } from '@/i18n/dictionaries'
 async function resolveBackgroundImage(url: string | null): Promise<string | null> {
   if (!url) return null
   return prepareOgBackgroundImage(url)
+}
+
+/** The edition's cover photo, for pages about an edition that have no SEO image. */
+async function editionImageUrl(seasonId: number | null, locale: Locale): Promise<string | null> {
+  if (!seasonId) return null
+  const edition = await getEdition(seasonId, locale)
+  return edition ? getMediaUrl(editionCover(edition)) : null
 }
 
 async function withBranding(
@@ -60,7 +72,10 @@ export async function getPageOgData(
     if (page) {
       title = page.meta?.title || page.title || title
       description = page.meta?.description ?? null
-      backgroundImageUrl = await resolveBackgroundImage(getMediaUrl(page.meta?.image))
+      const seasonId = typeof page.edition === 'object' ? (page.edition?.id ?? null) : (page.edition ?? null)
+      backgroundImageUrl = await resolveBackgroundImage(
+        getMediaUrl(page.meta?.image) ?? (await editionImageUrl(seasonId, locale)),
+      )
     }
   } catch {
     // Fall back to generic branding
@@ -111,6 +126,89 @@ export async function getPostOgData(
     kind: 'post',
     backgroundImageUrl,
   })
+}
+
+/** Archive of a past season's posts (`/posts/archiwum/<slug>`). */
+export async function getSeasonOgData(
+  slug: string,
+  localeParam?: string | null,
+): Promise<RenderOgImageOptions> {
+  const locale = toLocale(localeParam)
+  const t = getDictionary(locale).seasons
+
+  let title = t.archive
+  let backgroundImageUrl: string | null = null
+
+  try {
+    const payload = await getPayload({ config: configPromise })
+    const { docs } = await payload.find({
+      collection: 'seasons',
+      depth: 0,
+      joins: false,
+      limit: 1,
+      locale,
+      where: { slug: { equals: decodeURIComponent(slug) } },
+    })
+    if (docs[0]) {
+      title = docs[0].title
+      backgroundImageUrl = await resolveBackgroundImage(await editionImageUrl(docs[0].id, locale))
+    }
+  } catch {
+    // Fall back to generic branding
+  }
+
+  return withBranding({
+    title,
+    description: t.metaDescription(title),
+    kind: 'post',
+    backgroundImageUrl,
+  })
+}
+
+/** Photo album of an edition: its title over the photo on top of its pile. */
+export async function getAlbumOgData(
+  id: string,
+  localeParam?: string | null,
+): Promise<RenderOgImageOptions> {
+  const locale = toLocale(localeParam)
+
+  let title = 'Fuzzler'
+  let description: string | null = null
+  let backgroundImageUrl: string | null = null
+
+  try {
+    const payload = await getPayload({ config: configPromise })
+    const { docs } = await payload.find({
+      collection: 'albums',
+      where: {
+        and: [{ id: { equals: Number(id) } }, { source: { equals: 'upload' } }, { hidden: { not_equals: true } }],
+      },
+      limit: 1,
+      depth: 1,
+      locale,
+      overrideAccess: false,
+      joins: false,
+    })
+    const album = docs[0]
+    if (album) {
+      const [cover, { totalDocs }] = await Promise.all([
+        albumCover(album, locale),
+        payload.count({
+          collection: 'photos',
+          where: { and: [{ album: { equals: album.id } }, { hidden: { not_equals: true } }] },
+          overrideAccess: false,
+        }),
+      ])
+      title = album.title
+      description =
+        typeof album.season === 'object' ? albumDescription(album, album.season, totalDocs, locale) : album.description ?? null
+      backgroundImageUrl = await resolveBackgroundImage(getMediaUrl(cover))
+    }
+  } catch {
+    // Fall back to generic branding
+  }
+
+  return withBranding({ title, description, kind: 'album', backgroundImageUrl })
 }
 
 export async function getPostsListOgData(localeParam?: string | null): Promise<RenderOgImageOptions> {

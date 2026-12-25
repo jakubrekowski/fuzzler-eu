@@ -2,7 +2,7 @@ import configPromise from '@payload-config'
 import { getPayload, type Where } from 'payload'
 import { cache } from 'react'
 
-import type { Album, Contributor, Photo, Season, Video } from '@/payload-types'
+import type { Album, Contributor, Media, Photo, Season, Video } from '@/payload-types'
 import type { Locale } from '@/i18n/config'
 import { ALBUM_PAGE_SIZE, albumPath } from './albumPaths'
 import { PILE_PRINTS } from './pile'
@@ -68,6 +68,10 @@ const topPrints = async (album: Album, locale: Locale): Promise<Photo[]> => {
   const rest = await find(ids.length ? { id: { not_in: ids } } : {}, PILE_PRINTS - picked.length)
   return [...picked, ...rest]
 }
+
+/** Photo on top of the album's pile: its first pick, else a featured or the first photo. */
+export const albumCover = async (album: Album, locale: Locale): Promise<Photo | null> =>
+  (await topPrints(album, locale))[0] ?? null
 
 export const getEdition = cache(
   async (seasonId: number, locale: Locale, draft = false): Promise<EditionData | null> => {
@@ -162,6 +166,17 @@ export const getEdition = cache(
     }
   },
 )
+
+/** An archive photo, or a picture from the media library (only as the season's photo). */
+export type Picture = Photo | Media
+
+/** Cover of an edition: the season's photo, else the top print of the first official album. */
+export const editionCover = (data: EditionData): Picture | null => {
+  const cover = data.season.cover?.value
+  if (cover && typeof cover === 'object') return cover
+  const official = data.albums.find((a) => a.album.kind === 'official' && a.prints[0])
+  return official?.prints[0] ?? data.albums.find((a) => a.prints[0])?.prints[0] ?? null
+}
 
 /** Archived seasons, newest first (or the ones picked, in that order). */
 export const getSeasons = async (locale: Locale, picked?: (number | Season)[] | null): Promise<Season[]> => {

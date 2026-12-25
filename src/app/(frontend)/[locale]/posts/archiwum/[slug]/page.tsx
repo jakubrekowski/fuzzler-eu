@@ -13,8 +13,10 @@ import { Sticker } from '@/components/ui/sticker'
 import { ThemeDecor } from '@/themes/decor'
 import { formatSeasonRange, getSeasonFeed } from '@/utilities/getPostsFeed'
 import { localeAlternates } from '@/utilities/generateMeta'
+import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
+import { getSeasonOgImageUrl } from '@/utilities/og/url'
 import { getSiteLocales } from '@/i18n/site'
-import { isLocale, locales } from '@/i18n/config'
+import { isLocale, locales, ogLocales } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
 import { routes } from '@/i18n/paths'
 import { setRequestLocale } from '@/i18n/server'
@@ -94,9 +96,18 @@ export async function generateMetadata({ params }: Args): Promise<Metadata> {
   const decoded = decodeURIComponent(slug)
   const feed = await getSeasonFeed(decoded, locale).catch(() => null)
   const title = feed?.season.title ?? t.seasons.archive
+  const metaTitle = `${title} — ${t.seasons.metaTitleSuffix} | Fuzzler`
+  const description = t.seasons.metaDescription(title)
   return {
-    title: `${title} — ${t.seasons.metaTitleSuffix} | Fuzzler`,
-    description: t.seasons.metaDescription(title),
+    title: metaTitle,
+    description,
+    openGraph: mergeOpenGraph({
+      title: metaTitle,
+      description,
+      locale: ogLocales[locale],
+      url: routes.seasonArchive(locale, decoded),
+      images: [{ url: getSeasonOgImageUrl(decoded, locale) }],
+    }),
     alternates: localeAlternates(
       locale,
       Object.fromEntries(locales.map((l) => [l, routes.seasonArchive(l, decoded)])),

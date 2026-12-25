@@ -143,9 +143,8 @@ export async function generateMetadata({ params }: Pick<LayoutProps, 'params'>):
       alternateLocale: siteLocales.filter((l) => l !== locale).map((l) => ogLocales[l]),
       images: [{ url: getSiteOgImageUrl(locale) }],
     }),
-    twitter: {
-      card: 'summary_large_image',
-      images: [getSiteOgImageUrl(locale)],
-    },
+    // No `images` here: pages inherit `twitter` as is, so an image set in the layout would win over
+    // every page's own `openGraph.images`. Left out, Next copies the page's OG image.
+    twitter: { card: 'summary_large_image' },
   }
 }
