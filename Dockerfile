@@ -1,4 +1,5 @@
-FROM oven/bun:1-alpine AS base
+# Pinned: Bun 1.5.0 fails to bundle Lexical's top-level await as cjs (build:migrate, build:media).
+FROM oven/bun:1.4.5-alpine AS base
 
 # Install dependencies only when needed
 FROM base AS deps
