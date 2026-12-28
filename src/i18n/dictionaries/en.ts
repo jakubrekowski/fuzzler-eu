@@ -128,6 +128,12 @@ export const en: Dictionary = {
     reportLink: 'Write to us',
     photoOf: (n: number, total: number) => `Photo ${n} of ${total}`,
     editions: 'Editions',
+    posts: 'Posts from this edition',
+    showAllPosts: (n: number) => `Show all posts (${n})`,
+    showFewerPosts: 'Show fewer posts',
+    otherSeasonsPosts: 'Posts from other editions',
+    allSeasonPosts: 'All posts of the edition',
+    morePostsLead: 'More from',
   },
   searchPage: {
     titleLead: 'Sea',

@@ -104,5 +104,35 @@ export const AlbumBoard: Block = {
   ],
 }
 
-export const archiveBlocks = [EditionTeaser, EditionOutline, AlbumBoard]
+/** FuzzNews posts of an edition as newspaper clippings: a few at first, the rest on demand. */
+export const EditionPosts: Block = {
+  slug: 'editionPosts',
+  interfaceName: 'EditionPostsBlock',
+  labels: { singular: 'Wpisy edycji', plural: 'Wpisy edycji' },
+  fields: [
+    { name: 'season', type: 'relationship', relationTo: 'seasons', label: 'Edycja', admin: { description: seasonHelp } },
+    {
+      name: 'heading',
+      type: 'text',
+      label: 'Nagłówek',
+      localized: true,
+      admin: { placeholder: 'Wpisy z tej edycji', description: highlightHelp },
+    },
+    {
+      name: 'limit',
+      type: 'number',
+      label: 'Ile wpisów pokazać od razu',
+      defaultValue: 3,
+      min: 1,
+      max: 24,
+      admin: {
+        step: 1,
+        description:
+          'Od najnowszego, pierwszy jest duży. Resztę odsłania przycisk „Pokaż wszystkie”. Pełne rzędy dają 3, 6 i 9.',
+      },
+    },
+  ],
+}
+
+export const archiveBlocks = [EditionTeaser, EditionOutline, AlbumBoard, EditionPosts]
 export const archiveBlockSlugs = new Set(archiveBlocks.map((b) => b.slug))

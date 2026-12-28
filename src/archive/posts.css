@@ -1,0 +1,254 @@
+/*
+ * Posts of past editions: the „Wpisy edycji” block, the page with every post of a season
+ * (/posts/archiwum/<slug>) and the article itself. Clippings are painted in blocks.css.
+ */
+
+/* ============================== EDITION POSTS (block) ============================== */
+
+.ak-posts {
+  padding: 48px 0 72px;
+}
+.ak-posts .ak-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+.ak-posts h2 {
+  font-size: clamp(48px, 6vw, 88px);
+  font-weight: 700;
+  line-height: 1;
+  color: var(--ink);
+}
+[data-page-skin='archive'] .ak-posts h2 {
+  color: #231c14;
+  filter: url(#ak-ink);
+}
+.ak-posts .ak-top .ak-stamp {
+  --c: var(--accent);
+  font-size: 18px;
+}
+
+/* clippings: the newest one covers two columns and two rows */
+.ak-news {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 40px 32px;
+  align-items: start;
+  margin: 48px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.ak-news > li:first-child {
+  grid-column: span 2;
+  grid-row: span 2;
+}
+.ak-news > li:first-child h3 {
+  font-size: clamp(30px, 3.6vw, 48px);
+  line-height: 1;
+}
+.ak-news > li:first-child p:not(.meta) {
+  -webkit-line-clamp: 6;
+  max-width: 62ch;
+  font-size: 16px;
+}
+/* it is as tall as the two beside it: the picture takes up the slack */
+@media (min-width: 1001px) {
+  .ak-news:has(> li:nth-child(3):not([hidden])) > li:first-child {
+    align-self: stretch;
+  }
+  .ak-news:has(> li:nth-child(3):not([hidden])) > li:first-child :is(article, article > a) {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+  .ak-news:has(> li:nth-child(3):not([hidden])) > li:first-child .aspect-video {
+    flex: 1 0 auto;
+  }
+  .ak-news:has(> li:nth-child(3):not([hidden])) > li:first-child .aspect-video img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+/* posts shown by the button are laid on the board one after another */
+.ak-news > li[data-extra] {
+  animation: ak-lay 0.32s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  animation-delay: calc(var(--i, 0) * 40ms);
+}
+@keyframes ak-lay {
+  from {
+    opacity: 0;
+    transform: translateY(-14px) rotate(1.5deg);
+  }
+}
+
+/* ============================== SEASON POSTS PAGE ============================== */
+
+.ak-hero-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 24px 32px;
+  margin-top: 32px;
+}
+.ak-hero-row .ak-stamp {
+  font-size: 18px;
+  white-space: normal;
+  --r: -2deg;
+}
+.ak-crumbs a:hover {
+  color: var(--ak-stamp-red);
+}
+
+/* ============================== ARTICLE ============================== */
+
+[data-page-skin='archive'] .fz-article-hero h1 {
+  text-transform: none;
+  line-height: 1.02;
+  color: #231c14;
+  filter: url(#ak-ink);
+}
+[data-page-skin='archive'] .fz-article-hero h1 + p {
+  font: 400 18px/1.6 var(--ak-f-mono);
+}
+[data-page-skin='archive'] .fz-avatar {
+  background: none;
+  border: 2px solid var(--ak-stamp-blue);
+  color: var(--ak-stamp-blue);
+}
+.fz-article-photo {
+  position: relative;
+  transform: rotate(-0.8deg);
+}
+/* a picture that is not 16:9 lies on white print paper, not on a brand gradient */
+.fz-article-photo > .aspect-video {
+  background: var(--ak-print);
+  border: 14px solid var(--ak-print);
+  box-shadow:
+    0 1px 2px rgba(80, 50, 10, 0.3),
+    0 22px 30px -18px rgba(80, 50, 10, 0.7);
+}
+.fz-article-photo.ak-print img {
+  aspect-ratio: auto;
+  height: 100%;
+  border: 0;
+  box-shadow: none;
+  object-fit: contain;
+}
+.fz-article-photo > .ak-binder {
+  left: 46%;
+  top: -30px;
+  z-index: 2;
+}
+
+[data-page-skin='archive'] .fz-article-hero nav a {
+  white-space: nowrap;
+}
+
+/* the text is typed on a sheet */
+[data-page-skin='archive'] .fuzz-article-body {
+  font-family: var(--ak-f-mono);
+}
+[data-page-skin='archive'] .fuzz-article-body :is(p, li) {
+  font-size: 16px;
+  line-height: 1.75;
+}
+[data-page-skin='archive'] .fuzz-article-body > .payload-richtext > :first-child {
+  margin-top: 0;
+}
+[data-page-skin='archive'] .fuzz-article-body :is(h1, h2, h3, h4) {
+  font-family: var(--ak-f-ui);
+  letter-spacing: 0;
+  text-transform: none;
+  color: #231c14;
+}
+[data-page-skin='archive'] .fuzz-article-body a:not(.fz-btn) {
+  border-bottom: 0;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+[data-page-skin='archive'] .fuzz-article-body img {
+  border: 9px solid var(--ak-print);
+  border-radius: 0;
+  box-shadow:
+    0 1px 2px rgba(80, 50, 10, 0.3),
+    0 14px 20px -12px rgba(80, 50, 10, 0.6);
+}
+[data-page-skin='archive'] .fuzz-article-body blockquote {
+  border: 0;
+  border-radius: 0;
+  background: var(--ak-postit);
+  color: #2b2410;
+  transform: rotate(-0.8deg);
+  box-shadow: 0 14px 14px -10px rgba(0, 0, 0, 0.35);
+}
+[data-page-skin='archive'] .fuzz-article-body blockquote::before {
+  content: none;
+}
+
+/* banner: a slip with a coloured edge */
+[data-page-skin='archive'] .fuzz-article-body .fz-banner {
+  border-width: 0 0 0 6px;
+  border-radius: 0;
+  box-shadow: 0 1px 3px rgba(80, 50, 10, 0.3);
+}
+
+/* contents and facts: index cards beside the sheet */
+[data-page-skin='archive'] .fz-article-side {
+  padding: 18px 16px 20px;
+  background: var(--ak-print);
+  box-shadow:
+    0 1px 2px rgba(80, 50, 10, 0.3),
+    0 10px 14px -10px rgba(80, 50, 10, 0.5);
+}
+[data-page-skin='archive'] .fz-article-side > p.meta {
+  padding-bottom: 8px;
+  border-bottom: 2px solid rgba(184, 53, 42, 0.5);
+}
+[data-page-skin='archive'] .fz-article-side > div:has(> dl) {
+  border-top: 0;
+}
+[data-page-skin='archive'] .fz-article-side dd {
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+/* ============================== RESPONSIVE ============================== */
+
+@media (max-width: 1000px) {
+  .ak-news {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 32px 24px;
+  }
+  .ak-news > li:first-child {
+    grid-row: auto;
+  }
+}
+@media (max-width: 639px) {
+  .ak-news {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
+    margin-top: 32px;
+  }
+  .ak-news > li:first-child {
+    grid-column: auto;
+  }
+  /* the newest post keeps its picture above the text, the rest are rows */
+  .ak-news > li:first-child article > a {
+    display: block;
+  }
+  .ak-news > li:first-child article > a > div + div {
+    margin-top: 16px;
+  }
+  .ak-news > li:first-child h3 {
+    font-size: 28px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ak-news > li[data-extra] {
+    animation: none;
+  }
+}

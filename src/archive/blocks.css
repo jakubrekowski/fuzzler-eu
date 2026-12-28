@@ -762,7 +762,7 @@ body:has([data-page-skin='archive']) [data-slot='select-content'] {
     padding: 22px 18px;
   }
   /* posts are a divided list on phones: separate clippings here */
-  [data-page-skin='archive'] .divide-y:has(> .fz-clipping) {
+  [data-page-skin='archive'] .grid:has(> .fz-clipping) {
     gap: 18px;
     border: 0;
   }

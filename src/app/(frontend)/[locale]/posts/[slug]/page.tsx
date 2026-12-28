@@ -13,7 +13,9 @@ import PageClient from './page.client'
 import { FuzzArticleClient } from './FuzzArticleClient'
 import RichText from '@/components/RichText'
 import { publishedPostsWhere } from '@/utilities/publishedPosts'
-import { currentPostsWhere } from '@/utilities/seasons'
+import { currentPostsWhere, getPostSeason } from '@/utilities/seasons'
+import { getSeasonPosts } from '@/utilities/getPostsFeed'
+import { SkinFrame } from '@/archive/components/SkinFrame'
 import { isLocale, type Locale } from '@/i18n/config'
 import { findBySlug, getDocAlternates } from '@/i18n/cms'
 import { SetLocaleAlternates } from '@/i18n/client'
@@ -60,23 +62,31 @@ export default async function Page({ params: paramsPromise }: Args) {
   const relatedPostObjects: Post[] = (post.relatedPosts ?? [])
     .filter((p): p is Post => typeof p === 'object')
 
-  // Fetch recent posts for "related" fallback when none are set
+  // A post from a past edition is printed on cardboard, like the rest of the archive
+  const season = getPostSeason(post)
+  const archivedSeason = season?.archived ? season : null
+
+  // Fetch recent posts for "related" fallback when none are set (from the same past edition)
   let recentPosts: Post[] = []
   if (relatedPostObjects.length === 0) {
     try {
-      const payload = await getPayload({ config: configPromise })
-      const result = await payload.find({
-        collection: 'posts',
-        depth: 1,
-        limit: 3,
-        locale,
-        sort: '-publishedAt',
-        overrideAccess: false,
-        where: {
-          and: [...(currentPostsWhere().and ?? []), { id: { not_equals: post.id } }],
-        },
-      })
-      recentPosts = result.docs as Post[]
+      if (archivedSeason) {
+        recentPosts = await getSeasonPosts(archivedSeason.id, locale, { limit: 3, exclude: post.id })
+      } else {
+        const payload = await getPayload({ config: configPromise })
+        const result = await payload.find({
+          collection: 'posts',
+          depth: 1,
+          limit: 3,
+          locale,
+          sort: '-publishedAt',
+          overrideAccess: false,
+          where: {
+            and: [...(currentPostsWhere().and ?? []), { id: { not_equals: post.id } }],
+          },
+        })
+        recentPosts = result.docs as Post[]
+      }
     } catch (error) {
       recentPosts = []
     }
@@ -89,7 +99,7 @@ export default async function Page({ params: paramsPromise }: Args) {
     labels: { home: dictionary.common.home, news: dictionary.common.news },
   })
 
-  return (
+  const content = (
     <>
       <PageClient />
       <JsonLd graph={jsonLd} />
@@ -103,6 +113,7 @@ export default async function Page({ params: paramsPromise }: Args) {
       />
     </>
   )
+  return archivedSeason ? <SkinFrame skin="archive">{content}</SkinFrame> : content
 }
 
 export async function generateMetadata({ params: paramsPromise }: Args): Promise<Metadata> {

@@ -13,6 +13,8 @@ import { getPostSeason } from '@/utilities/seasons'
 import { useHeaderTheme } from '@/providers/HeaderTheme'
 import { getReadingTimeMinutes } from '@/utilities/readingTime'
 import { ThemeDecor } from '@/themes/decor'
+import { Binder } from '@/archive/components/ArchiveDefs'
+import { cn } from '@/utilities/ui'
 import { useDictionary, useLocale } from '@/i18n/client'
 import type { Locale } from '@/i18n/config'
 import { formatDate } from '@/i18n/format'
@@ -82,9 +84,12 @@ export const FuzzArticleClient: React.FC<Props> = ({ post, body, relatedPosts })
     <>
       {/* ── HERO ─────────────────────────────────────────────── */}
       <section
-        className="isolate bg-brand-glow relative overflow-hidden border-b border-veil/10 pt-[calc(var(--header-h)+3rem)]"
+        className={cn(
+          'fz-article-hero isolate relative pt-[calc(var(--header-h)+3rem)]',
+          !archivedSeason && 'bg-brand-glow overflow-hidden border-b border-veil/10',
+        )}
       >
-        <ThemeDecor slot="hero" />
+        {!archivedSeason && <ThemeDecor slot="hero" />}
         <div className="max-w-[980px] mx-auto px-7">
           {/* breadcrumbs */}
           <nav className="meta mb-6 flex items-center gap-2" aria-label={t.common.breadcrumbs}>
@@ -120,10 +125,8 @@ export const FuzzArticleClient: React.FC<Props> = ({ post, body, relatedPosts })
               </Sticker>
             )}
             {archivedSeason && (
-              <Link href={routes.seasonArchive(locale, archivedSeason.slug)} className="group">
-                <Sticker color="white" rotate={2}>
-                  {t.seasons.archive} · {archivedSeason.title}
-                </Sticker>
+              <Link href={routes.seasonArchive(locale, archivedSeason.slug)} className="ak-dymo">
+                {t.seasons.archive} · {archivedSeason.title}
               </Link>
             )}
             <span className="meta">
@@ -150,7 +153,7 @@ export const FuzzArticleClient: React.FC<Props> = ({ post, body, relatedPosts })
           <div className="flex flex-wrap items-center gap-4 py-5 border-t border-b border-veil/10 mb-10">
             <div className="flex items-center gap-3.5">
               {/* avatar */}
-              <div className="w-11 h-11 rounded-full bg-gradient-to-br from-orange to-red grid place-items-center font-bold text-on-accent text-lg shrink-0">
+              <div className="fz-avatar w-11 h-11 rounded-full bg-gradient-to-br from-orange to-red grid place-items-center font-bold text-on-accent text-lg shrink-0">
                 {authorInitial(authorName)}
               </div>
               <div>
@@ -162,19 +165,25 @@ export const FuzzArticleClient: React.FC<Props> = ({ post, body, relatedPosts })
             </div>
           </div>
 
-          <PostHeroImage
-            heroImage={heroImage}
-            gradient={gradient}
-            priority
-            size="100vw"
-            className="rounded-t-2xl"
-          >
-            {creditNote?.trim() && (
-              <span className="meta absolute bottom-4 left-4 z-10 max-w-[min(90%,48ch)] text-cream/80">
-                <HighlightedText>{creditNote.trim()}</HighlightedText>
-              </span>
-            )}
-          </PostHeroImage>
+          {(heroImage || !archivedSeason) && (
+            <div className={archivedSeason ? 'ak-print fz-article-photo' : undefined}>
+              {archivedSeason && <Binder />}
+              <PostHeroImage
+                hatch={!archivedSeason}
+                heroImage={heroImage}
+                gradient={gradient}
+                priority
+                size="100vw"
+                className={archivedSeason ? undefined : 'rounded-t-2xl'}
+              >
+                {creditNote?.trim() && (
+                  <span className="meta absolute bottom-4 left-4 z-10 max-w-[min(90%,48ch)] text-cream/80">
+                    <HighlightedText>{creditNote.trim()}</HighlightedText>
+                  </span>
+                )}
+              </PostHeroImage>
+            </div>
+          )}
         </div>
       </section>
 
@@ -191,7 +200,7 @@ export const FuzzArticleClient: React.FC<Props> = ({ post, body, relatedPosts })
         {/* TOC — hidden on mobile, sticky on desktop */}
         <TocSidebar post={post} />
 
-        <article className="fuzz-article-body min-w-0">
+        <article className={cn('fuzz-article-body min-w-0', archivedSeason && 'fz-sheet')}>
           {body}
         </article>
 
@@ -201,22 +210,29 @@ export const FuzzArticleClient: React.FC<Props> = ({ post, body, relatedPosts })
 
       {/* ── RELATED POSTS ────────────────────────────────────── */}
       {relatedPosts.length > 0 && (
-        <section className="border-t border-veil/10 py-20">
+        <section className={cn('py-20', !archivedSeason && 'border-t border-veil/10')}>
           <div className="container max-w-[1180px]">
             <div className="mb-10 flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
               <h2 className="h-section text-4xl md:text-5xl">
-                {t.article.readNextLead} <span className="text-orange">{t.article.readNextAccent}</span>
+                {archivedSeason ? t.editions.morePostsLead : t.article.readNextLead}{' '}
+                <span className="text-orange">
+                  {archivedSeason ? archivedSeason.title : t.article.readNextAccent}
+                </span>
               </h2>
               <Link
-                href={routes.posts(locale)}
+                href={
+                  archivedSeason
+                    ? routes.seasonArchive(locale, archivedSeason.slug)
+                    : routes.posts(locale)
+                }
                 className={buttonVariants({ variant: 'outline', className: 'shrink-0 self-start sm:self-end' })}
               >
-                {t.article.allNews}
+                {archivedSeason ? t.editions.allSeasonPosts : t.article.allNews}
               </Link>
             </div>
             <div className={POST_GRID_CLASS}>
               {relatedPosts.map((p) => (
-                <PostTeaser key={p.id} post={p} locale={locale} />
+                <PostTeaser key={p.id} post={p} showSeason={!archivedSeason} locale={locale} />
               ))}
             </div>
           </div>
@@ -229,6 +245,7 @@ export const FuzzArticleClient: React.FC<Props> = ({ post, body, relatedPosts })
 /* ═══════════════════════════════════ TOC ════════════════════════════════════ */
 
 const TocSidebar: React.FC<{ post: Post }> = ({ post }) => {
+  const season = getPostSeason(post)
   const locale = useLocale()
   const t = useDictionary()
   const [activeId, setActiveId] = useState<string>('')
@@ -269,7 +286,7 @@ const TocSidebar: React.FC<{ post: Post }> = ({ post }) => {
 
   return (
     <aside
-      className={['hidden lg:block', articleSidebarClass, 'top-[var(--article-sticky-top)]'].join(
+      className={['fz-article-side hidden lg:block', articleSidebarClass, 'top-[var(--article-sticky-top)]'].join(
         ' ',
       )}
     >
@@ -279,10 +296,10 @@ const TocSidebar: React.FC<{ post: Post }> = ({ post }) => {
       {/* Back link */}
       <div className="mt-8 pt-6 border-t border-veil/[0.08]">
         <Link
-          href={routes.posts(locale)}
+          href={season?.archived ? routes.seasonArchive(locale, season.slug) : routes.posts(locale)}
           className="meta flex items-center gap-2 transition-colors hover:text-orange"
         >
-          {t.article.allNews}
+          {season?.archived ? t.editions.allSeasonPosts : t.article.allNews}
         </Link>
       </div>
     </aside>
@@ -360,7 +377,7 @@ const MetaSidebar: React.FC<{ post: Post }> = ({ post }) => {
   return (
     <aside
       className={[
-        'hidden lg:flex w-full min-w-0 max-w-full flex-col gap-4',
+        'fz-article-side hidden lg:flex w-full min-w-0 max-w-full flex-col gap-4',
         articleSidebarClass,
         'top-[var(--article-sticky-top)]',
       ].join(' ')}

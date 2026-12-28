@@ -7,11 +7,11 @@ import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 
 import PageClient from '../../page.client'
-import { HighlightedText } from '@/components/HighlightedText'
-import { POST_GRID_CLASS, PostTeaser } from '@/components/PostTeaser'
-import { Sticker } from '@/components/ui/sticker'
-import { ThemeDecor } from '@/themes/decor'
-import { formatSeasonRange, getSeasonFeed } from '@/utilities/getPostsFeed'
+import { Clippings } from '@/archive/components/Clippings'
+import { SkinFrame } from '@/archive/components/SkinFrame'
+import { editionPathFor } from '@/archive/data'
+import { seasonDates, seasonYear } from '@/archive/format'
+import { getArchivedSeasons, getSeasonFeed } from '@/utilities/getPostsFeed'
 import { localeAlternates } from '@/utilities/generateMeta'
 import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
 import { getSeasonOgImageUrl } from '@/utilities/og/url'
@@ -33,59 +33,69 @@ export default async function SeasonArchivePage({ params }: Args) {
   if (!feed || !feed.season.archived) notFound()
 
   const { season, posts } = feed
-  const range = formatSeasonRange(season, locale)
+  const [seasons, editionPath] = await Promise.all([
+    getArchivedSeasons(locale),
+    editionPathFor(season.id, locale),
+  ])
 
   return (
-    <>
+    <SkinFrame skin="archive">
       <PageClient />
-      <section className="isolate relative overflow-hidden border-b border-veil/10 bg-brand-glow pt-[calc(var(--header-h)+4rem)] pb-16">
-        <ThemeDecor slot="hero" />
-        <div className="container">
-          <nav className="meta mb-6 flex items-center gap-2" aria-label={t.common.breadcrumbs}>
-            <Link href={routes.home(locale)} className="transition-colors hover:text-orange">
-              Fuzzler
-            </Link>
-            <span aria-hidden>/</span>
-            <Link href={routes.posts(locale)} className="transition-colors hover:text-orange">
-              {t.common.news}
-            </Link>
-            <span aria-hidden>/</span>
-            <span className="text-cream">{t.seasons.archive}</span>
+      <section className="ak-hero pt-below-header">
+        <div className="ak-wrap">
+          <nav className="ak-crumbs" aria-label={t.common.breadcrumbs}>
+            <Link href={routes.home(locale)}>Fuzzler</Link>
+            <span aria-hidden> / </span>
+            <Link href={routes.posts(locale)}>{t.common.news}</Link>
+            <span aria-hidden> / </span>
+            <span>{t.seasons.archive}</span>
           </nav>
-
-          <Sticker color="white" rotate={-3}>
-            {t.seasons.archive}
-          </Sticker>
-          <h1 className="mt-6 font-rajdhani text-[clamp(56px,9vw,120px)] font-bold uppercase leading-[0.9] tracking-tight">
-            <HighlightedText>{season.title}</HighlightedText>
+          <span className="ak-dymo">{t.seasons.archive}</span>
+          <h1>
+            FuzzNews <span>{season.title}</span>
           </h1>
-          <ul className="meta mt-6 flex flex-wrap gap-y-1">
-            {range && <li className="mr-4 border-r border-veil/15 pr-4">{range}</li>}
-            <li>{t.posts.count(posts.length)}</li>
-          </ul>
+          <div className="ak-hero-row">
+            <span className="ak-stamp ak-stamp--info">
+              {[seasonDates(season), t.posts.count(posts.length)].filter(Boolean).join(' · ')}
+            </span>
+            {editionPath && (
+              <Link className="ak-btn" href={editionPath}>
+                {t.editions.openFolder(seasonYear(season))}
+              </Link>
+            )}
+          </div>
+          {seasons.length > 1 && (
+            <nav aria-label={t.editions.otherSeasonsPosts}>
+              <ul className="ak-tabs">
+                {seasons.map((s) => (
+                  <li key={s.id}>
+                    <Link
+                      aria-current={s.id === season.id ? 'page' : undefined}
+                      href={routes.seasonArchive(locale, s.slug)}
+                    >
+                      {s.title} <span>{s.count}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )}
         </div>
       </section>
 
-      <div className="container py-14 md:py-20">
+      <div className="ak-wrap">
         {posts.length > 0 ? (
-          <div className={POST_GRID_CLASS}>
-            {posts.map((post) => (
-              <PostTeaser key={post.id} post={post} showSeason={false} locale={locale} />
-            ))}
-          </div>
+          <Clippings locale={locale} posts={posts} />
         ) : (
-          <p className="border-y border-veil/10 py-20 text-center text-cream-dim">
-            {t.seasons.empty}
-          </p>
+          <p className="ak-board-empty">{t.seasons.empty}</p>
         )}
-
-        <div className="mt-16">
-          <Link href={routes.posts(locale)} className="meta transition-colors hover:text-orange">
+        <div className="ak-back">
+          <Link className="ak-btn ak-btn--ghost" href={routes.posts(locale)}>
             {t.seasons.backToCurrent}
           </Link>
         </div>
       </div>
-    </>
+    </SkinFrame>
   )
 }
 

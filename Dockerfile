@@ -26,6 +26,9 @@ COPY . .
 # Uncomment the following line in case you want to disable telemetry during the build.
 # ENV NEXT_TELEMETRY_DISABLED 1
 
+# Site URL for robots.txt and sitemap.xml, which next-sitemap writes at build time (postbuild).
+# Railway passes the service variable as a build arg. ARG only: an empty ENV would be inlined by Next.
+ARG NEXT_PUBLIC_SERVER_URL
 RUN bun run build
 # Self-contained migration runner for the Railway pre-deploy command (see .railway/railway.ts)
 RUN bun run build:migrate
