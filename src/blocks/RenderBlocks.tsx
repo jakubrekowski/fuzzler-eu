@@ -20,6 +20,7 @@ import { RecommendedOrganizationsBlockComponent } from '@/blocks/RecommendedOrga
 import {
   AlbumBoardBlock,
   EditionOutlineBlock,
+  EditionPostsBlock,
   EditionTeaserBlock,
 } from '@/blocks/Archive/Components'
 // Interactive blocks are code-split (see lazyClientBlocks): a page only downloads
@@ -53,6 +54,7 @@ const blockComponents = {
   editionTeaser: EditionTeaserBlock,
   editionOutline: EditionOutlineBlock,
   albumBoard: AlbumBoardBlock,
+  editionPosts: EditionPostsBlock,
 }
 
 /** Block types that should render full-bleed (no vertical margin wrapper). */
@@ -65,6 +67,7 @@ const FULL_BLEED_BLOCKS = new Set([
   'editionTeaser',
   'editionOutline',
   'albumBoard',
+  'editionPosts',
 ])
 
 export const RenderBlocks: React.FC<{

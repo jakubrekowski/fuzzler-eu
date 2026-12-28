@@ -295,6 +295,7 @@ export interface Page {
     | EditionTeaserBlock
     | EditionOutlineBlock
     | AlbumBoardBlock
+    | EditionPostsBlock
   )[];
   meta?: {
     title?: string | null;
@@ -2178,6 +2179,39 @@ export interface AlbumBoardBlock {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "EditionPostsBlock".
+ */
+export interface EditionPostsBlock {
+  /**
+   * Puste = edycja ustawiona na tej stronie (pole „Edycja” w panelu bocznym).
+   */
+  season?: (number | null) | Season;
+  /**
+   * Użyj [[tekst]] aby wyróżnić fragment kolorem.
+   */
+  heading?: string | null;
+  /**
+   * Od najnowszego, pierwszy jest duży. Resztę odsłania przycisk „Pokaż wszystkie”. Pełne rzędy dają 3, 6 i 9.
+   */
+  limit?: number | null;
+  /**
+   * Naklej sticker na tę sekcję. Rogi wchodzą do połowy na sąsiednią sekcję, krawędzie wystają z boku strony.
+   */
+  stickers?:
+    | {
+        sticker: number | Sticker;
+        position: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right' | 'left' | 'right';
+        size: 'sm' | 'md' | 'lg';
+        rotation?: number | null;
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'editionPosts';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "redirects".
  */
 export interface Redirect {
@@ -2573,6 +2607,7 @@ export interface PagesSelect<T extends boolean = true> {
         editionTeaser?: T | EditionTeaserBlockSelect<T>;
         editionOutline?: T | EditionOutlineBlockSelect<T>;
         albumBoard?: T | AlbumBoardBlockSelect<T>;
+        editionPosts?: T | EditionPostsBlockSelect<T>;
       };
   meta?:
     | T
@@ -3342,6 +3377,26 @@ export interface AlbumBoardBlockSelect<T extends boolean = true> {
   season?: T;
   heading?: T;
   showFilters?: T;
+  stickers?:
+    | T
+    | {
+        sticker?: T;
+        position?: T;
+        size?: T;
+        rotation?: T;
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "EditionPostsBlock_select".
+ */
+export interface EditionPostsBlockSelect<T extends boolean = true> {
+  season?: T;
+  heading?: T;
+  limit?: T;
   stickers?:
     | T
     | {

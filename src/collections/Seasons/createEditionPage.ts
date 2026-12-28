@@ -100,7 +100,11 @@ export const createEditionPage: CollectionAfterChangeHook<Season> = async ({ doc
           },
         },
         appearance: { skin: 'inherit' },
-        layout: [{ blockType: 'editionOutline' }, { blockType: 'albumBoard', showFilters: true }],
+        layout: [
+          { blockType: 'editionOutline' },
+          { blockType: 'albumBoard', showFilters: true },
+          { blockType: 'editionPosts', limit: 3 },
+        ],
         meta: { description: season.summary },
       } as RequiredDataFromCollectionSlug<'pages'>,
     })

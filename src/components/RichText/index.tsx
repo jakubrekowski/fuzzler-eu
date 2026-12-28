@@ -74,6 +74,21 @@ const makeConverters =
   },
 })
 
+/** The editor leaves empty paragraphs after the last block; they would only add a gap at the end. */
+const trimEnd = (data: DefaultTypedEditorState): DefaultTypedEditorState => {
+  const children = data?.root?.children
+  if (!children?.length) return data
+  let end = children.length
+  while (end > 0) {
+    const node = children[end - 1] as { type: string; children?: unknown[] }
+    if (node.type !== 'paragraph' || node.children?.length) break
+    end--
+  }
+  return end === children.length
+    ? data
+    : { ...data, root: { ...data.root, children: children.slice(0, end) } }
+}
+
 type Props = {
   data: DefaultTypedEditorState
   enableGutter?: boolean
@@ -86,9 +101,10 @@ type Props = {
 } & React.HTMLAttributes<HTMLDivElement>
 
 export default function RichText(props: Props) {
-  const { className, enableProse = true, enableGutter = true, locale, ...rest } = props
+  const { className, enableProse = true, enableGutter = true, locale, data, ...rest } = props
   return (
     <ConvertRichText
+      data={trimEnd(data)}
       converters={makeConverters(locale ?? getRequestLocale())}
       className={cn(
         'payload-richtext',

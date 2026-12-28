@@ -9,6 +9,7 @@
 /* Edition archive: paper kit + the „archive” page skin (data-page-skin). */
 @import '../../archive/archive.css';
 @import '../../archive/blocks.css';
+@import '../../archive/posts.css';
 
 @custom-variant dark (&:is([data-mode='dark'] *));
 @custom-variant light (&:is([data-mode='light'] *));
@@ -385,6 +386,12 @@
   margin-bottom: 18px;
   color: var(--ink);
   font-size: 18px;
+}
+
+/* No gap under the last line of a banner, or of the whole article */
+.fuzz-article-body > .payload-richtext > :last-child,
+.fz-banner .payload-richtext > :last-child {
+  margin-bottom: 0;
 }
 
 .fuzz-article-body p strong,

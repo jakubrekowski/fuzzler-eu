@@ -143,6 +143,12 @@ export const pl = {
     reportLink: 'Napisz do nas',
     photoOf: (n: number, total: number) => `Zdjęcie ${n} z ${total}`,
     editions: 'Edycje',
+    posts: 'Wpisy z tej edycji',
+    showAllPosts: (n: number) => `Pokaż wszystkie wpisy (${n})`,
+    showFewerPosts: 'Zwiń wpisy',
+    otherSeasonsPosts: 'Wpisy z innych edycji',
+    allSeasonPosts: 'Wszystkie wpisy edycji',
+    morePostsLead: 'Więcej z edycji',
   },
   searchPage: {
     titleLead: 'Szu',

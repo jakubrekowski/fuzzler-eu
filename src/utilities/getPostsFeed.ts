@@ -63,7 +63,7 @@ export const getPostsFeed = async (
   })
   const lead = (leadResult.docs[0] as Post | undefined) ?? null
 
-  const [postsResult, categoriesResult, seasonsResult] = await Promise.all([
+  const [postsResult, categoriesResult, archivedSeasons] = await Promise.all([
     payload.find({
       collection: 'posts',
       depth: 1,
@@ -76,29 +76,8 @@ export const getPostsFeed = async (
       select: teaserSelect,
     }),
     payload.find({ collection: 'categories', depth: 0, limit: 50, locale }),
-    payload.find({
-      collection: 'seasons',
-      depth: 0,
-      limit: 50,
-      locale,
-      sort: '-startDate',
-      where: { archived: { equals: true } },
-    }),
+    getArchivedSeasons(locale),
   ])
-
-  const archivedSeasons = (
-    await Promise.all(
-      seasonsResult.docs.map(async (s) => ({
-        id: s.id,
-        title: s.title,
-        slug: s.slug,
-        range: formatSeasonRange(s, locale),
-        count: (
-          await payload.count({ collection: 'posts', overrideAccess: false, where: seasonPostsWhere(s.id) })
-        ).totalDocs,
-      })),
-    )
-  ).filter((s) => s.count > 0)
 
   return {
     lead,
@@ -109,6 +88,33 @@ export const getPostsFeed = async (
     totalPages: Math.max(1, postsResult.totalPages),
     page: postsResult.page ?? page,
   }
+}
+
+/** Archived seasons that have posts, newest first. */
+export const getArchivedSeasons = async (
+  locale: Locale = defaultLocale,
+): Promise<ArchivedSeasonSummary[]> => {
+  const payload = await getPayload({ config: configPromise })
+  const { docs } = await payload.find({
+    collection: 'seasons',
+    depth: 0,
+    limit: 50,
+    locale,
+    sort: '-startDate',
+    where: { archived: { equals: true } },
+  })
+  const seasons = await Promise.all(
+    docs.map(async (s) => ({
+      id: s.id,
+      title: s.title,
+      slug: s.slug,
+      range: formatSeasonRange(s, locale),
+      count: (
+        await payload.count({ collection: 'posts', overrideAccess: false, where: seasonPostsWhere(s.id) })
+      ).totalDocs,
+    })),
+  )
+  return seasons.filter((s) => s.count > 0)
 }
 
 export const getSeasonFeed = async (slug: string, locale: Locale = defaultLocale) => {
@@ -123,18 +129,29 @@ export const getSeasonFeed = async (slug: string, locale: Locale = defaultLocale
   const season = docs[0]
   if (!season) return null
 
-  const posts = await payload.find({
+  return { season, posts: await getSeasonPosts(season.id, locale) }
+}
+
+/** Every published post of a season, newest first. */
+export const getSeasonPosts = async (
+  seasonId: number,
+  locale: Locale = defaultLocale,
+  { limit = 0, exclude }: { limit?: number; exclude?: number } = {},
+): Promise<Post[]> => {
+  const payload = await getPayload({ config: configPromise })
+  const where = seasonPostsWhere(seasonId)
+  const { docs } = await payload.find({
     collection: 'posts',
     depth: 1,
-    limit: 0,
+    limit,
     locale,
     pagination: false,
     sort: '-publishedAt',
     overrideAccess: false,
-    where: seasonPostsWhere(season.id),
+    where: exclude ? { and: [where, { id: { not_equals: exclude } }] } : where,
     select: teaserSelect,
   })
-  return { season, posts: posts.docs as Post[] }
+  return docs as Post[]
 }
 
 /** "4 września 2025 – 3 lipca 2026"; a full date keeps the month in the right case after "do"/"od". */

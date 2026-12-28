@@ -30,6 +30,7 @@ import * as migration_20261217_edition_archive from './20261217_edition_archive'
 import * as migration_20261218_archive_hero from './20261218_archive_hero'
 import * as migration_20261219_album_previews from './20261219_album_previews'
 import * as migration_20261220_season_cover from './20261220_season_cover'
+import * as migration_20261228_edition_posts_block from './20261228_edition_posts_block'
 
 export const migrations = [
   {
@@ -191,5 +192,10 @@ export const migrations = [
     up: migration_20261220_season_cover.up,
     down: migration_20261220_season_cover.down,
     name: '20261220_season_cover',
+  },
+  {
+    up: migration_20261228_edition_posts_block.up,
+    down: migration_20261228_edition_posts_block.down,
+    name: '20261228_edition_posts_block',
   },
 ]

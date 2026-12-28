@@ -5,6 +5,7 @@ import { getPayload } from 'payload'
 import type {
   AlbumBoardBlock as AlbumBoardProps,
   EditionOutlineBlock as EditionOutlineProps,
+  EditionPostsBlock as EditionPostsProps,
   EditionTeaserBlock as EditionTeaserProps,
   Season,
 } from '@/payload-types'
@@ -13,12 +14,14 @@ import { defaultLocale } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
 import { formatNumber } from '@/i18n/format'
 import { getMediaUrl } from '@/utilities/getMediaUrl'
+import { getSeasonPosts } from '@/utilities/getPostsFeed'
 import { getPageContext } from '@/archive/pageContext'
 import { editionPageOf, getPageTree, pagePathOf } from '@/archive/pageTree'
 import { editionCover, getEdition, getSeasons, type EditionData, type Picture } from '@/archive/data'
 import { seasonDates, seasonName, seasonTab, seasonYear } from '@/archive/format'
 import { ArchiveDefs, Binder, Clip } from '@/archive/components/ArchiveDefs'
 import { AlbumMosaic, type MosaicItem } from '@/archive/components/AlbumMosaic'
+import { Clippings } from '@/archive/components/Clippings'
 import { FolderSheet, tableDoodles } from '@/archive/components/FolderSheet'
 import { Pile, VideoPrint, photoAlt } from '@/archive/components/Prints'
 import { isVideoPlatform, platformLabel } from '@/archive/platforms'
@@ -473,6 +476,34 @@ export const AlbumBoardBlock: React.FC<AlbumBoardProps> = async (props) => {
         ) : (
           <AlbumMosaic filters={showFilters ? filters : []} items={items} label={t.filters} />
         )}
+      </div>
+    </section>
+  )
+}
+
+/* ------------------------------------------------------------------------------------------ */
+/* Edition posts                                                                               */
+/* ------------------------------------------------------------------------------------------ */
+
+export const EditionPostsBlock: React.FC<EditionPostsProps> = async (props) => {
+  const { locale } = ctx()
+  const dictionary = getDictionary(locale)
+  const seasonId = await blockSeason(props.season as number | Season | null)
+  if (!seasonId) return null
+  const posts = await getSeasonPosts(seasonId, locale)
+  if (!posts.length) return null
+
+  return (
+    <section className="ak-posts" id="wpisy">
+      <OwnDefs />
+      <div className="ak-wrap">
+        <div className="ak-top">
+          <h2>
+            <Marked>{props.heading || dictionary.editions.posts}</Marked>
+          </h2>
+          <span className="ak-stamp ak-stamp--info">{dictionary.posts.count(posts.length)}</span>
+        </div>
+        <Clippings limit={props.limit ?? 3} locale={locale} posts={posts} />
       </div>
     </section>
   )
