@@ -565,9 +565,13 @@ a:focus-visible > .ak-pile .ak-instax:nth-last-child(1) {
   letter-spacing: 0.02em;
   text-decoration: none;
   text-transform: uppercase;
+  cursor: pointer;
   transition:
     background 0.18s,
     transform 0.12s;
+}
+.ak-btn:disabled {
+  cursor: default;
 }
 .ak-btn:hover {
   background: var(--accent-hover);
